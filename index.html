@@ -9762,6 +9762,35 @@ function lzExplainsForSync(profile){
     if(typeof e.pickOk==="boolean"){o.picked=cut(e.picked,160);o.pickOk=e.pickOk;o.choices=(Array.isArray(e.choices)?e.choices:[]).slice(0,3).map(c=>cut(c,160));if(e.pickBest)o.pickBest=cut(e.pickBest,160);}
     return o;});
 }
+/* Practice that lives outside sessions (2026-11-20, additive): workbook, homework flashcards and times-table facts ride along with the
+   progress upload so the parents' report card can show them. Everything is a small summary (no question text, no drawings):
+   per-lesson best + counts, newest 40 workbook answers, per-deck results, newest 30 times-table rounds. Old profiles without any
+   of these fields give empty objects, never an error. */
+function lzPracticeForSync(profile,flashDecks){
+  const out={workbook:{best:{},lessons:{},recent:[]},flash:{},tt:{}};
+  try{
+    const wb=profile&&profile.workbook&&typeof profile.workbook==="object"?profile.workbook:{};
+    const best=wb.best&&typeof wb.best==="object"?wb.best:{},log=Array.isArray(wb.log)?wb.log:[];
+    const titleOf=id=>{try{return(typeof WB_LESSONS!=="undefined"&&WB_LESSONS[id]&&WB_LESSONS[id].title)||"";}catch(e){return"";}};
+    Object.keys(best).slice(0,80).forEach(id=>{if(Number.isFinite(+best[id]))out.workbook.best[id]=+best[id];});
+    log.forEach(r=>{if(!r||!r.lesson)return;const id=String(r.lesson).slice(0,24);
+      const l=out.workbook.lessons[id]||(out.workbook.lessons[id]={title:titleOf(id),answered:0,right:0,last:""});
+      l.answered++;if(r.correct)l.right++;if(r.at&&String(r.at)>l.last)l.last=String(r.at).slice(0,25);});
+    const keys=Object.keys(out.workbook.lessons);if(keys.length>80)keys.sort((a,b)=>String(out.workbook.lessons[b].last).localeCompare(String(out.workbook.lessons[a].last))).slice(80).forEach(k=>delete out.workbook.lessons[k]);
+    out.workbook.recent=log.slice(-40).filter(r=>r&&r.lesson).map(r=>({lesson:String(r.lesson).slice(0,24),ok:!!r.correct,at:String(r.at||"").slice(0,25)}));
+    const fl=profile&&profile.flash&&typeof profile.flash==="object"?profile.flash:{},decks=Array.isArray(flashDecks)?flashDecks:[];
+    Object.keys(fl).slice(0,60).forEach(id=>{const r=fl[id];if(!r||typeof r!=="object")return;const d=decks.find(x=>x&&x.id===id)||{};
+      out.flash[id]={title:String(d.title||"").slice(0,80),cards:Array.isArray(d.cards)?d.cards.length:0,plays:+r.plays||0,last:r.last==null?null:+r.last,best:r.best==null?null:+r.best,at:String(r.at||"").slice(0,25)};});
+    const tt=profile&&profile.tt&&typeof profile.tt==="object"?profile.tt:null;
+    if(tt){const facts=tt.facts&&typeof tt.facts==="object"?tt.facts:{},fk=Object.keys(facts);
+      const mastered=fk.filter(k=>facts[k]&&facts[k].state==="mastered");
+      const slow=fk.filter(k=>facts[k]&&facts[k].state!=="mastered").sort((a,b)=>(+facts[b].ms||0)-(+facts[a].ms||0)).slice(0,8);
+      const ss=Array.isArray(tt.sessions)?tt.sessions:[];
+      out.tt={factsSeen:fk.length,mastered:mastered.length,stillLearning:slow,
+        sessions:ss.slice(-30).map(x=>({date:String(x.date||"").slice(0,10),correct:+x.correct||0,total:+x.total||0,table:x.table==null?null:x.table,durMs:+x.durMs||0}))};}
+  }catch(e){}
+  return out;
+}
 let _progressSyncBusy=false,_progressSyncPending=false;
 function syncProgress(reason){
   try{
@@ -9775,6 +9804,7 @@ function syncProgress(reason){
       sessions:(profile.sessions||[]).slice(-300),reveal:profile.reveal||{},revealPass:profile.revealPass||{},explains:lzExplainsForSync(profile),lessons:profile.lessons||{},lab:profile.lab||{},
       wrongLog:(profile.wrongLog||[]).slice(-150),qlog:(profile.qlog||[]).slice(-400),sm2:profile.sm2||{},
       schoolFocus:Array.isArray(FOCUS.topics)?FOCUS.topics:[],appVersion};
+    payload.practice=lzPracticeForSync(profile,DB.flash&&DB.flash.decks);
     _progressSyncBusy=true;
     fetch(base+"/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(r=>{if(!r.ok)throw new Error("progress");if(reason==="open"){DB.progressSyncAt[profile.id]=Date.now();save();}})
