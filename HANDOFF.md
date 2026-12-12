@@ -19,6 +19,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 ## How to test
 - Screens + numbers: `~/.hermes/hermes-agent/venv/bin/python3 ~/staging/gfgp-astra-1212-tools/race_measure.py ~/staging/gfgp-astra-1212 <outdir> falcon`
   (free ports + muted; `TRACK=coast` env picks a track). Writes w_start/w_fast/w_left/w_right/w_slow.jpg + crops.png.
+- Drift/brake frame series (Wisdom): `python3 ~/staging/gfgp-astra-1212-tools/drift.py <repo> <outdir> falcon` -> d0_fast, d1-4_turn, d5_brake + roll/pitch/skid/smoke numbers.
 - Driving + fps + touch sizes: `TRACK=coast TOUCH=1 python3 ~/staging/gfgp-astra-1212-tools/drive.py <repo> <outdir> falcon`
   (prints fps, draw calls, a 12000-step sim lap: done/laps/minSpeed/maxRoll/wall/drift; shots race.jpg + phone844/390/1180.jpg).
 - Headless swiftshader runs ~3-6 fps; compare fps to the baseline measured the same way (fbase), not to 60.
@@ -27,7 +28,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 | pass | who | commit | what | rating vs ref |
 |---|---|---|---|---|
 | 1 | astra (high) | 7a8457d | falcon tail-light panel + quad exhausts, tyre grooves, sun cast shadow, warm paint rim, lower chase cam | CAR 7, LIGHT 5.5, HANDLING n/a, TRACKSIDE 3 |
-| 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | HANDLING unrated |
+| 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | f6a37c7 — Wisdom rating: CAR 7, HANDLING 7 (lean/skids/smoke visible, d2/grid.jpg), LIGHT 6, TRACKSIDE 3 |
 
 Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
@@ -38,7 +39,8 @@ Pass 2 checks (SwiftShader, falcon, zero JS errors in both runs)
 
 ## Numbered must-fix list (next pass takes item 2 only, small passes)
 2. OTHER CARS finish (arrow, comet, kei, ridge, bike…): tail lights that brighten on brake, tyre/wheel finish, warm rim
-   light, like falcon — no extra draw calls per car.
+   light, like falcon — no extra draw calls per car. ALSO: player brake lights must visibly brighten on BRAKE (d2/d5_brake.jpg
+   looks dim); drift smoke ~25% thinner near the car body so the car stays readable mid-drift (d2/d3_turn.jpg hides it).
 3. LIGHT: golden low sun on every track grade: long tree/hill shadows across the road, warm glare toward the sun,
    warm haze gradient to the horizon, cloud-lit sky; grass warm golden not flat green.
 4. TRACKSIDE coast (TRACK=coast "Coast Road", also accra/tokyo seaside): visible sea with sun glitter on one side,
