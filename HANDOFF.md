@@ -44,6 +44,8 @@ Pass 3 checks (SwiftShader, zero JS errors across three sequential runs)
 - Falcon drift.py fast sample 3 fps / 241 calls. d3_turn shows 8.54° lean, 36 skid segments and 52 puffs with the rear wheel partly obscured. d5_brake shows six bright cores at 4.29° pitch.
 - Media under ~/staging/gfgp-astra-1212-media/ in p3-arrow/, p3-comet/ and d3/.
 
+Wisdom rating pass 4: LIGHT 7 (golden grass, glare, road shade; media p4-falcon-coast/grid4.jpg), CAR 7.5, HANDLING 7, TRACKSIDE 3 (coast still conifers+hay+dirt = farm).
+
 Pass 4 checks (SwiftShader, Falcon, sequential race_measure.py runs, zero JS errors)
 - Pass 3 → 4 using pass 2 gas-window estimates. Kawaguchi 42 / 13.99 s → 42 / 13.97 s (3.00 → 3.01 fps, 237–288 → 260–288 calls). Coast 33 / 13.90 s → 33 / 13.98 s (2.37 → 2.36 fps, 241–293 → 249–293 calls). Rival grids vary. No new shadow maps or full-screen passes.
 - Compare ~/staging/gfgp-astra-1212-media/p{3,4}-falcon-{default,coast}/, especially default w_slow and coast w_start. Shade includes approximate hill and canopy strips baked once per track. Coral Deep keeps its underwater transition.
