@@ -32,6 +32,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 | 3 | astra | astra pass 3: fleet finish and brake lights | warm paint edges, polished wheels, brighter brakes, 25% lower smoke alpha within 3.5 m (full by 6 m) | Arrow 3.15 fps / 213–323 calls, Comet 2.90 fps / 218–295 calls, zero JS errors — Wisdom rating: CAR 7.5, HANDLING 7 (d3/grid3.jpg: bright brake cores, car readable in smoke) |
 | 4 | astra | astra pass 4: golden low sun and soft road shadows | golden-olive verges, baked shade across asphalt and dirt, glare and warm horizon haze, retained paint rim | Falcon Kawaguchi 3.01 fps / 260–288 calls, Coast 2.36 fps / 249–293 calls, zero JS errors |
 | 5 | astra | astra pass 5: Coast Road trackside | Stone pines, cypress, flowering shrubs, pale gravel, steel rail, dry-stone wall, cliffs, villas, blue sea with glitter and lighthouse | Falcon Coast 2.49 fps / 238–276 calls, Gentle finished both laps, zero JS errors |
+| 6 | astra (limit hit before commit; committed by claude) | astra pass 6: Coast Road polish | Rounded stone pines, ochre bluffs, sand-beige gravel, denser pink and white flowers, open sea and sun glitter | Falcon Coast 2.49 fps / 237–275 calls, Gentle finished both laps, zero JS errors |
 
 Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
@@ -58,6 +59,15 @@ Pass 5 checks (SwiftShader, Falcon, TRACK=coast, one muted browser at a time, ze
 - drive.py measured 3.01 fps and 254 calls. Gentle completed both laps (done:true, 3780 steps).
 - Media under ~/staging/gfgp-astra-1212-media/p5-falcon-coast/ includes w_start.jpg, w_slow.jpg, drive/race.jpg and fixed camera checks of the sea and highway in views/view1.jpg through views/view4.jpg.
 - Visual changes are confined to Coast Road. Track IDs, segments, zones, grip and dust are unchanged.
+
+Wisdom rating pass 6: TRACKSIDE 6.5 (round pines, ochre bluffs, sand gravel, flowers: p6-falcon-coast/grid6.jpg), CAR 7.5, HANDLING 7, LIGHT 7.
+ChatGPT usage limit hit at end of pass 6 (resets 8:29 PM 2026-12-12) -> Claude continues item 5 from here.
+
+Pass 6 checks (SwiftShader, Falcon, TRACK=coast, sequential muted browsers, zero JS errors in both benchmarks)
+- race_measure.py recorded 237–275 calls against the pass 5 range of 238–276 and the 296-call ceiling. The pass 2 gas-window estimate stayed at 2.49 fps (34 frames / 13.676 s).
+- drive.py measured 2.87 fps and 253 calls vs 3.01 fps and 254 calls in pass 5. Gentle finished both laps (done:true, 3778 steps, minimum speed 20.75 m/s).
+- Coast visuals only. The instanced groves skip distant scenery behind the car. Track IDs, segments, zones and physics are unchanged.
+- Media under ~/staging/gfgp-astra-1212-media/p6-falcon-coast/ includes w_start.jpg, w_slow.jpg and drive/race.jpg.
 
 ## Numbered must-fix list (next pass takes item 5 only)
 5. Final: JS errors none, fps vs baseline, phone 390x844 + 844x390 shots without HUD overlap, inline_lessons.py.
