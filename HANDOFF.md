@@ -69,5 +69,15 @@ Pass 6 checks (SwiftShader, Falcon, TRACK=coast, sequential muted browsers, zero
 - Coast visuals only. The instanced groves skip distant scenery behind the car. Track IDs, segments, zones and physics are unchanged.
 - Media under ~/staging/gfgp-astra-1212-media/p6-falcon-coast/ includes w_start.jpg, w_slow.jpg and drive/race.jpg.
 
-## Numbered must-fix list (next pass takes item 5 only)
-5. Final: JS errors none, fps vs baseline, phone 390x844 + 844x390 shots without HUD overlap, inline_lessons.py.
+Pass 7 (claude, item 5 final checks, no game-code change):
+- Frame cost, Metal M4, effects locked on, pr 1: after 4.2/5.0/4.5 ms median (kawaguchi/coast start/coast late) vs LIVE base 4.3/5.6/4.4 ms; calls 216/293/228 vs 209/284/181.
+- WebKit (iPad 1180x820 + phone 844x390, dpr 2) via preview play.html: Coast race 75 fps, pr 2, effects on, 0 JS errors. Pale band at t~0.09 = the ford water zone (expected).
+- drive.py TRACK=coast TOUCH=1: Gentle done:true, 2 laps, 0 JS errors; buttons iPad 112/159x186, phone 58 (unchanged from live); no HUD over the car at 390x844 / 844x390.
+- check.py ALL CHECKS PASSED. Preview frozen at ~/staging/gp-visual/preview-astra (play.html guard: no plz_v1/plz_guard writes, no SW), served http://100.67.118.60:10762/play.html
+- Media: ~/staging/gfgp-astra-1212-media/final/ (gfgp_astra_trailer.mp4 25 s 18.8 MB, shot1-4, before_after.jpg), SOURCES.md.
+- Tools (claude): ~/staging/gfgp-astra-1212-tools/trailer.py (fixed-dt 30 fps recorder, Metal, muted) + pilot.js (autopilot), drift.py, make_play.py.
+
+## Still off (next builder, if Eb wants more)
+1. Sea is visible mainly from the jet-mode flyover; from the road the highway zone shows hills/trees, not open sea.
+2. Pines/bushes still low-poly vs the reference's dense foliage; road texture plain.
+3. Only Coast Road got the Mediterranean trackside; kawaguchi/tokyo/accra keep their themes (light/grade upgraded everywhere).
