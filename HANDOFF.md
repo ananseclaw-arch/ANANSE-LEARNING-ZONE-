@@ -51,6 +51,8 @@ Pass 4 checks (SwiftShader, Falcon, sequential race_measure.py runs, zero JS err
 - Pass 3 → 4 using pass 2 gas-window estimates. Kawaguchi 42 / 13.99 s → 42 / 13.97 s (3.00 → 3.01 fps, 237–288 → 260–288 calls). Coast 33 / 13.90 s → 33 / 13.98 s (2.37 → 2.36 fps, 241–293 → 249–293 calls). Rival grids vary. No new shadow maps or full-screen passes.
 - Compare ~/staging/gfgp-astra-1212-media/p{3,4}-falcon-{default,coast}/, especially default w_slow and coast w_start. Shade includes approximate hill and canopy strips baked once per track. Coral Deep keeps its underwater transition.
 
+Wisdom rating pass 5: TRACKSIDE 6 (pines/cliffs/rail/lighthouse land; p5-falcon-coast/grid5.jpg), CAR 7.5, HANDLING 7, LIGHT 7. Still off: faceted low-poly pine canopies + cliffs, sea only in a corner of the highway view, grey-blue gravel.
+
 Pass 5 checks (SwiftShader, Falcon, TRACK=coast, one muted browser at a time, zero JS errors)
 - race_measure.py using the pass 2 gas-window estimate went from 33 frames / 13.98 s in pass 4 to 34 / 13.65 s. FPS went from 2.36 to 2.49 and draw calls from 249–293 to 238–276. Rival grids vary.
 - drive.py measured 3.01 fps and 254 calls. Gentle completed both laps (done:true, 3780 steps).
