@@ -1162,6 +1162,15 @@ function gpFalconTail(T,body,SM){
   }
   const m=new T.MeshBasicMaterial({map:SM.ledMap,toneMapped:false});
   m.userData.lin=1;
+  // Lift just the red light guides, leaving the smoked surround dark.
+  m.userData.brake={value:0};
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.brake=m.userData.brake;
+    sh.fragmentShader="uniform float brake;\n"+sh.fragmentShader.replace("#include <map_fragment>",`
+      #include <map_fragment>
+      float led=smoothstep(0.42,0.89,diffuseColor.r-diffuseColor.b);
+      diffuseColor.rgb+=led*brake*vec3(0.5,0.32,0.105);`);
+  };
   body.add(new T.Mesh(SM.panel,m),new T.Mesh(SM.tips,SM.steel));
   return m;
 }
@@ -1216,7 +1225,7 @@ function gpBuildGlbCar(T,car,src,paint,shared){
       sh.fragmentShader=sh.fragmentShader.replace("#include <tonemapping_fragment>",`
         float edge=1.0-clamp(dot(normalize(vViewPosition),normal),0.0,1.0);
         float sky=clamp(inverseTransformDirection(normal,viewMatrix).y+0.18,0.0,1.0);
-        gl_FragColor.rgb+=vec3(0.48,0.22,0.09)*sky*edge*edge*edge*edge;
+        gl_FragColor.rgb+=vec3(0.52,0.235,0.09)*sky*edge*edge*edge;
         gl_FragColor.rgb*=mix(vec3(1.0),vec3(0.46,0.59,0.81),canopy);
         #include <tonemapping_fragment>`);
     };
@@ -1242,9 +1251,9 @@ function gpBuildGlbCar(T,car,src,paint,shared){
     if(o.geometry.attributes.color&&nm!=="decal")o.material=gpVcMat(o.material,SM[nm]===o.material||(nm==="stripe"&&o.material===SM.stripe));   // Blender-baked light (tools/cars3d/bake_light.py) lives in COLOR_0
     // Keep the source role for distance culling. Replacement materials are usually unnamed.
     o.userData.gpPart=nm;
-    if(real&&nm==="tyre"&&/^wheel_/.test(o.parent.name))gpRubber(o.material);
+    if(real&&nm==="tyre"&&(/^wheel_/.test(o.parent.name)||/^wheel_/.test(o.name)))gpRubber(o.material);
     if(hero&&nm==="glass")gpMatSet(o.material,{c:"#9aaabd",r:0.095,m:0.22,env:1.75});
-    if(hero&&(nm==="rim"||nm==="spoke"))gpMatSet(o.material,{r:0.17,env:1.33});
+    if(real&&(nm==="rim"||nm==="spoke"))gpMatSet(o.material,{r:0.17,env:1.33});
     o.castShadow=nm!=="glass"&&!/^(wheel|caliper|hub)_/.test(o.parent&&o.parent.name||o.name);o.receiveShadow=!!real&&(nm==="paint"||nm==="glass"||nm==="stripe");});   // wheels skip the shadow pass (draw calls); the body shadow + soft footprint ground them
   if(!body)body=root;
   const panel=hero?gpFalconTail(T,body,SM):null;
@@ -1256,7 +1265,7 @@ function gpBuildGlbCar(T,car,src,paint,shared){
     if(D.bike){const b2=new T.Mesh(SM.blurGeo,bm);b2.scale.setScalar(rad*0.6);b2.position.x=-b.position.x;b2.rotation.y=-b.rotation.y;b2.visible=false;b2.renderOrder=2;w.add(b2);blurs.push(b2);}});
   // brake lights: soft additive glows over the LED clusters and the rain light, faded in on the brake (plus the emissive lamp material)
   const glows=(D.glows||[]).map(q=>{const m=new T.SpriteMaterial({map:SM.glowTex,color:0xff1606,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});m.toneMapped=false;m.userData.lin=1;
-    const s=new T.Sprite(m);s.position.set(q[0],q[1],hero?-2.105:D.tail-0.08);s.scale.set(q[2],hero?0.37:q[3],1);s.visible=false;body.add(s);return s;});
+    const s=new T.Sprite(m);s.position.set(q[0],q[1],hero?-2.17:D.tail-0.08);s.scale.set(q[2]*(real?1.22:1),hero?0.48:q[3]*(real?1.38:1),1);s.visible=false;body.add(s);return s;});
   // headlamps (Realistic): a faint warm glow on the lamp units from fleet.json `hl`; shown for the player's car, and for everyone on dusk/night tracks (gpCarEnvApply)
   let hlS=[];if(gpReal()&&D.hl){const hm=new T.SpriteMaterial({map:SM.glowTex,color:0xfff2dc,transparent:true,opacity:GP_REAL.hl.day,depthWrite:false,blending:T.AdditiveBlending});hm.toneMapped=false;hm.userData.lin=1;
     hlS=D.hl.map(q=>{const s=new T.Sprite(hm);s.position.set(q[0],q[1],q[2]+0.03);s.scale.set(q[3]*2.2,q[3]*1.6,1);body.add(s);return s;});}
@@ -1295,14 +1304,25 @@ function gpGlbUpdate(kt,dt){const G=kt.glb;G.glow+=((kt.brakeOn?1:0)-G.glow)*(1-
     cover.value+=(shade-cover.value)*(1-Math.exp(-dt*15));
   }
   if(G.cast)G.cast.visible=!kt.air&&!kt.lodFar;
-  if(G.panel)G.panel.color.setRGB(0.94+G.glow*0.45,0.52+G.glow*2.6,0.56+G.glow*1.55);
+  if(G.panel)G.panel.userData.brake.value=G.glow;
   const blD=(kt.carId&&GP_GLB[kt.carId]&&GP_GLB[kt.carId].blur)||null,om=Math.abs(kt.speed)/Math.max(0.1,kt.S.radR),bo=Math.max(0,Math.min(G.bmax||(blD&&blD.max)||0.88,(om-18)/34));G.blurs.forEach(b=>{const v=bo>0.02&&!kt.lodMid;if(b.visible!==v)b.visible=v;if(v)b.material.opacity=bo;});
-  kt.tailMat.emissiveIntensity=(G.real?0.86:0.5)+G.glow*1.9;
-  if(kt.tlens)kt.tlens.emissiveIntensity=(G.real?0.52:GP_REAL.taillens.ei)+G.glow*1.6;
+  // Red clips first. Bring up amber cores under braking on both lens layers.
+  if(G.real){
+    const b=G.glow;
+    kt.tailMat.emissive.setRGB(0.52+1.8*b,0.004+0.32*b,0.003+0.09*b);
+    kt.tlens.emissive.setRGB(0.36+1.5*b,0.002+0.17*b,0.002+0.045*b);
+    kt.tailMat.emissiveIntensity=kt.tlens.emissiveIntensity=1;
+  }else{
+    kt.tailMat.emissiveIntensity=0.5+G.glow*1.9;
+    kt.tlens.emissiveIntensity=GP_REAL.taillens.ei+G.glow*1.6;
+  }
   const pilot=G.real&&kt.player?0.13:0;
   for(const s of G.glows){
     s.visible=!kt.lodFar&&(pilot>0||G.glow>0.02);
-    if(s.visible)s.material.opacity=pilot+G.glow*0.7;
+    if(s.visible){
+      if(G.real)s.material.color.setRGB(1,0.035+0.15*G.glow,0.015+0.045*G.glow);
+      s.material.opacity=pilot+G.glow*(G.real?1:0.7);
+    }
   }
 }
 /* ---------- the racing name ON the car (job 1107-0258): a livery plate on both doors and one across the back ----------
@@ -1630,8 +1650,8 @@ function gpParticles(T,scene,n,size,additive,opacity,tex){
 function gpSmoke(T,scene,n,tex,fog){
   const g=new T.BufferGeometry();const pos=new Float32Array(n*3),life=new Float32Array(n),size=new Float32Array(n);for(let i=0;i<n;i++)pos[i*3+1]=-999;
   g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("aLife",new T.BufferAttribute(life,1));g.setAttribute("aSize",new T.BufferAttribute(size,1));
-  const mat=new T.ShaderMaterial({uniforms:{map:{value:tex},opacity:{value:0.16},scale:{value:300},maxPx:{value:72},tint:{value:new T.Color(0.9,0.9,0.92)},shade:{value:new T.Color(0.62,0.64,0.7)},fogColor:{value:fog?fog.color.clone():new T.Color(1,1,1)},fogNear:{value:fog?fog.near:1},fogFar:{value:fog?fog.far:1000}},transparent:true,depthWrite:false,depthTest:true,
-    vertexShader:"attribute float aLife;attribute float aSize;uniform float scale;uniform float maxPx;varying float vA;varying float vFog;varying vec2 vFlip;void main(){float age=1.0-aLife;vec4 mv=modelViewMatrix*vec4(position+vec3(0.0,aSize*(0.45+2.1*age)*0.38,0.0),1.0);float px=aSize*(0.45+2.1*age)*scale/max(1.0,-mv.z);gl_PointSize=min(px,maxPx);vA=smoothstep(0.0,0.065,age)*pow(aLife,1.4)*smoothstep(1.6,3.75,-mv.z);vFog=-mv.z;vFlip=vec2(step(0.5,fract(aSize*37.0)),step(0.5,fract(aSize*91.0)));gl_Position=projectionMatrix*mv;}",
+  const mat=new T.ShaderMaterial({uniforms:{carPos:{value:new T.Vector3()},map:{value:tex},opacity:{value:0.16},scale:{value:300},maxPx:{value:72},tint:{value:new T.Color(0.9,0.9,0.92)},shade:{value:new T.Color(0.62,0.64,0.7)},fogColor:{value:fog?fog.color.clone():new T.Color(1,1,1)},fogNear:{value:fog?fog.near:1},fogFar:{value:fog?fog.far:1000}},transparent:true,depthWrite:false,depthTest:true,
+    vertexShader:"uniform vec3 carPos;attribute float aLife;attribute float aSize;uniform float scale;uniform float maxPx;varying float vA;varying float vFog;varying vec2 vFlip;void main(){float age=1.0-aLife;vec4 mv=modelViewMatrix*vec4(position+vec3(0.0,aSize*(0.45+2.1*age)*0.38,0.0),1.0);float px=aSize*(0.45+2.1*age)*scale/max(1.0,-mv.z);gl_PointSize=min(px,maxPx);vA=mix(0.75,1.0,smoothstep(3.5,6.0,distance(position,carPos)))*smoothstep(0.0,0.065,age)*pow(aLife,1.4)*smoothstep(1.6,3.75,-mv.z);vFog=-mv.z;vFlip=vec2(step(0.5,fract(aSize*37.0)),step(0.5,fract(aSize*91.0)));gl_Position=projectionMatrix*mv;}",
     fragmentShader:"uniform sampler2D map;uniform float opacity;uniform vec3 tint;uniform vec3 shade;uniform vec3 fogColor;uniform float fogNear;uniform float fogFar;varying float vA;varying float vFog;varying vec2 vFlip;void main(){vec2 uv=abs(vFlip-gl_PointCoord);vec4 c=texture2D(map,uv);vec3 lit=mix(shade,tint,1.0-smoothstep(0.15,0.95,gl_PointCoord.y));float f=smoothstep(fogNear,fogFar,vFog);gl_FragColor=vec4(mix(lit*c.rgb,fogColor,f),c.a*vA*opacity);}"});
   const pts=new T.Points(g,mat);pts.frustumCulled=false;scene.add(pts);
   return{pts,g,pos,life,size,n,max:new Float32Array(n),vel:new Float32Array(n*3),next:0,liveN:0,cap:Math.min(n,84),base:0.3,lim:0.08,mat,dirty:0,
@@ -3881,6 +3901,7 @@ function gpUpdate(dt,waiting){
   if(R3.megaTex)R3.megaTex.offset.y=(R3.megaTex.offset.y-dt*1.4)%1;
   if(R3.waterTex){R3.waterTex.offset.x+=dt*0.006;R3.waterTex.offset.y+=dt*0.003;}
   {let dirty=false;for(let i=0;i<R3.skidLife.length;i++){const life=R3.skidLife[i];if(life<=0)continue;const next=Math.max(0,life-dt);R3.skidLife[i]=next;R3.skidFade.setX(i,Math.min(1,next/1.2));dirty=true;}if(dirty)R3.skidFade.needsUpdate=true;}
+  R3.smoke.mat.uniforms.carPos.value.copy(me.g.position);
   R3.smoke.update(dt,R3.camPos,R3.vpW||1280,R3.vpH||720);R3.dust.update(dt,-0.4);R3.sparks.update(dt,9);
   // standings + HUD
   const all=R3.online?karts.filter(q=>!q.netGone).sort((a,b)=>(b.lap+b.t-(b.started?0:1))-(a.lap+a.t-(a.started?0:1))):karts.slice().sort((a,b)=>(b.lap+b.t)-(a.lap+a.t));R3.board=all;R3.place=all.indexOf(me)+1;
