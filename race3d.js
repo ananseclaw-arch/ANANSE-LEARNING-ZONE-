@@ -1631,7 +1631,7 @@ function gpSmoke(T,scene,n,tex,fog){
   const g=new T.BufferGeometry();const pos=new Float32Array(n*3),life=new Float32Array(n),size=new Float32Array(n);for(let i=0;i<n;i++)pos[i*3+1]=-999;
   g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("aLife",new T.BufferAttribute(life,1));g.setAttribute("aSize",new T.BufferAttribute(size,1));
   const mat=new T.ShaderMaterial({uniforms:{map:{value:tex},opacity:{value:0.16},scale:{value:300},maxPx:{value:72},tint:{value:new T.Color(0.9,0.9,0.92)},shade:{value:new T.Color(0.62,0.64,0.7)},fogColor:{value:fog?fog.color.clone():new T.Color(1,1,1)},fogNear:{value:fog?fog.near:1},fogFar:{value:fog?fog.far:1000}},transparent:true,depthWrite:false,depthTest:true,
-    vertexShader:"attribute float aLife;attribute float aSize;uniform float scale;uniform float maxPx;varying float vA;varying float vFog;varying vec2 vFlip;void main(){float age=1.0-aLife;vec4 mv=modelViewMatrix*vec4(position+vec3(0.0,aSize*(0.45+2.1*age)*0.38,0.0),1.0);float px=aSize*(0.45+2.1*age)*scale/max(1.0,-mv.z);gl_PointSize=min(px,maxPx);vA=smoothstep(0.0,0.11,age)*pow(aLife,1.4)*smoothstep(1.6,3.75,-mv.z);vFog=-mv.z;vFlip=vec2(step(0.5,fract(aSize*37.0)),step(0.5,fract(aSize*91.0)));gl_Position=projectionMatrix*mv;}",
+    vertexShader:"attribute float aLife;attribute float aSize;uniform float scale;uniform float maxPx;varying float vA;varying float vFog;varying vec2 vFlip;void main(){float age=1.0-aLife;vec4 mv=modelViewMatrix*vec4(position+vec3(0.0,aSize*(0.45+2.1*age)*0.38,0.0),1.0);float px=aSize*(0.45+2.1*age)*scale/max(1.0,-mv.z);gl_PointSize=min(px,maxPx);vA=smoothstep(0.0,0.065,age)*pow(aLife,1.4)*smoothstep(1.6,3.75,-mv.z);vFog=-mv.z;vFlip=vec2(step(0.5,fract(aSize*37.0)),step(0.5,fract(aSize*91.0)));gl_Position=projectionMatrix*mv;}",
     fragmentShader:"uniform sampler2D map;uniform float opacity;uniform vec3 tint;uniform vec3 shade;uniform vec3 fogColor;uniform float fogNear;uniform float fogFar;varying float vA;varying float vFog;varying vec2 vFlip;void main(){vec2 uv=abs(vFlip-gl_PointCoord);vec4 c=texture2D(map,uv);vec3 lit=mix(shade,tint,1.0-smoothstep(0.15,0.95,gl_PointCoord.y));float f=smoothstep(fogNear,fogFar,vFog);gl_FragColor=vec4(mix(lit*c.rgb,fogColor,f),c.a*vA*opacity);}"});
   const pts=new T.Points(g,mat);pts.frustumCulled=false;scene.add(pts);
   return{pts,g,pos,life,size,n,max:new Float32Array(n),vel:new Float32Array(n*3),next:0,liveN:0,cap:Math.min(n,84),base:0.3,lim:0.08,mat,dirty:0,
@@ -2859,7 +2859,7 @@ function gpBuild(C){
   const skidGeo=new T.PlaneGeometry(0.265,1.0);skidGeo.rotateX(-Math.PI/2);const SK=700,skidLife=new Float32Array(SK),skidFade=new T.InstancedBufferAttribute(new Float32Array(SK),1);skidGeo.setAttribute("aFade",skidFade);
   const skidMat=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
     vertexShader:"attribute float aFade;varying float vFade;varying vec2 vUv;void main(){vFade=aFade;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}",
-    fragmentShader:"varying float vFade;varying vec2 vUv;void main(){float side=smoothstep(0.0,0.16,min(vUv.x,1.0-vUv.x));float ends=smoothstep(0.0,0.045,min(vUv.y,1.0-vUv.y));float tread=0.86+0.14*cos(vUv.x*31.416);gl_FragColor=vec4(0.046,0.043,0.06,0.58*vFade*side*ends*tread);}"});skidMat.toneMapped=false;
+    fragmentShader:"varying float vFade;varying vec2 vUv;void main(){float side=smoothstep(0.0,0.16,min(vUv.x,1.0-vUv.x));float ends=smoothstep(0.0,0.045,min(vUv.y,1.0-vUv.y));float tread=0.86+0.14*cos(vUv.x*31.416);gl_FragColor=vec4(0.046,0.043,0.06,0.79*vFade*side*ends*tread);}"});skidMat.toneMapped=false;
   const skids=new T.InstancedMesh(skidGeo,skidMat,SK);skids.material.userData.lin=1;
   dummy.position.set(0,-999,0);dummy.rotation.set(0,0,0);dummy.scale.set(0.0001,0.0001,0.0001);dummy.updateMatrix();for(let i=0;i<SK;i++)skids.setMatrixAt(i,dummy.matrix);skids.frustumCulled=false;scene.add(skids);
   // convert plain colours from sRGB to linear once (colours look right with sRGB output + tone mapping)
@@ -2913,7 +2913,7 @@ function gpBuild(C){
   const wrapEl=$("gp3");
   R3.onResize=()=>{if(!R3)return;const w=wrapEl.clientWidth||720,h=(wrapEl.classList.contains("net")&&canvas.clientHeight>50?canvas.clientHeight:wrapEl.clientHeight)||Math.round(w*9/16);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const pr=renderer.getPixelRatio();R3.vpW=w*pr;R3.vpH=h*pr;R3.smoke.mat.uniforms.scale.value=h*pr*0.72;R3.smoke.mat.uniforms.maxPx.value=h*pr*(R3.me&&R3.me.glb?0.5:0.08);if(R3.post)R3.post.resize(w,h,renderer.getPixelRatio());if(R3.fz)R3.fz.resize(w,h,renderer.getPixelRatio());if(R3.fx){R3.fxW=Math.max(16,Math.round(w/2));R3.fxH=Math.max(9,Math.round(h/2));R3.fx.width=R3.fxW;R3.fx.height=R3.fxH;}const ck=$("gp3Ck");if(ck){const q=Math.min(2,window.devicePixelRatio||1);ck.width=Math.round(w*q);ck.height=Math.round(h*q);}};
   R3.onOrient=()=>{[150,400,900].forEach(ms=>setTimeout(()=>{if(R3)R3.onResize();},ms));};
-  window.addEventListener("resize",R3.onResize);window.addEventListener("orientationchange",R3.onOrient);if(R3.me.glb){R3.smoke.lim=0.58;R3.smoke.base=0.56;R3.smoke.cap=150;const sc=R3.sunTint||new T.Color(1,1,1),sk=R3.skyTint||new T.Color(0.8,0.82,0.9);R3.smoke.mat.uniforms.tint.value.copy(sc).multiplyScalar(1.2);R3.smoke.mat.uniforms.shade.value.copy(sk).multiplyScalar(0.97);}if(R3.C.theme==="dakar"){R3.smoke.mat.uniforms.tint.value.setRGB(0.93,0.66,0.36);R3.smoke.mat.uniforms.shade.value.setRGB(0.62,0.42,0.24);}R3.onResize();   // smoke takes the scene light: warm sun on top, sky-blue shade underneath
+  window.addEventListener("resize",R3.onResize);window.addEventListener("orientationchange",R3.onOrient);if(R3.me.glb){R3.smoke.lim=0.58;R3.smoke.base=0.72;R3.smoke.cap=150;const sc=R3.sunTint||new T.Color(1,1,1),sk=R3.skyTint||new T.Color(0.8,0.82,0.9);R3.smoke.mat.uniforms.tint.value.copy(sc).multiplyScalar(1.2);R3.smoke.mat.uniforms.shade.value.copy(sk).multiplyScalar(0.97);}if(R3.C.theme==="dakar"){R3.smoke.mat.uniforms.tint.value.setRGB(0.93,0.66,0.36);R3.smoke.mat.uniforms.shade.value.setRGB(0.62,0.42,0.24);}R3.onResize();   // smoke takes the scene light: warm sun on top, sky-blue shade underneath
   GPA.under=0;GPA.startEngine();
   // the track + car line is said BEFORE the count; the count starts when that clip ends (never speaks "three, two, one")
   const voiceOn=typeof DB!=="undefined"&&DB&&DB.sound&&!(typeof _voiceUnlocked!=="undefined"&&!_voiceUnlocked);
@@ -3671,7 +3671,7 @@ function gpTyreTrail(k,point,side){
       const D=R.dummy,i=R.skN;
       D.position.addVectors(point,last).multiplyScalar(0.5);
       D.rotation.set(-Math.asin(dy/dist),Math.atan2(dx,dz),0,"YXZ");
-      D.scale.set(k.bike?0.64:1,1,dist+0.065);D.updateMatrix();
+      D.scale.set(k.bike?0.64:1,1,dist+0.12);D.updateMatrix();
       R.skids.setMatrixAt(i,D.matrix);R.skids.instanceMatrix.needsUpdate=true;
       R.skidLife[i]=5;R.skidFade.setX(i,1);R.skN=(i+1)%R.skidLife.length;
     }
@@ -3789,12 +3789,12 @@ function gpUpdate(dt,waiting){
       leanT=Math.max(-B.max,Math.min(B.max,leanT));G.rollV+=((leanT-kt.roll)*B.k-G.rollV*B.c)*dt;G.rollV=Math.max(-B.vmax,Math.min(B.vmax,G.rollV));kt.roll=Math.max(-B.max,Math.min(B.max,kt.roll+G.rollV*dt));
       const pitchT=waiting?0:Math.max(B.pitch[0],Math.min(B.pitch[1],-acc*0.0012+(kt.brakeOn&&spd>0.15?0.012:0)));G.pitchV+=((pitchT-kt.pitch)*B.pk-G.pitchV*B.pc)*dt;kt.pitch=Math.max(B.pitch[0]-0.004,Math.min(B.pitch[1]+0.004,kt.pitch+G.pitchV*dt));}
     else if(kt.glb){   // model cars: body on springs (a touch of overshoot) - leans out of corners and slides, dives on the brakes, squats on launch
-      // roll saturates softly at ~8 deg in the hardest corners / slides; dive reaches ~3.7 deg on the brakes. The body turns about a
+      // roll saturates softly at ~8.6 deg in the hardest corners / slides; dive reaches ~4.3 deg on the brakes. The body turns about a
       // roll centre 0.32 m up (not the ground), so the outside drops onto its wheels and the inside lifts, and the tyres stay on the road.
-      const G=kt.glb,lat=kt.player?-kt.sv*0.126-(kt.steerIn*kt.steer*0.42*spd-kt.sv)*0.1:-vx*0.07,RM=0.136;
-      const rawR=yawRate*0.235*spd+lat+(kt.drift?-kt.drift*0.087:0),rollT=waiting||kt.air?0:RM*Math.tanh(rawR/RM);
+      const G=kt.glb,lat=kt.player?-0.05*kt.sv-0.058*kt.steerIn*kt.steer*spd:-vx*0.07,RM=0.15;
+      const rawR=yawRate*0.34*spd+lat-kt.drift*0.11,rollT=waiting||kt.air?0:RM*Math.tanh(rawR/RM);
       G.rollV+=((rollT-kt.roll)*84-G.rollV*12)*dt;kt.roll+=G.rollV*dt;
-      const pitchT=waiting||kt.air?0:Math.max(-0.052,Math.min(0.065,-acc*0.0037+(kt.brakeOn&&spd>0.15?0.028:0)));
+      const pitchT=waiting||kt.air?0:Math.max(-0.062,Math.min(0.075,-acc*0.0055+(kt.brakeOn&&spd>0.15?0.036:0)));
       G.pitchV+=((pitchT-kt.pitch)*85-G.pitchV*11)*dt;kt.pitch+=G.pitchV*dt;
       const load=waiting||kt.air?0:-Math.min(0.016,Math.abs(acc)*0.0008);
       G.heaveV+=((load-G.heave)*106-G.heaveV*13)*dt;G.heave+=G.heaveV*dt;kt.body.position.y+=G.heave;
@@ -3830,8 +3830,8 @@ function gpUpdate(dt,waiting){
       [-1,1].forEach(sd=>{V.set(sd*(kt.tyreX||kt.S.w/2-0.04),0.1,kt.xr);kt.g.localToWorld(V);
         if(skid){
           if(!kt.bike||sd<0)gpTyreTrail(kt,V,sd);
-          const hero=kt.player&&!!kt.glb,clock=sd<0?"smokeL":"smokeR";kt[clock]=(kt[clock]||0)+dt*(kt.player?(driftSlide?(hero?27:9):(hero?16:6)):4);while(kt[clock]>=1){kt[clock]-=1;const big=kt.player&&driftSlide?(hero?3.22:1.35):(hero?2.7:1),lf=hero?(driftSlide?2:1.55):big;   // the model car's smoke is a big billowing white cloud that hangs behind it
-          const sp=hero?2.2:0.9,cv=hero?kt.speed*(driftSlide?0.6+Math.random()*0.2:0.3+Math.random()*0.2):-0.8;   // hero puffs leave with part of the car's speed, so the cloud billows right behind it instead of vanishing off-screen
+          const hero=kt.player&&!!kt.glb,clock=sd<0?"smokeL":"smokeR";kt[clock]=(kt[clock]||0)+dt*(kt.player?(driftSlide?(hero?30:9):(hero?20:6)):4);while(kt[clock]>=1){kt[clock]-=1;const big=kt.player&&driftSlide?(hero?3.65:1.35):(hero?3:1),lf=hero?(driftSlide?2:1.55):big;   // the model car's smoke is a big billowing white cloud that hangs behind it
+          const sp=hero?2.2:0.9,cv=hero?kt.speed*(driftSlide?0.68+Math.random()*0.16:0.52+Math.random()*0.16):-0.8;   // hero puffs leave with part of the car's speed, so the cloud billows right behind it instead of vanishing off-screen
           const ox=hero?(-sd*1.65-kt.drift*(0.7+Math.random())):0;R3.smoke.emit(V.x+(Math.random()-0.5)*0.3,V.y+0.14,V.z+(Math.random()-0.5)*0.3,(Math.random()-0.5)*sp+tan.x*cv-tan.z*ox,(hero?0.38:0.2)+Math.random()*(hero?0.58:0.3),(Math.random()-0.5)*sp+tan.z*cv+tan.x*ox,(0.5+Math.random()*0.3)*big,(hero?0.55+Math.random()*0.3:0.3+Math.random()*0.18)*lf);}}
         else if(!GP_DUST[R3.C.theme]&&Math.random()<0.6)R3.dust.emit(V.x,V.y+0.2,V.z,-tan.x*3+(Math.random()-0.5)*2,0.8+Math.random()*1.2,-tan.z*3+(Math.random()-0.5)*2,0.6,0.5,0.35,0.9);});}
     if(skid&&near)kt.skidD=1;
@@ -3909,12 +3909,17 @@ function gpSpeedFx(spd,drift){const cv=R3.fx;if(!cv)return;const x=cv.getContext
     const cx=W/2,cy=H*0.56,R=Math.hypot(W,H)/2,tr=R3.me.travel;x.lineCap="round";
     for(let i=0;i<20;i++){const side=i%2?1:-1,j=i>>1,ang=(side<0?Math.PI:0)+side*(-0.5+((j*0.173)%1)*0.95)*(side<0?-1:1)*0.9+(side<0?0.05:-0.05),ph=((tr*0.09+j*0.131+(i%2)*0.37)%1+1)%1,r0=R*(0.34+0.2*ph*ph+0.06*((j*5)%3)),r1=r0+R*(0.16+0.3*dg)*(0.4+ph),c=Math.cos(ang),sn=Math.sin(ang);
       x.strokeStyle="rgba(190,245,255,"+(Math.min(0.85,(0.25+0.6*dg)*(1-ph*0.7))).toFixed(2)+")";x.lineWidth=(1+2.2*dg)*(1-ph*0.5);x.beginPath();x.moveTo(cx+c*r0,cy+sn*r0*0.85);x.lineTo(cx+c*r1,cy+sn*r1*0.85);x.stroke();}}
-  const a=Math.max(0,Math.min(1,(spd-0.52)/0.48));if(a<=0.02)return;
-  // wind streaks only near top speed: 22 fixed directions across the upper half and both sides (nothing below the horizon in the middle), each growing and fading with distance travelled
-  // (no per-frame randomness, so nothing flickers), starting well outside the car and clear of the pedals and the dial
-  const cx=W/2,cy=H*0.5,R=Math.hypot(W,H)/2,tr=R3.me.travel;x.lineCap="round";
-  for(let i=0;i<22;i++){const ang=Math.PI-0.42+i*(Math.PI+0.84)/21,ph=((tr*0.05+i*0.37)%1+1)%1,r0=R*(0.57+0.21*ph+0.04*((i*7)%5)/5),r1=r0+R*(0.07+0.14*ph)*a,c=Math.cos(ang),sn=Math.sin(ang);
-    x.strokeStyle=GP_STREAK[Math.min(24,Math.round((0.035+0.16*a)*Math.sin(ph*3.14159)*80))];x.lineWidth=0.5+0.9*ph;x.beginPath();x.moveTo(cx+c*r0,cy+sn*r0*0.92);x.lineTo(cx+c*r1,cy+sn*r1*0.92);x.stroke();}}
+  // Anchor to the side edges in either orientation. Travel drives the fade, even at low fps.
+  const a=Math.max(0,Math.min(1,(spd-0.48)/0.48));if(a<=0.02)return;
+  const tr=R3.me.travel;x.lineCap="round";
+  for(let i=0;i<16;i++){
+    const side=i%2?1:-1,ph=(tr*0.042+i*0.37)%1,y=((i>>1)-3.5)*0.105;
+    const start=0.34+0.13*ph,end=start+(0.045+0.095*ph)*a;
+    x.strokeStyle=GP_STREAK[Math.round(17*a*Math.sin(ph*Math.PI))];x.lineWidth=0.6+0.75*ph;
+    x.beginPath();x.moveTo(W*(0.5+side*start),H*(0.44+2*y*start));
+    x.lineTo(W*(0.5+side*end),H*(0.44+2*y*end));x.stroke();
+  }
+}
 function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R.cenv=gpCarEnv(R.T,R.renderer,R.fzSky,R.C,R.L0,R.sunDir,R.band,sm&&sm.uniforms&&sm.uniforms.top?sm.uniforms.top.value:null);gpCarEnvApply();}   /* car reflection map: built on the first drawn frame (built during race set-up, PMREM came out black) */
 
   const me=R3.me,T=R3.T;
@@ -3930,7 +3935,9 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     // then settles back behind it. The lag is soft-limited, and the aim point sits between the road ahead and the car so the car stays low and central.
     const roadYaw=Math.atan2(flat.x,flat.z),jt=me.jet,tgtYaw=roadYaw-(me.headA||0)*(jt?0.72:0.35);R3.jetK=(R3.jetK||0)+((jt&&jt.ph!=="hop"&&jt.ph!=="land"?1:0)-(R3.jetK||0))*Math.min(1,dt*(jt?2.4:1.4));const jk=R3.jetK;
     if(R3.camYaw==null){R3.camYaw=roadYaw;R3.camYawV=0;R3.camYawS=null;R3.camX=me.x;R3.camBack=0;}
-    if(jt){R3.camYaw+=gpWrapAng(tgtYaw-R3.camYaw)*Math.min(1,dt*3.2);R3.camYawV=0;}else{const w=me.drift?4.5:5.6,c1=gpWrapAng(R3.camYaw-tgtYaw),c2=R3.camYawV+w*c1,E=Math.exp(-w*dt);R3.camYaw=tgtYaw+(c1+c2*dt)*E;R3.camYawV=(c2-w*(c1+c2*dt))*E;}
+    if(jt){R3.camYaw+=gpWrapAng(tgtYaw-R3.camYaw)*Math.min(1,dt*3.2);R3.camYawV=0;}else{// Trail the initial turn, then tighten the spring as the heading gap grows.
+      const gap=Math.abs(gpWrapAng(R3.camYaw-tgtYaw));
+      const w=(me.drift?3.8:4.2)+1.8*Math.min(1,gap/0.42),c1=gpWrapAng(R3.camYaw-tgtYaw),c2=R3.camYawV+w*c1,E=Math.exp(-w*dt);R3.camYaw=tgtYaw+(c1+c2*dt)*E;R3.camYawV=(c2-w*(c1+c2*dt))*E;}
     R3.camYaw=gpWrapAng(R3.camYaw);{const M=0.38,L=gpWrapAng(R3.camYaw-tgtYaw),w=gpWrapAng(tgtYaw+M*Math.tanh(L/M));if(R3.camYawS==null||jt)R3.camYawS=w;else{const d=gpWrapAng(w-R3.camYawS),m=1.8*dt;R3.camYawS=gpWrapAng(R3.camYawS+Math.max(-m,Math.min(m,d)));}}   // the lens turns at a capped rate, so a knock against a wall cannot snap the view
     R3.camX+=(me.x-R3.camX)*(1-Math.exp(-dt*3.8));
     const pull=tall||me.bike?1.15:0.22;
@@ -3957,13 +3964,13 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     if(dc.car){me.g.updateMatrixWorld(true);R3.camPos.copy(me.g.localToWorld(R3.tmpV3.set(dc.side||0,dc.h||1.2,-(dc.back||5))));look=me.g.localToWorld(new T.Vector3(0,dc.look||0.5,dc.ahead||0));}
     else{const rx=R3.tmpV3.set(flat.z,0,-flat.x);R3.camPos.copy(me.pos).addScaledVector(rx,dc.side||0).addScaledVector(flat,-(dc.back||5));R3.camPos.y+=dc.h||1.2;look=me.pos.clone().addScaledVector(flat,dc.ahead||0);look.y+=dc.look||0.5;}}
   R3.camera.position.copy(R3.camPos);
-  if(R3.shake>0){R3.shake=Math.max(0,R3.shake-dt*1.7);const a=R3.shake*R3.shake*0.6,tt=performance.now()/1000;R3.camera.position.y+=Math.sin(tt*57)*a;R3.camera.position.x+=Math.sin(tt*43+1.3)*a*0.6;R3.camera.position.z+=Math.cos(tt*39)*a*0.6;}   // short landing shake only
-  if(R3.fz&&R3.countdown<=0&&!window.__gpCam){const k=Math.max(0,spd-0.84)*0.05+(R3.bk||0)*0.03+((Math.abs(me.x)>1.04&&!me.air&&!me.jet)?0.028*Math.min(1,spd*2):0);if(k>0.0005){const tt=(R3.simT!=null?R3.simT:performance.now()/1000);R3.camera.position.y+=Math.sin(tt*61)*k*0.5;R3.camera.position.x+=Math.sin(tt*47+2.1)*k*0.35;}}   // the road buzzing through the camera at top speed, on BOOST and on the rough verge - centimetres, never a wobble
+  if(R3.shake>0){R3.shake=Math.max(0,R3.shake-dt*1.7);const a=cmode==="chase"?0:R3.shake*R3.shake*0.6,tt=performance.now()/1000;R3.camera.position.y+=Math.sin(tt*57)*a;R3.camera.position.x+=Math.sin(tt*43+1.3)*a*0.6;R3.camera.position.z+=Math.cos(tt*39)*a*0.6;}   // short landing shake only
+  if(cmode!=="chase"&&R3.fz&&R3.countdown<=0&&!window.__gpCam){const k=Math.max(0,spd-0.84)*0.05+(R3.bk||0)*0.03+((Math.abs(me.x)>1.04&&!me.air&&!me.jet)?0.028*Math.min(1,spd*2):0);if(k>0.0005){const tt=(R3.simT!=null?R3.simT:performance.now()/1000);R3.camera.position.y+=Math.sin(tt*61)*k*0.5;R3.camera.position.x+=Math.sin(tt*47+2.1)*k*0.35;}}   // the road buzzing through the camera at top speed, on BOOST and on the rough verge - centimetres, never a wobble
   R3.karts.forEach(k=>{if(k.player)return;const fwd=(k.pos.x-R3.camPos.x)*flat.x+(k.pos.z-R3.camPos.z)*flat.z;const vis=fwd>2.4&&!k.netGone;if(k.g.visible!==vis)k.g.visible=vis;});   // a solid car until it passes the camera (an opacity fade made rivals see-through)
   R3.camera.lookAt(look);
   if(R3.jetK>0.01&&me.jet&&me.jet.roll)R3.camera.rotateZ(-me.jet.roll*0.22*R3.jetK);   // the chase plane leans with him
   if(cmode!=="chase"&&me.trick&&me.trick.k==="roll"&&!window.__gpCam)R3.camera.rotateZ(gpTrickAngle(me).a);   // from inside the car a barrel roll turns the whole world
-  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.27)/0.73))-(R3.fovK||0))*(1-Math.exp(-dt*3.1));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:53):66))+R3.fovK*(tall?6:(cmode==="chase"?8:7))+R3.bk*(tall?7:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
+  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:53):66))+R3.fovK*(tall?8:(cmode==="chase"?11:7))+R3.bk*(tall?7:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
   R3.sky.position.copy(R3.camera.position);if(R3.band)R3.band.position.set(R3.camera.position.x,R3.band.userData.y,R3.camera.position.z);R3.glare.position.copy(R3.camera.position).addScaledVector(R3.sunDir,1500);
   if(gpBakeFrame(me)){}else{R3.sun.position.copy(me.pos).add(R3.sunOff);R3.sun.target.position.copy(me.pos);if(me.jet){const dh=me.pos.y-me.ry;R3.sun.position.y-=dh;R3.sun.target.position.y-=dh;}R3.sun.target.updateMatrixWorld();}
   if(R3.dp)gpDeepRender(dt);

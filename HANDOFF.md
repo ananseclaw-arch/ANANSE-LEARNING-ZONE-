@@ -27,13 +27,16 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 | pass | who | commit | what | rating vs ref |
 |---|---|---|---|---|
 | 1 | astra (high) | 7a8457d | falcon tail-light panel + quad exhausts, tyre grooves, sun cast shadow, warm paint rim, lower chase cam | CAR 7, LIGHT 5.5, HANDLING n/a, TRACKSIDE 3 |
+| 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | HANDLING unrated |
 
-Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/`.
+Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
-## Numbered must-fix list (next pass takes item 1 only, small passes)
-1. HANDLING FEEL: visible body lean in corners + brake dive + gas squat from the chase cam; tyre smoke plumes + dark skid
-   marks while drifting; chase cam that trails on turn-in then catches up; FOV kick + subtle edge speed streaks at
-   speed. Steering stays smooth/kid-forgiving; drive.py sim lap must still finish (done:true).
+Pass 2 checks (SwiftShader, falcon, zero JS errors in both runs)
+- Coast drive.py with TOUCH=1 measured 2.81 fps and 274 calls. Gentle finished both laps (done:true, 3842 steps, minimum speed 20.76 m/s, max roll 9.04°). Drift sample had 8.31° lean, 32 skid segments and 34 live puffs.
+- Default race_measure.py measured 228–288 calls and 53–64° FOV. Estimated gas-window fps was 2.97 vs 2.93 in pass 1. Both runs had 41 frames inferred from wheel phase (round each phase delta × radius / speed / 0.05 s) over 13.79 vs 13.97 s.
+- iPad controls measured at least 112 px. Check existing 58 px steering buttons at 844×390 during item 5.
+
+## Numbered must-fix list (next pass takes item 2 only, small passes)
 2. OTHER CARS finish (arrow, comet, kei, ridge, bike…): tail lights that brighten on brake, tyre/wheel finish, warm rim
    light, like falcon — no extra draw calls per car.
 3. LIGHT: golden low sun on every track grade: long tree/hill shadows across the road, warm glare toward the sun,
