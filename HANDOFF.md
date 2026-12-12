@@ -30,6 +30,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 | 1 | astra (high) | 7a8457d | falcon tail-light panel + quad exhausts, tyre grooves, sun cast shadow, warm paint rim, lower chase cam | CAR 7, LIGHT 5.5, HANDLING n/a, TRACKSIDE 3 |
 | 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | f6a37c7 — Wisdom rating: CAR 7, HANDLING 7 (lean/skids/smoke visible, d2/grid.jpg), LIGHT 6, TRACKSIDE 3 |
 | 3 | astra | astra pass 3: fleet finish and brake lights | warm paint edges, polished wheels, brighter brakes, 25% lower smoke alpha within 3.5 m (full by 6 m) | Arrow 3.15 fps / 213–323 calls, Comet 2.90 fps / 218–295 calls, zero JS errors — Wisdom rating: CAR 7.5, HANDLING 7 (d3/grid3.jpg: bright brake cores, car readable in smoke) |
+| 4 | astra | astra pass 4: golden low sun and soft road shadows | golden-olive verges, baked shade across asphalt and dirt, glare and warm horizon haze, retained paint rim | Falcon Kawaguchi 3.01 fps / 260–288 calls, Coast 2.36 fps / 249–293 calls, zero JS errors |
 
 Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
@@ -43,9 +44,11 @@ Pass 3 checks (SwiftShader, zero JS errors across three sequential runs)
 - Falcon drift.py fast sample 3 fps / 241 calls. d3_turn shows 8.54° lean, 36 skid segments and 52 puffs with the rear wheel partly obscured. d5_brake shows six bright cores at 4.29° pitch.
 - Media under ~/staging/gfgp-astra-1212-media/ in p3-arrow/, p3-comet/ and d3/.
 
-## Numbered must-fix list (next pass takes item 3 only, small passes)
-3. LIGHT: golden low sun on every track grade: long tree/hill shadows across the road, warm glare toward the sun,
-   warm haze gradient to the horizon, cloud-lit sky; grass warm golden not flat green.
+Pass 4 checks (SwiftShader, Falcon, sequential race_measure.py runs, zero JS errors)
+- Pass 3 → 4 using pass 2 gas-window estimates. Kawaguchi 42 / 13.99 s → 42 / 13.97 s (3.00 → 3.01 fps, 237–288 → 260–288 calls). Coast 33 / 13.90 s → 33 / 13.98 s (2.37 → 2.36 fps, 241–293 → 249–293 calls). Rival grids vary. No new shadow maps or full-screen passes.
+- Compare ~/staging/gfgp-astra-1212-media/p{3,4}-falcon-{default,coast}/, especially default w_slow and coast w_start. Shade includes approximate hill and canopy strips baked once per track. Coral Deep keeps its underwater transition.
+
+## Numbered must-fix list (next pass takes item 4 only, small passes)
 4. TRACKSIDE coast (TRACK=coast "Coast Road", also accra/tokyo seaside): visible sea with sun glitter on one side,
    rocky cliffs/hills the road hugs, stone-pine + cypress + flowering bushes (instanced), steel guard rail + low stone
    wall, warm haze on far hills. Coast's dirt-lot/hay-bale section reads as a farm, not the reference. No new track ids.
