@@ -29,7 +29,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 |---|---|---|---|---|
 | 1 | astra (high) | 7a8457d | falcon tail-light panel + quad exhausts, tyre grooves, sun cast shadow, warm paint rim, lower chase cam | CAR 7, LIGHT 5.5, HANDLING n/a, TRACKSIDE 3 |
 | 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | f6a37c7 — Wisdom rating: CAR 7, HANDLING 7 (lean/skids/smoke visible, d2/grid.jpg), LIGHT 6, TRACKSIDE 3 |
-| 3 | astra | astra pass 3: fleet finish and brake lights | warm paint edges, polished wheels, brighter brakes, 25% lower smoke alpha within 3.5 m (full by 6 m) | Arrow 3.15 fps / 213–323 calls, Comet 2.90 fps / 218–295 calls, zero JS errors |
+| 3 | astra | astra pass 3: fleet finish and brake lights | warm paint edges, polished wheels, brighter brakes, 25% lower smoke alpha within 3.5 m (full by 6 m) | Arrow 3.15 fps / 213–323 calls, Comet 2.90 fps / 218–295 calls, zero JS errors — Wisdom rating: CAR 7.5, HANDLING 7 (d3/grid3.jpg: bright brake cores, car readable in smoke) |
 
 Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
