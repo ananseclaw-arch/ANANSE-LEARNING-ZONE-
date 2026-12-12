@@ -31,6 +31,7 @@ Priority (Eb): 1 CAR look -> 2 HANDLING feel -> 3 LIGHT -> 4 TRACKSIDE.
 | 2 | astra | astra pass 2: handling feel | body lean, dive and squat, drift plumes and darker skids, shake-free chase lag, FOV and edge streaks | f6a37c7 — Wisdom rating: CAR 7, HANDLING 7 (lean/skids/smoke visible, d2/grid.jpg), LIGHT 6, TRACKSIDE 3 |
 | 3 | astra | astra pass 3: fleet finish and brake lights | warm paint edges, polished wheels, brighter brakes, 25% lower smoke alpha within 3.5 m (full by 6 m) | Arrow 3.15 fps / 213–323 calls, Comet 2.90 fps / 218–295 calls, zero JS errors — Wisdom rating: CAR 7.5, HANDLING 7 (d3/grid3.jpg: bright brake cores, car readable in smoke) |
 | 4 | astra | astra pass 4: golden low sun and soft road shadows | golden-olive verges, baked shade across asphalt and dirt, glare and warm horizon haze, retained paint rim | Falcon Kawaguchi 3.01 fps / 260–288 calls, Coast 2.36 fps / 249–293 calls, zero JS errors |
+| 5 | astra | astra pass 5: Coast Road trackside | Stone pines, cypress, flowering shrubs, pale gravel, steel rail, dry-stone wall, cliffs, villas, blue sea with glitter and lighthouse | Falcon Coast 2.49 fps / 238–276 calls, Gentle finished both laps, zero JS errors |
 
 Media: baseline `~/staging/gfgp-astra-1212-media/fbase` + `baseline/`, pass 1 `f1/` + `m1/`, pass 2 `f2/` + `m2/`.
 
@@ -50,8 +51,11 @@ Pass 4 checks (SwiftShader, Falcon, sequential race_measure.py runs, zero JS err
 - Pass 3 → 4 using pass 2 gas-window estimates. Kawaguchi 42 / 13.99 s → 42 / 13.97 s (3.00 → 3.01 fps, 237–288 → 260–288 calls). Coast 33 / 13.90 s → 33 / 13.98 s (2.37 → 2.36 fps, 241–293 → 249–293 calls). Rival grids vary. No new shadow maps or full-screen passes.
 - Compare ~/staging/gfgp-astra-1212-media/p{3,4}-falcon-{default,coast}/, especially default w_slow and coast w_start. Shade includes approximate hill and canopy strips baked once per track. Coral Deep keeps its underwater transition.
 
-## Numbered must-fix list (next pass takes item 4 only, small passes)
-4. TRACKSIDE coast (TRACK=coast "Coast Road", also accra/tokyo seaside): visible sea with sun glitter on one side,
-   rocky cliffs/hills the road hugs, stone-pine + cypress + flowering bushes (instanced), steel guard rail + low stone
-   wall, warm haze on far hills. Coast's dirt-lot/hay-bale section reads as a farm, not the reference. No new track ids.
+Pass 5 checks (SwiftShader, Falcon, TRACK=coast, one muted browser at a time, zero JS errors)
+- race_measure.py using the pass 2 gas-window estimate went from 33 frames / 13.98 s in pass 4 to 34 / 13.65 s. FPS went from 2.36 to 2.49 and draw calls from 249–293 to 238–276. Rival grids vary.
+- drive.py measured 3.01 fps and 254 calls. Gentle completed both laps (done:true, 3780 steps).
+- Media under ~/staging/gfgp-astra-1212-media/p5-falcon-coast/ includes w_start.jpg, w_slow.jpg, drive/race.jpg and fixed camera checks of the sea and highway in views/view1.jpg through views/view4.jpg.
+- Visual changes are confined to Coast Road. Track IDs, segments, zones, grip and dust are unchanged.
+
+## Numbered must-fix list (next pass takes item 5 only)
 5. Final: JS errors none, fps vs baseline, phone 390x844 + 844x390 shots without HUD overlap, inline_lessons.py.
