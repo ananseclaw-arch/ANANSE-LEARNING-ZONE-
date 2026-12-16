@@ -62,3 +62,7 @@ Separate headless Chrome Metal checks at DPR 1 over nine seconds (chrome.log) ga
 ## Follow-up 1 · Formula contact and tyre detail
 
 Starting point 36e9fc3 already contains the four initial passes. The following comparisons reuse the silent WebKit procedure above and report median / minimum fps. Drove the reference again in muted headless Chrome (revisit/). Updated race3d.js and its inline copy. Replaced the dotted sidewall pattern with rotating Fable Slick lettering and moved the contact shadows just above the raised kerbs. Inspect the left rear in replay and the first bend. See final/ → start2/ and start2.jpg. High 74.95 / 74.9, Low 75 / 74.9. Next 2. reflect rear lights, 3. reshape sparks, 4. fix crowded markers.
+
+## Follow-up 2 · Wet light
+
+Added a shared streak texture for the wing and centre lamps in race3d.js and regenerated index.html. The reflection follows the car, brightens on braking and disappears in flight or at reduced quality. Check the red streaks in light2/brake.jpg. See start2/ → light2/ and light2.jpg. High 75 / 74.9, Low 75 / 74.9. Next 3. replace the white kerb puffs, 4. improve marker placement.

@@ -6965,7 +6965,7 @@ function gpBuildGlbCar(T,car,src,paint,shared){
   if(gpToon())root.traverse(o=>{if(o.isMesh)gpToonPatch(o.material);});
   if(gpReal()&&R3&&R3.cenv&&R3.cenv.env)root.traverse(o=>{if(o.isMesh)gpCarEnvMat(o.material,R3.cenv.env.texture);});
   if(D.bike)g.scale.setScalar(GP_BIKE.sc);   // job 1118: drawn 1.3x like the cars (they are built ~1.3x life size); children (contact patches, plates, wings, eye) scale with it
-  return{lod,fine,casters,lodFar:false,lodMid:false,carId:car.id,bike:!!D.bike,g,body,wheels,steers,hubs:Object.values(hubs),shadows:[blob,contacts],tailMat:tail,tlens,hlS,bodyMat:paintM,stripeMat:stripe,S,xr:D.xr||S.xr,hw:z=>S.w/2,tyreX:D.tyreX,glb:{panel,cast,real,glows,blurs,rain,bmax:(D.blur&&D.blur.max)||(gpReal()?0.4:0.88),glow:0,rollV:0,pitchV:0,heave:0,heaveV:0,pivotY:D.pivotY||0.3}};}
+  return{lod,fine,casters,lodFar:false,lodMid:false,carId:car.id,bike:!!D.bike,g,body,wheels,steers,hubs:Object.values(hubs),shadows:[blob,contacts],tailMat:tail,tlens,hlS,bodyMat:paintM,stripeMat:stripe,S,xr:D.xr||S.xr,hw:z=>S.w/2,tyreX:D.tyreX,glb:{panel,cast,real,glows,blurs,rain,patch:shared.night&&rain&&gpFx()!=="off"?gpLampPatch(T,SM,D,g):null,bmax:(D.blur&&D.blur.max)||(gpReal()?0.4:0.88),glow:0,rollV:0,pitchV:0,heave:0,heaveV:0,pivotY:D.pivotY||0.3}};}
 /* per frame for model cars: brake glow fade (the springs for lean / dive / squat run in gpUpdate) */
 function gpGlbUpdate(kt,dt){const G=kt.glb;G.glow+=((kt.brakeOn?1:0)-G.glow)*(1-Math.exp(-dt*(kt.brakeOn?24:10)));
   if(G.real&&R3.treeLight){
@@ -8745,7 +8745,7 @@ function gpBuild(C){
       postL.forEach((q,k)=>{dummy.position.set(q[0],q[1],q[2]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();pm.setMatrixAt(k,dummy.matrix);});scene.add(pm);}
     window.__gp_signs={chevrons:boards["-1"].length+boards["1"].length,jumps:jb.length};}
   // ---- cars on the grid ----
-  const shared=shared0;shared.realRace=gpReal();shared.sun=gold?sunDir:null;shared.flameTex=WD.flame||null;
+  const shared=shared0;shared.realRace=gpReal();shared.night=NIGHT;shared.sun=gold?sunDir:null;shared.flameTex=WD.flame||null;
   if(!story){const ct=new T.Color(1,1,1).lerp(gpLin(L.sun),0.3).multiply(TINT);ct.multiplyScalar(1/Math.max(ct.r,ct.g,ct.b));shared.carTint=ct;}   // sunset rim/tint for the photo cars, matched to the route light
   const others=gpRivalCars(C.id);
   const pname=(P&&typeof P.name==="string"&&P.name.trim())?P.name.trim().split(/\s+/)[0]:"You";
@@ -10489,6 +10489,30 @@ function gpTreeShade(layers,atlas,trees,sun,samples,nearest,len,W,sandy,deep){
   return ctx.getImageData(0,0,16,1024).data;
 }
 /* asphalt: tone it down, let it take the sky at grazing angles (the "just rained an hour ago" sheen of the reference), keep worn dry patches */
+// A single textured patch carries the centre flash and the two dimmer wing
+// reflections. Keep the soft streaks broken up by the asphalt under them.
+function gpLampPatch(T,shared,D,g){
+  if(!shared.lampPatch)shared.lampPatch=gpCanvasTex(128,256,x=>{
+    let seed=41;
+    for(let row=0;row<256;row++){
+      seed=(seed*16807)%2147483647;
+      const t=row/256,a=Math.sin(Math.PI*Math.pow(t,.57)),noise=seed/2147483647;
+      x.globalAlpha=a*a*(.18+.82*noise);
+      for(const side of [-1,0,1]){
+        const c=64+side*38+3*(noise-.5),w=(side?9:19)*(1.2-t*.64);
+        const grad=x.createLinearGradient(c-w,0,c+w,0);
+        grad.addColorStop(0,"transparent");grad.addColorStop(.5,side?"rgba(255,51,24,.48)":"#ff3012");grad.addColorStop(1,"transparent");
+        x.fillStyle=grad;x.fillRect(c-w,row,2*w,1);
+      }
+    }
+  });
+  const mat=new T.MeshBasicMaterial({map:shared.lampPatch,transparent:true,depthWrite:false,
+    blending:T.AdditiveBlending,toneMapped:false});
+  mat.userData.lin=1;
+  const patch=new T.Mesh(new T.PlaneGeometry(1.7,2.65),mat);
+  patch.geometry.rotateX(-Math.PI/2);patch.rotation.y=Math.PI;patch.position.set(0,.032,D.rain[2]-1.02);
+  patch.visible=false;g.add(patch);return patch;
+}
 // Render only the illuminated scenery into a small mirror. No road, cars, particles
 // or shadow updates in this pass. Project in world space so the highlights follow the chase camera.
 function gpWetMirror(R,road){
@@ -11123,6 +11147,10 @@ function gpF1RainSprite(T,SM,q,body){const m=new T.SpriteMaterial({map:SM.glowTe
   const s=new T.Sprite(m);s.position.set(q[0],q[1]-.078,q[2]-0.11);s.scale.set(Math.max(0.3,q[3]*GP_F1.rain.w*8),q[3]*GP_F1.rain.h,1);s.visible=false;body.add(s);return s;}
 function gpF1RainTick(kt,G){const s=G.rain,R=GP_F1.rain,t=(R3&&R3.simT)||0,night=!!(R3&&R3.night);
   const flash=((t*R.hz)%1)<R.on,on=!kt.lodFar&&(kt.brakeOn||(night&&flash));s.visible=on;
+  if(G.patch){
+    G.patch.visible=night&&!kt.jet&&!kt.air&&!kt.lodFar&&R3.pfx&&R3.pfx.level>=2;
+    G.patch.material.opacity=.055+(on ? .23 : 0)+.68*G.glow;
+  }
   if(on)s.material.opacity=kt.brakeOn?R.opBrake:R.op;}
 /* camera roll into corners (chase/far only, never in cockpit/bumper/hood, countdown, jet, tricks or the test lens), critically damped, capped */
 function gpF1Roll(dt,cmode,me){const R=R3,on=!!R.f1cam&&cmode==="chase"&&R.countdown<=0&&!me.jet&&!me.trick&&!window.__gpCam&&!((R.jetK||0)>0.01);
