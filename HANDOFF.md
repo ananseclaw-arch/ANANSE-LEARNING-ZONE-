@@ -58,3 +58,7 @@ Separate headless Chrome Metal checks at DPR 1 over nine seconds (chrome.log) ga
 1. Profile a full run on physical iPad Safari, including the ramp transition around the slowest High sample. Check touch input, heat and frame pacing.
 2. Check headless Chrome GPU/compositor timing separately. Avoid assuming a renderer cause from animation frame counts alone.
 3. Refine long-range block repetition and the planar approximation over crests if the tablet has room.
+
+## Follow-up 1 · Formula contact and tyre detail
+
+Starting point 36e9fc3 already contains the four initial passes. The following comparisons reuse the silent WebKit procedure above and report median / minimum fps. Drove the reference again in muted headless Chrome (revisit/). Updated race3d.js and its inline copy. Replaced the dotted sidewall pattern with rotating Fable Slick lettering and moved the contact shadows just above the raised kerbs. Inspect the left rear in replay and the first bend. See final/ → start2/ and start2.jpg. High 74.95 / 74.9, Low 75 / 74.9. Next 2. reflect rear lights, 3. reshape sparks, 4. fix crowded markers.

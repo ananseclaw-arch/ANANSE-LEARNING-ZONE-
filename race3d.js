@@ -1221,20 +1221,36 @@ function gpSunShadow(T,S,D,sun){
 function gpFormulaFinish(T,role,source){
   const m=source.clone(),carbon=role==="carbon",wall=role==="tyrewall";
   gpMatSet(m,carbon?{c:"#303440",r:0.29,m:0.42,env:1.24}:wall?{c:"#34343b",r:0.59,env:0.48}:{c:"#28282b",r:0.53,env:0.45});
+  // A shared mipmapped stencil projected along the axle rotates with
+  // the wheel and avoids a seam where the tread wraps around the rim.
+  if(wall)m.map=gpCanvasTex(512,512,x=>{
+    x.translate(256,256);
+    x.fillStyle="#fff";x.font="italic 900 20px system-ui";x.textAlign="center";
+    for(let i=0;i<2;i++){
+      const word=i?"S L I C K":"F A B L E";
+      for(let j=0;j<word.length;j++){
+        x.save();x.rotate((j-4)*.066);x.fillText(word[j],0,-198);x.restore();
+      }
+      for(let side of [-1,1])for(let k=0;k<3;k++){
+        x.save();x.rotate(side*(.41+k*.055));x.fillRect(-3,-212,6,13);x.restore();
+      }
+      x.rotate(Math.PI);
+    }
+  });
   m.customProgramCacheKey=()=>"formula-"+role;
   m.onBeforeCompile=s=>{
     s.vertexShader="varying vec3 part;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\npart=position;");
+    if(wall)s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","");
     const finish=carbon?`
       vec2 weave=vec2(part.x+part.y,part.z-part.y)*310.0;
       float twill=sin(weave.x+weave.y)*sin(weave.x-weave.y);
       float fade=1.0-smoothstep(0.6,3.0,length(fwidth(weave)));
       roughnessFactor+=0.09*twill*fade;
       diffuseColor.rgb*=1.0+0.32*twill*fade;`:wall?`
-      float a=atan(part.z,part.y);
-      float band=length(part.yz);
-      float ink=smoothstep(.293,.297,band)*(1.0-smoothstep(.307,.31,band));
-      ink*=step(.46,cos(a*2.0))*step(-.38,cos(a*44.0));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.74,.49),ink);`:`
+      vec2 face=vec2(-sign(part.x)*part.z,part.y);
+      float radius=abs(part.x)>.22?.313:.299;
+      float ink=texture2D(map,.5+face*(.4/radius)).a;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.81,.59),ink);`:`
       float wear=sin(part.x*179.0)+sin(part.x*347.0)*0.5;
       roughnessFactor+=wear*.036;
       diffuseColor.rgb*=1.0+.085*wear;`;
@@ -1348,6 +1364,8 @@ function gpBuildGlbCar(T,car,src,paint,shared){
   const cg=new T.BufferGeometry();cg.setAttribute("position",new T.Float32BufferAttribute(cps,3));cg.setAttribute("uv",new T.Float32BufferAttribute(cu,2));cg.setIndex(ci);
   const cmat=new T.MeshBasicMaterial({map:shared.contact,color:0x000000,transparent:true,opacity:1,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});cmat.userData.lin=1;
   const contacts=new T.Mesh(cg,cmat);contacts.position.y=0.04;contacts.frustumCulled=false;g.add(contacts);
+  // Keep the contact patches above the 6 cm kerb crown.
+  if(real&&D.fo){blob.position.y=.072;contacts.position.y=.076;}
   Object.values(hubs).forEach(h=>{h.userData.y0=h.position.y;});
   // Hide sub-pixel wheel detail before dropping larger trim. Keep the silhouette and the tyres.
   const lod=[],fine=[],casters=[];
