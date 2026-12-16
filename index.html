@@ -7316,6 +7316,40 @@ function gpParticles(T,scene,n,size,additive,opacity,tex){
       const f=this.life[i]/this.max[i];if(this.additive){this.col[k]=this.c0[k]*f;this.col[k+1]=this.c0[k+1]*f;this.col[k+2]=this.c0[k+2]*f;}}
       this.live=any;this.g.attributes.position.needsUpdate=true;this.g.attributes.color.needsUpdate=true;}};
 }
+// Project the moving sparks along their velocity relative to the chase car.
+// The point-size cap keeps a hot particle passing the lens from filling the frame.
+function gpNightSparks(T,pool){
+  const speed=new T.Vector3(),velocity=new T.BufferAttribute(pool.vel,3);
+  pool.g.setAttribute("velocity",velocity);
+  const m=pool.pts.material;
+  m.customProgramCacheKey=()=>"nightSparks";
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.chaseSpeed={value:speed};
+    sh.vertexShader="uniform vec3 chaseSpeed;attribute vec3 velocity;varying vec2 along;\n"+
+      sh.vertexShader.replace("#include <project_vertex>",`
+        #include <project_vertex>
+        vec3 v=(modelViewMatrix*vec4(velocity-chaseSpeed,0.)).xyz;
+        vec2 sweep=v.xy+mvPosition.xy*v.z/max(.25,-mvPosition.z);
+        along=length(sweep)>.01?normalize(sweep):vec2(0.,1.);`)
+      .replace("#include <logdepthbuf_vertex>",`
+        gl_PointSize=clamp(gl_PointSize*.64,2.,36.);
+        #include <logdepthbuf_vertex>`);
+    sh.fragmentShader="varying vec2 along;\n"+sh.fragmentShader.replace("#include <map_particle_fragment>",`
+      vec2 p=(gl_PointCoord-.5)*vec2(2.,-2.);
+      float u=dot(p,along),w=abs(dot(p,vec2(-along.y,along.x)));
+      float glow=max(0.,1.-dot(p,p));
+      diffuseColor.a*=.17*glow*glow+(1.-smoothstep(.02,.14,w))*(1.-abs(u));
+      diffuseColor.rgb*=vec3(1.4,.72,.25);`);
+  };
+  const update=pool.update;
+  pool.update=function(dt,gravity){
+    if(!this.live)return;
+    const k=R3.me;
+    speed.set(0,0,k.speed).applyQuaternion(k.g.quaternion);
+    update.call(this,dt,gravity);
+    velocity.needsUpdate=true;
+  };
+}
 /* Tyre smoke: a points cloud with its own shader so every puff grows and fades on its own (and rises by its own radius as it grows, so big
    puffs never cut a hard edge into the road); at most `cap` puffs live,
    each capped to a fraction of the screen height, and the whole cloud dims whenever it would paint more than ~8% of
@@ -8782,6 +8816,7 @@ function gpBuild(C){
       const pp=curve.getPointAt(t),tn=curve.getTangentAt(t).normalize(),nn=new T.Vector3(-tn.z,0,tn.x).normalize();pp.addScaledVector(nn,x*(W-1.2));sp.position.set(pp.x,pp.y+1.5,pp.z);scene.add(sp);notes.push({t,x,mesh:sp,alive:true,col:noteCols[k%noteCols.length],k,y:pp.y+1.5});}}
   // ---- particles: tyre smoke, dust, sparks, cherry petals; skid marks ----
   const smoke=gpSmoke(T,scene,150,WD.smoke||gpSoftDot(),scene.fog),dust=GP_DUST[C.theme]?gpParticles(T,scene,GP_DUST[C.theme].pool,GP_DUST[C.theme].size,false,GP_DUST[C.theme].op):gpParticles(T,scene,120,1.6,false,0.4),sparks=gpParticles(T,scene,160,0.6,true);
+  if(NIGHT)gpNightSparks(T,sparks);
   const petals=C.tree==="cherry"?gpParticles(T,scene,160,WD.petal?0.42:0.32,false,0.9,WD.petal||null):null;
   const skidGeo=new T.PlaneGeometry(0.265,1.0);skidGeo.rotateX(-Math.PI/2);const SK=700,skidLife=new Float32Array(SK),skidFade=new T.InstancedBufferAttribute(new Float32Array(SK),1);skidGeo.setAttribute("aFade",skidFade);
   const skidMat=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,

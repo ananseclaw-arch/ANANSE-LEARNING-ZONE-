@@ -66,3 +66,7 @@ Starting point 36e9fc3 already contains the four initial passes. The following c
 ## Follow-up 2 · Wet light
 
 Added a shared streak texture for the wing and centre lamps in race3d.js and regenerated index.html. The reflection follows the car, brightens on braking and disappears in flight or at reduced quality. Check the red streaks in light2/brake.jpg. See start2/ → light2/ and light2.jpg. High 75 / 74.9, Low 75 / 74.9. Next 3. replace the white kerb puffs, 4. improve marker placement.
+
+## Follow-up 3 · Moving sparks
+
+Night sparks now stretch along their projected velocity relative to the car. Their size is capped at 36 render pixels. Uses the same particle pool and one draw. Inspect the first kerb beside the left rear tyre in light2/ → speed2/ and speed2.jpg. High 75 / 74.9, Low 75 / 74.9. Files changed are race3d.js and its inline copy. Next 4. resolve competing braking boards and repeated tower signs.
