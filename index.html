@@ -5833,7 +5833,7 @@ const GP_MPH=3.4;                        // game speed → mph on the dial (b8b4
 /* ASTRA pass 2 (job 1216-0927, Eb 2026-12-16 "about 275 mph"): vk = world-speed scale (every car really is 20% faster, brakes and air scale with it);
    topMph = the dial at the top of a speed-5 car on any difficulty; brk = brake strength scale; roster/field = the six showroom cars on every single-player
    grid, 5 rivals; show = the six-car showroom. {vk:1,roster:false,field:4,show:false} + GP_GEARS_V1 + GP_BOOST.mul 1.22 = the b8b47db game. */
-const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true};
+const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true,rivK:{gentle:0.985,normal:1,hard:0.97}};   // rivK = rival pace on the new grid (x the per-track GP_RIVK), set with the sims
 const GP_GEARS=[0,42,76,110,145,180,215,248];     // mph where each gear starts (8 gears up to ~275; was [0,28,52,78,104,132])
 /* the dial: the same ~275 mph at the top on Easy, Normal and Hard (Easy really is a little slower; the kid still sees the big number). Free drive shows its real share.
    Online rooms use one fixed factor so both devices show the same mph. */
@@ -6419,8 +6419,8 @@ function gpPickCar(id){if(P){P.gpCar=id;save();}else window._gpCar=id;document.q
 function gpPickPaint(h){if(P){P.gpPaint=h;save();}else window._gpPaint=h;document.querySelectorAll(".fz-sw").forEach(b=>b.classList.toggle("on",b.dataset.paint===h));gpDrawPreviews();sfx("tick");}
 function gpPickRacer(id){gpPickCar(GP_CARS.some(c=>c.id===id)?id:"falcon");}
 function gpMode(){if(GPN&&GPN.race)return"race";return (P&&P.gpMode)||window._gpMode||"race";}   // nothing saved = Race with 4 rivals (job 1115: a fresh Learning Zone profile used to land in Free drive, "I don't see the other cars")
-function gpPace(){if(GPN&&GPN.race)return GPN.race.pace;return (P&&P.gpPace)||window._gpPace||"gentle";}
-function gpPickPace(v){if(P){P.gpPace=v;save();}else window._gpPace=v;document.querySelectorAll(".fz-pace button").forEach(b=>b.classList.toggle("on",b.dataset.p===v));sfx("tick");}
+function gpPace(){if(GPN&&GPN.race)return GPN.race.pace;const v=(P&&P.gpPace2)||window._gpPace2;return v==="gentle"||v==="normal"||v==="hard"?v:"normal";}   // job 1216: new key gpPace2, default Normal (b8b47db read gpPace, default Easy; old value left untouched)
+function gpPickPace(v){if(P){P.gpPace2=v;save();}else window._gpPace2=v;window._gpPace=v;document.querySelectorAll(".fz-pace button").forEach(b=>b.classList.toggle("on",b.dataset.p===v));sfx("tick");}
 const GP_PACE_RACE={gentle:0.84,normal:0.92};   // race-mode share of the car's top speed (Easy was 0.76 at b8b47db)
 function gpPaceMul(){const g=gpPace()==="gentle";return gpMode()==="free"?(g?0.62:0.8):(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal);}
 function gpPickMode(m){if(P){P.gpMode=m;save();}else window._gpMode=m;document.querySelectorAll(".fz-mode.fz-m button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));sfx("tick");}
@@ -6434,7 +6434,7 @@ function gpSetOpt(k,v){if(P){P[k]=v;save();}else window["_"+k]=v;}
 const GP_VIEWS=["chase","far","hood","bumper","cockpit"],GP_VIEW_NAME={chase:"CHASE",far:"FAR",hood:"HOOD",bumper:"BUMPER",cockpit:"COCKPIT"};   // the 🎥 button cycles them in this order
 function gpCamMode(){const v=gpOpt("gpCam","chase");return GP_VIEWS.includes(v)?v:"chase";}
 function gpLaps(){if(GPN&&GPN.race)return GPN.race.laps;const n=+gpOpt("gpLaps",2);return n>=1&&n<=3?n:2;}
-function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k,v);if(k==="gpPace")window._gpPace=v;
+function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k==="gpPace"?"gpPace2":k,v);if(k==="gpPace"){window._gpPace=v;window._gpPace2=v;}
   document.querySelectorAll('.fz-opt[data-k="'+k+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));if(k==="gpTime")gpF1CardSync();sfx("tick");}
 const GP_TAG={dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
 function gpStars(n){let h="";for(let i=0;i<3;i++)h+='<i class="'+(i<n?"on":"")+'">★</i>';return'<span class="fz-stars" aria-label="'+n+' of 3 stars">'+h+'</span>';}
@@ -6451,7 +6451,7 @@ function renderCircuits(tab){
   if(GPN)gpnLeave();clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpCss();gpFzMenuCss();gpAudioUnlock();
   tab=tab==="opts"?"opts":"tracks";window._gpTab=tab;
   const best=P&&P.race?P.race:{};
-  const tracks='<button class="gpn-entry" id="gpnEntry" onclick="renderOnline()"><b>👫 Race a friend</b><small>Each on your own device, with a private code</small></button><div class="fz-mode fz-m"><button data-m="race" class="'+(gpMode()==="race"?"on":"")+'" onclick="gpPickMode(\'race\')">🏁 Race: beat 4 rivals</button><button data-m="free" class="'+(gpMode()==="free"?"on":"")+'" onclick="gpPickMode(\'free\')">🎵 Free drive: collect the music</button></div>'
+  const tracks='<button class="gpn-entry" id="gpnEntry" onclick="renderOnline()"><b>👫 Race a friend</b><small>Each on your own device, with a private code</small></button><div class="fz-mode fz-m"><button data-m="race" class="'+(gpMode()==="race"?"on":"")+'" onclick="gpPickMode(\'race\')">🏁 Race: beat '+(GP_A2.roster?GP_A2.field:4)+' rivals</button><button data-m="free" class="'+(gpMode()==="free"?"on":"")+'" onclick="gpPickMode(\'free\')">🎵 Free drive: collect the music</button></div>'
    +'<div class="fz-tracks">'+GP_TRACK_ORDER().map(i=>gpTrackCard(GP_CIRCUITS[i],i,best)).join("")+'</div>'
    +'<div class="fz-hint">Tap a track to start · '+gpLaps()+' lap'+(gpLaps()>1?'s':'')+' · '+(GP_VIEW_NAME[gpCamMode()]||"CHASE").toLowerCase()+' cam'+' · traffic '+(gpTrafficOn()?'on':'off')+' <button class="fz-link" onclick="renderCircuits(\'opts\')">change ⚙️</button></div>';
   const opts='<div class="fz-opts">'
@@ -7121,7 +7121,8 @@ function gpGarageSet(k,v){const u=gpUpState();u[k]=v||null;gpUpSave(u);sfx("tick
 /* ---------- real car pictures ---------- */
 /* Loads only the sheets used by this grid, so the SUV race texture stays lazy until the SUV is selected. Resolves with a map id → texture
    or null when a picture failed; a null means that car keeps its 3D model. */
-function gpRivalCars(cid){const L=gpRivalCars0(cid).filter(Boolean),mine=gpCar();if(L.length<4){for(const c of GP_CARS){if(L.length>=4)break;if(c.id!==mine.id&&c.type!=="bike"&&!c.nf&&!L.includes(c))L.push(c);}(window.__rivGuard=window.__rivGuard||[]).push({why:"pick",cid});}return L;}   // job 1115 guard
+function gpRivalCarsA2(cid){const mine=gpCar(),L=GP_CARS.filter(c=>c.show&&c.id!==mine.id),k=Math.max(0,GP_CIRCUITS.findIndex(c=>c.id===cid));return L.map((_,q)=>L[(q+k)%L.length]);}   // job 1216: the showroom cars race on every track (rotated per track)
+function gpRivalCars(cid){if(GP_A2.roster&&!(GPN&&GPN.race)){const A=gpRivalCarsA2(cid);if(A.length>=Math.min(4,GP_A2.field))return A;}const L=gpRivalCars0(cid).filter(Boolean),mine=gpCar();if(L.length<4){for(const c of GP_CARS){if(L.length>=4)break;if(c.id!==mine.id&&c.type!=="bike"&&!c.nf&&!L.includes(c))L.push(c);}(window.__rivGuard=window.__rivGuard||[]).push({why:"pick",cid});}return L;}   // job 1115 guard
 function gpRivalCars0(cid){const L=gpRivalCarsV115(cid);if(!GP_MOTO.roster)return L;   // job 1118-1540: bikes join the grid, mixed in with the cars and trucks
   const k=Math.max(0,GP_CIRCUITS.findIndex(c=>c.id===cid)),out=L.slice(),car=q=>out[q]&&out[q].grp!=="trucks"&&out[q].type!=="bike";
   // a bike takes a CAR's slot (never a truck's, so the trucks stay where they were): slot 1 first, else the next car slot; on the twisty
@@ -8796,13 +8797,13 @@ function gpBuild(C){
   if(!story){const ct=new T.Color(1,1,1).lerp(gpLin(L.sun),0.3).multiply(TINT);ct.multiplyScalar(1/Math.max(ct.r,ct.g,ct.b));shared.carTint=ct;}   // sunset rim/tint for the photo cars, matched to the route light
   const others=gpRivalCars(C.id);
   const pname=(P&&typeof P.name==="string"&&P.name.trim())?P.name.trim().split(/\s+/)[0]:"You";
-  const NET=!!(GPN&&GPN.race);const racers=NET?GPN.race.roster.map((r,ri)=>({rank:ri,n:r.disp,livery:r.name||"",car:GP_CARS.find(c=>c.id===r.car)||GP_CARS[0],css:r.paint,player:!!r.me,netPaint:r.paint,netUid:r.uid,slot:r.slot})):[{n:pname,livery:gpnProfileName(),car:myCar,css:myPaint,player:true}].concat(gpMode()==="race"?others.slice(0,4).map((c,i)=>({n:GP_DRIVERS[i%GP_DRIVERS.length],car:c,css:c.paint,player:false})):[]);
+  const NET=!!(GPN&&GPN.race);const racers=NET?GPN.race.roster.map((r,ri)=>({rank:ri,n:r.disp,livery:r.name||"",car:GP_CARS.find(c=>c.id===r.car)||GP_CARS[0],css:r.paint,player:!!r.me,netPaint:r.paint,netUid:r.uid,slot:r.slot})):[{n:pname,livery:gpnProfileName(),car:myCar,css:myPaint,player:true}].concat(gpMode()==="race"?others.slice(0,GP_A2.roster?GP_A2.field:4).map((c,i)=>({n:GP_DRIVERS[i%GP_DRIVERS.length],car:c,css:c.paint,player:false})):[]);
   const pics=story?{}:(window._gpPics||{});   // the storybook look keeps the drawn 3D cars (the ink filter buries a photo)
   const glbs=story?{}:(window._gpGlb||{});   // real 3D models (GLB) win over the photo sprites when they loaded
   const pace=gpPaceMul();const karts=racers.map((r,i)=>{const m=(GP_GLB[r.car.id]&&glbs[r.car.id])?gpBuildGlbCar(T,r.car,glbs[r.car.id],r.netPaint||gpGlbPaintFor(r.car,r.player),shared):(GP_PICS[r.car.id]&&pics[r.car.id])?gpBuildPicCar(T,r.car,pics[r.car.id],shared):r.car.type==="bike"?gpBuildBikeDrawn(T,r.car,r.css,shared):gpBuildCar(T,r.car,r.css,shared);scene.add(m.g);gpNameLivery(T,m,r.livery,r.netPaint||(r.player?gpGlbPaintFor(r.car,true):r.css),shared);const st=gpStats(NET?GPN_STD:r.car);st.max*=pace;st.accel*=0.75;if(r.player&&gpMode()==="race"){const U=gpUpState();if(!NET){st.max*=1+0.02*U.speed;st.accel*=1+0.06*U.launch;}gpUpFit(T,m,true,shared);}   // online: everyone races on the car's own numbers, upgrades are looks only
     return{racer:r,player:r.player,net:NET&&!r.player,netUid:r.netUid,...m,...st,t:0,x:0,px:0,speed:0,lap:0,spin:0,drift:0,off:0,hop:0,roll:0,pitch:0,steerVis:0,st1:0,steerIn:0,sv:0,dHold:0,wasBrake:false,lockT:0,gasT:0,wallT:0,knock:0,headA:0,headV:0,wallRec:0,leanT:0,liftT:0,chatter:0,yaw:null,lastSpeed:0,wheelPhase:0,wheelRadius:m.S.radR*m.g.scale.x,travel:0,skidD:0,skidLast:[new T.Vector3(),new T.Vector3()],ahead:true,started:false,pos:new T.Vector3(),draft:false,brakeOn:false,load:0,squeal:0,loss:null,lossA:0,lossCool:0,overT:0,air:false,airT:0,vy:null,y:0,ry:null,sq:0,sqV:0,hang:0,pS:null,aiSkill:(r.player?1:((GP_MOTO.pack&&gpPK().lad?gpPK().lad[0]+(i%3)*gpPK().lad[1]:0.95+(i%3)*0.025)+r.car.handle*0.006)*(gpPace()!=="gentle"?1:0.97)*(gpPK().skill||1)*(NET||r.player?1:gpRivK(C.id)))};});
   {const me0=karts.find(k=>k.player),PK=gpPK(),RK=gpRivK(C.id);if(!NET)karts.forEach(k=>{if(!k.player)k.max=Math.max(me0.max*(PK.capLo||0.9),Math.min(k.max,me0.max*(PK.cap||1.05)))*RK;});
-    if(!NET&&GP_MOTO.pack)karts.forEach(k=>{if(k.player)return;k.form=1+(Math.random()-0.5)*2*(PK.form||0);k.wPer=18+Math.random()*16;k.wPh=Math.random()*Math.PI*2;k.towS=0;});}   // job 1118-1540: each rival's form of the day + its own slow pace wave   // every rival's top speed sits in a tight band around the player's car (so no race is won or lost on the car draw), times the track's measured pace number
+    if(!NET&&GP_MOTO.pack)karts.forEach(k=>{if(k.player)return;k.form=1+(Math.random()-0.5)*2*(PK.form||0);k.wPer=18+Math.random()*16;k.wPh=Math.random()*Math.PI*2;k.towS=0;k.react0=0.05+Math.random()*(PK.react||0);});}   // job 1118-1540: each rival's form of the day + its own slow pace wave   // every rival's top speed sits in a tight band around the player's car (so no race is won or lost on the car draw), times the track's measured pace number
   const rows=karts.length,pitch=8/(len/M);karts.forEach((k,i)=>{const row=NET?(k.racer.rank+(GPN.race.shift||0))%rows:(k.player?rows-1:i-1);k.t=((M-5-row*pitch)/M)%1;k.x=(row%2?0.4:-0.4)*(rows>1?1:0);k.px=k.x;});
   const TR=(TH&&!story&&(gpTrafficOn()||!!(TW&&TW.parked&&TW.parked.length)))?gpTrafficBuild(T,scene,window._gpTraffic,C,karts,len,karts.find(k=>k.player),shared0,{moving:gpTrafficOn(),parked:(TW&&TW.parked)||[]}):null;   // traffic cars (street + coast courses, Options: traffic on)
   if(gpMode()==="race"){const boxTex=gpCanvasTex(128,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);});
@@ -8924,6 +8925,7 @@ const GP_RBOOST={legacy:false,trail:true,
   gentle:{t0:14,stag:6,maxAtOnce:1,gapS:3,farM:30,passCap:2,finNo:0.15,atk:35,chase:150,chaseMin:45},
   normal:{t0:10,stag:6,maxAtOnce:2,gapS:1,farM:60,passCap:99,finNo:0.08,atk:50,str:[40,70],chase:260,chaseMin:40},
   hard:{t0:8,stag:6,maxAtOnce:2,gapS:1,farM:80,passCap:99,finNo:0,atk:50,str:[40,70],chase:300,chaseMin:40}};   // aheadFull:true (not used) would also let a rival ahead of the player empty a full meter
+(()=>{for(const p of ["gentle","normal","hard"]){const b=GP_RBOOST[p];["atk","chase","chaseMin","farM"].forEach(k=>{if(b[k]!=null)b[k]=Math.round(b[k]*GP_A2.vk);});if(b.str)b.str=b.str.map(v=>Math.round(v*GP_A2.vk));}})();   // job 1216: closing-speed distances x vk
 function gpRB(){return GP_RBOOST[gpPace()]||GP_RBOOST.normal;}
 /* the meter refill per second from a car's own state - one formula for the player and the rivals (the player's numbers are unchanged) */
 function gpBoostRate(k,easy){const spd=k.speed/k.max,off=Math.abs(k.x)>1.05&&!k.jet;let r=easy?0.03:0.018;   // on its own: a full meter in ~35-55 s
@@ -9216,9 +9218,9 @@ const GP_PACK_V115={gentle:{ahead:0.13,behind:0.04,d0:8,d1:45,rate:0.02,fin:1,me
    for a rival 6-30 m behind ANOTHER RIVAL (never behind the player: the band covers that), eased in/out at `rate` per second.
    `lad` = the fixed per-rival skill ladder step (v115 0.025 from 0.95; now squeezed). Normal now has a fair comeback for a player who falls
    12 m+ behind the leader (`me` top-speed only, fades out as the gap closes; `hit` after a crash), as Easy always had. */
-const GP_PACK={gentle:{ahead:0.13,behind:0.04,d0:8,d1:45,rate:0.02,fin:1,me:0.035,hit:0.03,skill:1.02,cap:1.0,capLo:0.9,err:24,bq:0.016,bmul:1.05,def:0.25,form:0.008,wave:0.008,tow:0,lad:[0.95,0.025]},
-  normal:{ahead:0.12,behind:0.09,d0:8,d1:35,rate:0.02,fin:0.6,me:0.07,mD:45,hit:0.03,skill:1.03,cap:1.03,capLo:0.97,err:35,bq:0.03,bmul:1.12,def:0.7,form:0.012,wave:0.012,tow:0.015,lad:[0.965,0.012]},
-  hard:{ahead:0.02,behind:0.06,d0:10,d1:60,rate:0.015,fin:0,me:0,hit:0,skill:1.04,cap:1.05,capLo:0.99,err:90,bq:0.04,bmul:1.16,def:1,form:0.012,wave:0.012,tow:0.015,lad:[0.965,0.012]}};
+const GP_PACK={gentle:{ahead:0.13,behind:0.04,d0:8,d1:45,rate:0.02,fin:1,me:0.035,hit:0.03,skill:1.02,cap:1.0,capLo:0.9,err:60,bq:0.016,bmul:1.05,def:0.25,form:0.008,wave:0.008,tow:0,lad:[0.95,0.025],react:0.45,dive:0.15,diveFail:0.3},
+  normal:{ahead:0.08,behind:0.07,d0:8,d1:40,rate:0.02,fin:0.5,me:0.05,mD:45,hit:0.03,skill:1.03,cap:1.03,capLo:0.97,err:100,bq:0.03,bmul:1.12,def:0.7,form:0.012,wave:0.012,tow:0.015,lad:[0.965,0.012],react:0.28,dive:0.45,diveFail:0.22},
+  hard:{ahead:0.02,behind:0.06,d0:10,d1:60,rate:0.015,fin:0,me:0,hit:0,skill:1.04,cap:1.05,capLo:0.99,err:180,bq:0.04,bmul:1.16,def:1,form:0.012,wave:0.012,tow:0.015,lad:[0.965,0.012],react:0.15,dive:0.6,diveFail:0.15}};   // job 1216: Normal band ahead 0.12->0.08, behind 0.09->0.07, d1 35->40, fin 0.6->0.5, me 0.07->0.05; react = start reaction spread s, dive = late-braking lunge chance per corner, diveFail = it ends in a lock-up
 /* rival racecraft (job 1114): look-ahead on the racing line grows with speed [min m, max m, s]; a small lane preference per rival on straights
    (two-wide pack, faded out in bends); hold a chosen overtaking side `commit` s (no dithering); spot a slower car `reach` x earlier; in braking
    zones only `cornerK` of a push from the band (pushed rivals don't slide off); `side` 1 = two rivals side by side keep their own sides.
@@ -9230,8 +9232,10 @@ function gpPK(){const T=GP_MOTO.pack?GP_PACK:GP_PACK_V115;return T[gpPace()]||T.
 const GP_RIVK_V115={kawaguchi:[1.054,0.982],hakone:[1.018,0.948],tokyo:[1.06,1.012],city:[1.042,0.920],accra:[1.043,1.047],coast:[1.085,1.018],desert:[1.09,1.123],inaka:[1.05,1.019],dakar:[1.062,1.027],deep:[1.009,0.95]};   // [Easy, Normal+Hard]. job 1115-0721: Normal/Hard raised 0-4% (and Easy 0-4% on the tracks a tidy driver won by 6+ s) so a tidy driver no longer wins by a mile; sloppy Easy drivers still win ~70%. Was kawaguchi[1.05,.982] hakone[1.0,.914] tokyo[1.05,.995] city[1.03,.915] accra[1.02,1.04] desert[1.09,1.08] inaka[1.045,1.007] dakar[1.055,1.01] deep[1.0,.95]
 /* job 1118-1540: three numbers per track [Easy, Normal, Hard] (Hard got its own pace); re-measured because a bike now takes a car's grid slot.
    Steered with moto/tools/steer.sh (20 seeded races a cell, rounds r1-r4 + the first final batch, where Easy sloppy won 47% at x0.99 and 95% at x0.97): Easy x0.98, Normal x1.055 (kawaguchi/city 1.5% less, the 7 others 0.5% more), Hard x1.076 of the v115 Normal+Hard number */
-const GP_RIVK={kawaguchi:[1.0329,1.0205,1.0565],hakone:[0.9976,1.0001,1.0199],tokyo:[1.0388,1.073,1.0889],city:[1.0212,0.956,0.9907],accra:[1.0221,1.1101,1.1265],coast:[1.0633,1.0794,1.0962],desert:[1.0682,1.1907,1.2091],inaka:[1.029,1.0804,1.0973],dakar:[1.0408,1.0889,1.1056],deep:[0.9888,1.0073,1.0231]};
-function gpRivK(id){const p=gpPace();if(!GP_MOTO.pack){const k=GP_RIVK_V115[id];return k?k[p==="gentle"?0:1]:1;}const k=GP_RIVK[id];return k?k[p==="gentle"?0:p==="hard"?2:1]:1;}
+/* job 1216-0927: every row x the new-grid factor F per track (6 showroom cars, 275 mph; was the 1118 numbers): kawaguchi 1.10 hakone 1.0 tokyo 1.07 city 0.965 accra 1.103 coast 1.032 desert 1.018 dakar 1.054 inaka 1.08 deep 1.04 */
+const GP_RIVK={kawaguchi:[1.1362,1.1226,1.1622],hakone:[0.9976,1.0001,1.0199],tokyo:[1.1115,1.1481,1.1651],city:[0.9855,0.9225,0.9560],accra:[1.1274,1.2244,1.2425],coast:[1.0973,1.1139,1.1313],desert:[1.0874,1.2121,1.2309],inaka:[1.1113,1.1668,1.1851],dakar:[1.0970,1.1477,1.1653],deep:[1.0284,1.0476,1.0640]};
+function gpRivK(id){return gpRivK0(id)*(GP_A2.roster&&!(GPN&&GPN.race)?(GP_A2.rivK[gpPace()]||1):1);}
+function gpRivK0(id){const p=gpPace();if(!GP_MOTO.pack){const k=GP_RIVK_V115[id];return k?k[p==="gentle"?0:1]:1;}const k=GP_RIVK[id];return k?k[p==="gentle"?0:p==="hard"?2:1]:1;}
 function gpBand(kt,nj){const R=R3,me=R.me,K=gpPK(),g=((kt.lap+kt.t)-(me.lap+me.t))*R.len,d0=K.d0!=null?K.d0:15,d1=K.d1!=null?K.d1:130,u=Math.min(1,Math.max(0,(Math.abs(g)-d0)/(d1-d0))),e=u*u*(3-2*u);
   const fin=(K.fin!=null&&K.fin<1&&me.started&&me.lap+1>=R.C.laps&&me.t>0.8)?K.fin:1;return g>0?1-K.ahead*fin*e:1+(K.behind+(me.jet&&!nj?GP_JET.pull[gpPace()==="gentle"?"gentle":"normal"]:0))*e;}
 /* the band a rival actually uses: eases toward gpBand at no more than K.rate per second (K.rate 0 = the old instant band) */
@@ -9584,10 +9588,31 @@ function gpContacts(dt,waiting){if(waiting)return 0;const B=R3.bodies,L=R3.len,X
 /* rivals: follow the racing line, but look ~20 m ahead for anything in the way (rivals, traffic, Prince) and pass on the freer
    side; if both sides are shut, hold its speed (kt.capSpd) instead of running into it. When Prince is alongside or just
    behind, keep a car's width plus a metre away from him. Sideways speed is capped (~2.7 m/s), so a rival never darts. */
+/* job 1216 racecraft helpers. Pressure: a car (rival or player) within 10 m behind -> the next mistake comes 1.6x sooner; on the last lap past
+   55% a rival within 80 m of the car ahead races tidier (x1.3 slower countdown). Mistakes: lock (runs wide 0.9 s), exit (wide + late throttle 1.4 s),
+   shift (straights only, half the pull 1 s). Logged in R3.errLog {t,k}. Speed and line only, never a position change. */
+function gpRivPressure(kt){const R=R3,L=R.len,p=kt.lap+kt.t;let behind=false,ahead=1e9;for(const o of R.karts){if(o===kt||o.off)continue;const d=((o.lap+o.t)-p)*L;if(d<0&&d>-10)behind=true;if(d>0&&d<ahead)ahead=d;}
+  const last=kt.lap+1>=R.C.laps&&kt.t>0.55&&ahead<80;return (behind?0.6:0)-(last?0.23:0);}
+function gpRivMistake(kt,i,lock){const R=R3,M=R.M,ds=R.len/M;let st=true;for(let q=0;q<Math.round(60/ds);q+=3)if(Math.abs(R.kap[(i+q)%M])>1/250){st=false;break;}
+  const k=lock?"lock":(st?"shift":(Math.random()<0.5?"lock":"exit"));kt.errKind=k;
+  if(k==="lock"){kt.errT=0.9;kt.errK=0.86;}else if(k==="exit"){kt.errT=1.4;kt.errK=0.9;}else{kt.errT=1.0;kt.errK=1;}
+  (R.errLog=R.errLog||[]).push({t:+(R.simT||0).toFixed(1),k,car:kt.racer.car.id});}
+/* late-braking dive (job 1216): 4-14 m behind a car with a braking zone inside 60 m, once per corner with chance PK.dive: take the inside, brake later
+   (speed target x diveK for that corner); with chance PK.diveFail it ends in a lock-up at the apex. Never against the player on Easy. */
+function gpRivDive(kt,i){const R=R3,M=R.M,L=R.len,ds=L/M,PK=gpPK(),now=R.simT||0;if(!PK.dive||kt.air||kt.jet||kt.errT>0)return null;
+  if(kt.diveU>now)return kt.diveX;
+  let bz=-1,mn=1e9,mi=-1;const n=Math.round(60/ds);for(let q=2;q<n;q+=2){const v=R.vProf[(i+q)%M];if(bz<0&&v<kt.speed*0.85)bz=q;if(v<mn){mn=v;mi=(i+q)%M;}}
+  if(bz<0)return null;const key=Math.floor(mi/Math.max(1,Math.round(40/ds)));if(kt.diveKey===key)return null;
+  let tgt=null;for(const o of R.bodies){if(o===kt||o.off||o.jet||(o.traffic))continue;const d=((o.t-kt.t+1.5)%1-0.5)*L;if(d>4&&d<14){if(o===R.me&&gpPace()==="gentle")continue;tgt=o;break;}}
+  if(!tgt)return null;kt.diveKey=key;if(Math.random()>=PK.dive)return null;
+  let ka=0;for(let q=bz;q<n;q+=2)ka+=R.kap[(i+q)%M];const inside=-(Math.sign(ka)||1)*0.62;
+  kt.diveX=inside;kt.diveK=1.03;kt.diveU=now+Math.max(1.2,Math.min(3.5,((mi-i+M)%M)*ds/Math.max(10,kt.speed)+0.6));
+  const fail=Math.random()<PK.diveFail;if(fail)kt.diveLock=mi;(R.diveLog=R.diveLog||[]).push({t:+now.toFixed(1),car:kt.racer.car.id,on:tgt===R.me?"me":"riv",fail});return inside;}
 function gpRivalSteer(kt,i,waiting){const XS=R3.W-1.2,L=R3.len,me=R3.me,hw=kt.S.w/2,A=GP_AI,lk=Math.max(A.look[0],Math.min(A.look[1],kt.speed*A.look[2]));let target=R3.lineX[(i+Math.round(lk/(L/R3.M)))%R3.M];kt.capSpd=null;
-  if(A.lane){const q=R3.karts.indexOf(kt),ak=Math.abs(R3.kap[i]),f=ak>=1/150?0:(ak<=1/400?1:(1/150-ak)/(1/150-1/400));target+=A.lane*[0,-1,1,-0.5,0.5][q%5]*f;}   // two-wide on the straights, back on the line in the bends
+  if(A.lane){const q=R3.karts.indexOf(kt),ak=Math.abs(R3.kap[i]),f=ak>=1/150?0:(ak<=1/400?1:(1/150-ak)/(1/150-1/400));target+=A.lane*[0,-1,1,-0.5,0.5,-0.8][q%6]*f;}   // two-wide on the straights, back on the line in the bends
   if(R3.dp)target=gpDeepRival(kt,target);
   if(waiting)return 0;
+  if(GP_A2.roster&&!R3.online&&!R3.dp&&!kt.testHold){const dx=gpRivDive(kt,i);if(dx!=null)target=dx;}
   if(kt.testHold){kt.capSpd=kt.testHold.speed;return Math.max(-0.42,Math.min(0.42,(kt.testHold.x-kt.x)*1.5));}   // contact test only: hold a lane and a speed
   let blk=null,bd=1e9;for(const o of R3.bodies){if(o===kt||o.off||o.jet)continue;let dz=((o.t-kt.t+1.5)%1-0.5)*L;const need=(hw+o.S.w/2+0.7)/XS;
     if(dz>kt.S.len*0.3&&dz<(20+Math.max(0,kt.speed-o.speed)*1.2)*A.reach&&Math.abs(o.x-kt.x)<need&&dz<bd){blk=o;bd=dz;}}
@@ -9600,6 +9625,9 @@ function gpRivalSteer(kt,i,waiting){const XS=R3.W-1.2,L=R3.len,me=R3.me,hw=kt.S.
   if(!me.jet&&(DEF?(dzp>-side&&dzp<side):(dzp>-9&&dzp<6))){const gap=(hw+me.S.w/2+1.0)/XS;if(Math.abs(me.x-kt.x)<gap){const sd=kt.x>=me.x?1:-1,want=me.x+sd*gap;target=Math.abs(want)<=0.98?want:me.x-sd*gap;}}
   else if(DEF&&!me.jet&&!blk&&!kt.air&&dzp<=-side&&dzp>-24&&me.speed>kt.speed-1.5&&kt.speed>kt.max*0.4){const now=R3.simT||0;   // defending: cover the side he is coming up on (one move, held ~1.8 s: no weaving)
     if(!(kt.defU>now)){kt.defX=Math.max(-0.82,Math.min(0.82,target+(me.x-target)*DEF*0.85));kt.defU=now+1.8;(R3.defLog=R3.defLog||[]).push(+now.toFixed(1));}target=kt.defX;}
+  else if(GP_A2.roster&&DEF&&!blk&&!kt.air&&kt.speed>kt.max*0.4&&!(kt.diveU>(R3.simT||0))){const now=R3.simT||0;   // job 1216: the same one-move cover against a RIVAL closing from behind (softer: DEF x 0.6)
+    if(kt.defU>now)target=kt.defX;else if(!(kt.defC>now)){let c=null,cd=-1e9;for(const o of R3.karts){if(o===kt||o.player||o.off||o.jet)continue;const d=((o.t-kt.t+1.5)%1-0.5)*L,sd=(kt.S.len+o.S.len)/2+1.2;if(d<=-sd&&d>-24&&o.speed>kt.speed-1.5&&d>cd){cd=d;c=o;}}
+      if(c){kt.defX=Math.max(-0.82,Math.min(0.82,target+(c.x-target)*DEF*0.6*0.85));kt.defU=now+1.8;kt.defC=now+6;(R3.defLog=R3.defLog||[]).push(+now.toFixed(1));target=kt.defX;}}}
   if(A.side)for(const o of R3.karts){if(o===kt||o.player||o.off||o.jet||kt.air)continue;const dz=((o.t-kt.t+1.5)%1-0.5)*L,need=(hw+o.S.w/2+0.4)/XS;   // side by side with another rival: keep your own side until clear
     if(Math.abs(dz)<(kt.S.len+o.S.len)/2&&Math.abs(o.x-kt.x)<need*1.6){if(o.x>kt.x)target=Math.min(target,o.x-need);else target=Math.max(target,o.x+need);}}
   if(A.side||A.lane)target=Math.max(-0.95,Math.min(0.95,target));
@@ -9697,10 +9725,15 @@ function gpUpdate(dt,waiting){
     }else{
       // rivals follow the speed profile (real braking points for every corner), with a little driver variety, the odd mistake, and (Easy only) the quiet pack help
       const tgt0=kt.testHold?kt.testHold.speed:Math.min(maxNow,R3.vProf[(i+3)%M]*kt.aiSkill*(kt.fzP||1)*(band>1&&R3.vProf[(i+3)%M]<kt.max*0.8?1+(band-1)*GP_AI.cornerK:band)*(kt.boostT>0&&(!kt.rbOwn||GP_RBOOST.legacy||R3.vProf[(i+3)%M]>=kt.max*0.98)?kt.boostMul:1),kt.capSpd!=null?kt.capSpd:1e9);   // job 1115: boost only lifts the straight; a boosting rival still brakes for the bend
-      if(!waiting&&!kt.testHold&&!kt.jet){const now=R3.simT||0,PK=gpPK();if(kt.errN==null)kt.errN=now+PK.err*(0.5+Math.random()*1.2);if(now>kt.errN&&!kt.air){kt.errT=0.8+Math.random()*0.9;kt.errK=0.84+Math.random()*0.09;kt.errN=now+PK.err*(0.5+Math.random());(R3.errLog=R3.errLog||[]).push(+now.toFixed(1));}}
-      let tgt=tgt0;if(kt.errT>0){kt.errT-=dt;tgt=tgt0*kt.errK;if(!kt.air)kt.x+=(Math.sign(kap)||(kt.x>=0?1:-1))*0.16*dt;}
+      if(!waiting&&!kt.testHold&&!kt.jet){const now=R3.simT||0,PK=gpPK();if(kt.errN==null)kt.errN=now+PK.err*(0.5+Math.random()*1.2);
+        if(GP_A2.roster&&kt.form!=null){kt.errN-=dt*gpRivPressure(kt);}   // job 1216: a car right behind makes mistakes come sooner (x1.6); a last-lap fight keeps them tidier
+        const lockNow=kt.diveLock!=null&&Math.abs(((i-kt.diveLock)%M+M)%M)<4;
+        if((now>kt.errN||lockNow)&&!kt.air){if(lockNow)kt.diveLock=null;gpRivMistake(kt,i,lockNow);kt.errN=now+PK.err*(0.5+Math.random());}}
+      let tgt=tgt0;if(!waiting&&kt.react0!=null&&(R3.simT||0)<kt.react0)tgt=0;   // job 1216: start reaction (each rival leaves the line a moment apart)
+      if(kt.diveU>(R3.simT||0))tgt=Math.min(maxNow,tgt*kt.diveK);
+      if(kt.errT>0){kt.errT-=dt;tgt=tgt*kt.errK;if(!kt.air){const out=(Math.sign(kap)||(kt.x>=0?1:-1));kt.x+=out*(kt.errKind==="lock"?0.55:kt.errKind==="shift"?0:0.16)*dt;}}
       kt.brakeOn=!waiting&&kt.speed>tgt+0.8;
-      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*GP_A2.brk*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1):2.2));
+      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*GP_A2.brk*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1)*(kt.errT>0&&kt.errKind==="shift"?0.5:1):2.2));
     }
     // tyres: lateral load v²/R beyond the grip limit pushes the car to the outside of the bend and scrubs speed
     const spd=Math.abs(kt.speed)/kt.max;kt.px=kt.x;kt.spdV=spd;
