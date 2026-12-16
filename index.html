@@ -5774,8 +5774,18 @@ const GP_CIRCUITS=[
   blurb:"Dive under the sea, dodge giant friendly animals, leap out of the water",
   look:{top:"#1f8fe6",mid:"#7fd2f7",hor:"#d4f3f8",glow:"#fff4d0",sun:"#fff4dc",sunI:1.7,hemi:0.78,dir:[0.38,0.78,-0.42],haze:"#cdeef5",hill:"#3f90a8",time:"Sunny day on the reef",night:0,tint:[1,1,1]},
   story:{paper:"#e6f4ef",ink:"#12324a",hill:"#9fd0c8",top:"#9fdcf0",hor:"#eafaf2"},
-  segs:[["S",140,{"z":"beach"}],["R",32,90,{"z":"beach"}],["S",125.42,{"z":"beach"}],["L",42,45,{"z":"beach"}],["R",42,45,{"z":"beach"}],["S",298.52,{"z":"dive","h":-21}],["R",48,60,{"z":"deep"}],["L",48,60,{"z":"deep"}],["S",196.11,{"z":["deep","turtle"],"h":-19}],["R",24,90,{"z":"deep"}],["S",193.97,{"z":["deep","octo"],"h":-22}],["L",28,45,{"z":"deep"}],["R",28,45,{"z":"deep"}],["S",305.23,{"z":["deep","whale"],"h":-20}],["R",32,180,{"z":"deep"}],["S",210,{"z":["deep","leapup"],"h":-6}],["S",200,{"z":["deep","leapdown"],"h":-17,"leap":6,"jat":0.0}],["L",30,90,{"z":"deep"}],["S",40.38,{"z":"deep"}],["R",24,60,{"z":"deep"}],["L",24,60,{"z":"deep"}],["S",150.0,{"z":["deep","manta"],"h":-21}],["L",30,90,{"z":"deep"}],["S",247.3,{"z":["deep","shark"],"h":-18}],["R",54,45,{"z":"deep"}],["L",54,45,{"z":"deep"}],["R",26,90,{"z":"deep"}],["S",200,{"z":["deep","leapup"],"h":-6}],["S",170,{"z":["deep","leapdown"],"h":-14,"leap":6,"jat":0.0}],["R",38,90,{"z":"deep"}],["S",181.86,{"z":"surface","h":0}],["L",50,30,{"z":"beach"}],["R",50,30,{"z":"beach"}],["S",60.0,{"z":"beach"}]]}
+  segs:[["S",140,{"z":"beach"}],["R",32,90,{"z":"beach"}],["S",125.42,{"z":"beach"}],["L",42,45,{"z":"beach"}],["R",42,45,{"z":"beach"}],["S",298.52,{"z":"dive","h":-21}],["R",48,60,{"z":"deep"}],["L",48,60,{"z":"deep"}],["S",196.11,{"z":["deep","turtle"],"h":-19}],["R",24,90,{"z":"deep"}],["S",193.97,{"z":["deep","octo"],"h":-22}],["L",28,45,{"z":"deep"}],["R",28,45,{"z":"deep"}],["S",305.23,{"z":["deep","whale"],"h":-20}],["R",32,180,{"z":"deep"}],["S",210,{"z":["deep","leapup"],"h":-6}],["S",200,{"z":["deep","leapdown"],"h":-17,"leap":6,"jat":0.0}],["L",30,90,{"z":"deep"}],["S",40.38,{"z":"deep"}],["R",24,60,{"z":"deep"}],["L",24,60,{"z":"deep"}],["S",150.0,{"z":["deep","manta"],"h":-21}],["L",30,90,{"z":"deep"}],["S",247.3,{"z":["deep","shark"],"h":-18}],["R",54,45,{"z":"deep"}],["L",54,45,{"z":"deep"}],["R",26,90,{"z":"deep"}],["S",200,{"z":["deep","leapup"],"h":-6}],["S",170,{"z":["deep","leapdown"],"h":-14,"leap":6,"jat":0.0}],["R",38,90,{"z":"deep"}],["S",181.86,{"z":"surface","h":0}],["L",50,30,{"z":"beach"}],["R",50,30,{"z":"beach"}],["S",60.0,{"z":"beach"}]]},
+ /* ---- job 1216-1322: two ground-only tracks (noAir: no crests, kickers, ramps or jet pickups - the car stays on the road all lap). Fictional names only. ---- */
+ {id:"gpcircuit",name:"Grand Prix Circuit",laps:2,stars:2,intl:1,noAir:1,noOnline:1,blurb:"Long pit straight, a hairpin, fast esses, a chicane and big grandstands",tree:"cedar",hills:0,grass:0x6f9a4e,lake:null,town:0,city:0,fuji:null,ridges:18,ridgeR:1150,
+  look:{top:"#2f6fc8",mid:"#76aee6",hor:"#c9def0",glow:"#fff6d8",sun:"#fff4e0",sunI:1.35,hemi:0.8,dir:[0.32,0.82,-0.42],haze:"#b9cfe2",hill:"#56789a",time:"Sunny midday",night:0,tint:[1,1,1]},
+  story:{paper:"#f4f1e6",ink:"#23283a",hill:"#a8c79a",top:"#a6d2ef",hor:"#f6f3e6"},
+  segs:[["S",420,{"z":["pit","stands"]}],["R",22,150,{"z":["stands","runoff"]}],["S",110],["L",40,60],["S",120],["L",80,40,{"z":"esses"}],["R",80,40,{"z":"esses"}],["L",80,40,{"z":"esses"}],["R",80,40,{"z":"esses"}],["S",160],["R",60,90],["S",723.83],["R",24,50,{"z":["runoff","stands"]}],["L",24,50,{"z":["runoff","stands"]}],["S",160],["R",40,90],["S",220],["R",45,90],["S",130],["L",45,90],["S",199.25],["R",110,90,{"bank":3}],["S",300,{"z":["pit","stands"]}]]},
+ {id:"speedway",name:"Speedway 500",laps:2,stars:1,intl:1,noAir:1,noOnline:1,oval:1,W:10.5,lapK:2,draftK:1.11,blurb:"Banked oval: flat out, pack racing, use the slipstream",tree:"none",hills:0,grass:0x6c9a48,lake:null,town:0,city:0,fuji:null,ridges:18,ridgeR:1150,
+  look:{top:"#2f6fc8",mid:"#76aee6",hor:"#c9def0",glow:"#fff6d8",sun:"#fff4e0",sunI:1.35,hemi:0.8,dir:[0.32,0.82,-0.42],haze:"#b9cfe2",hill:"#56789a",time:"Sunny midday",night:0,tint:[1,1,1]},
+  story:{paper:"#f4f1e6",ink:"#23283a",hill:"#a8c79a",top:"#a6d2ef",hor:"#f6f3e6"},
+  segs:[["S",420,{"z":["pit","stands"]}],["R",240,90,{"z":"stands","bank":10}],["S",160,{"z":"stands"}],["R",240,90,{"z":"stands","bank":10}],["S",840,{"z":"stands"}],["R",240,90,{"z":"stands","bank":10}],["S",160,{"z":"stands"}],["R",240,90,{"z":"stands","bank":10}],["S",420,{"z":["pit","stands"]}]]}
 ];
+const GP_BANK_K=1.2;   // job 1216-1322: a banked turn's grip = flat grip x (1 + GP_BANK_K x sin(bank))
 /* walk the segment list: a point every ~4 m on straights (jump crests need the detail) and every ~4 m (or 15 degrees) round arcs;
    the last point is the start again, so it is dropped. Segments may carry an options object (after the numbers):
    z = zone name(s) for the themed scenery, h = road height (m) at the END of the segment, j = jump crest height (m) on a straight
@@ -5814,8 +5824,10 @@ GP_CIRCUITS.forEach(c=>{c.pts=gpTrackPts(c.segs);c.mainS=[c.segs[c.segs.length-1
   c.segs.forEach((sg,si)=>{const L=gpSegLen(sg),o=gpSegOpt(sg);[].concat(o.z||[]).forEach(n=>{const r=Z[n]||(Z[n]=[]),last=r[r.length-1],a=d/c.lapM,b=(d+L)/c.lapM;if(last&&Math.abs(last[1]-a)<1e-6)last[1]=b;else r.push([a,b]);});
     if(typeof o.h==="number")keys.push([d+L,o.h]);if(typeof o.dn==="number")dnl.push([d+L*(typeof o.jat==="number"?o.jat:0.5),o.dn]);const mg=(GP_MEGA[c.id]||[]).find(q=>q[0]===si);if(mg)jumps.push([d+L*mg[1],GP_MEGA_H,"mega"]);else if(typeof o.leap==="number"&&sg[0]==="S")jumps.push([d+L*(o.jat||0),o.leap,"leap"]);else if(typeof o.j==="number"&&sg[0]==="S")jumps.push([d+L*(typeof o.jat==="number"?o.jat:0.5),o.j]);d+=L;});
   keys.push([c.lapM,0]);c.ekeys=keys;c.jumps=jumps;c.eprof=null;if(dnl.length)c.dnl=dnl;
+  {const bk=[];let dd=0;c.segs.forEach(sg=>{const L=gpSegLen(sg),o=gpSegOpt(sg);if(typeof o.bank==="number")bk.push([dd/c.lapM,(dd+L)/c.lapM,o.bank]);dd+=L;});c.banks=bk;}   // job 1216-1322: banked turns
+  if(c.noAir&&c.jumps.length)console.warn("noAir track with jumps",c.id);
   // hill tops: every crest of the rolling profile that sits on a straight, with room to land after it, gets its own small kicker, so hills throw the car too
-  {const segAt=[];let dd=0;c.segs.forEach(sg=>{const L=gpSegLen(sg),o=gpSegOpt(sg);segAt.push({a:dd,b:dd+L,st:sg[0]==="S",tun:[].concat(o.z||[]).includes("tunnel")||[].concat(o.z||[]).includes("arch")});dd+=L;});
+  if(!c.noAir){const segAt=[];let dd=0;c.segs.forEach(sg=>{const L=gpSegLen(sg),o=gpSegOpt(sg);segAt.push({a:dd,b:dd+L,st:sg[0]==="S",tun:[].concat(o.z||[]).includes("tunnel")||[].concat(o.z||[]).includes("arch")});dd+=L;});
     const n=Math.ceil(c.lapM/4),H=[];for(let i=0;i<n;i++)H.push(gpHillsRaw(c,i*c.lapM/n));const add=[];
     for(let i=0;i<n&&!c.dnl;i++){const r=20;let top=true,lo=1e9;for(let k=-r;k<=r;k++){const v=H[((i+k)%n+n)%n];if(v>H[i]+1e-6)top=false;lo=Math.min(lo,v);}if(!top||H[i]-lo<1.5)continue;const dH=i*c.lapM/n,sg=segAt.find(q=>q.st&&dH>=q.a&&dH<=q.b+30);if(!sg)continue;const sgB=segAt.find(q=>dH+55>=q.a&&dH+55<q.b);
       const dp=Math.min(sg.b-40,dH);if(dp<sg.a+25)continue;if(jumps.concat(add).some(q=>{let u=Math.abs(q[0]-dp);u=Math.min(u,c.lapM-u);return u<90;})||sg.tun||(sgB&&sgB.tun))continue;add.push([dp,2,"hill"]);}
@@ -6261,6 +6273,7 @@ function gpCss(){if(document.getElementById("gpV4Css")){gpStoryFont();return;}co
 .fz-song b{font-weight:700;margin-right:3px}
 .gp3-wrap.gfree .gp3-map{transform:translateY(34px)}
 .fz-behind{position:absolute;left:50%;bottom:35%;transform:translateX(-50%);z-index:3;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);display:none;align-items:center;gap:6px;width:max-content;max-width:70vw;white-space:nowrap;background:rgba(10,12,25,.62);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 11px 3px 8px;font-size:clamp(12px,1.4vw,15px);font-weight:800}.fz-behind.on{display:flex}.fz-behind.near{border-color:#ffb000}.fz-behind i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;flex:none}
+.fz-draft{position:absolute;left:50%;bottom:calc(35% + 34px);transform:translateX(-50%) skewX(-10deg);z-index:3;pointer-events:none;display:none;padding:2px 12px;border-radius:3px;background:rgba(47,211,195,.85);color:#06201d;font-size:clamp(11px,1.3vw,14px);font-weight:900;font-style:italic;letter-spacing:.12em}.fz-draft.on{display:block}
 .fz-free{display:block;width:max-content;margin-bottom:5px;background:rgba(10,12,25,.6);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 11px;font-size:clamp(12px,1.4vw,15px);font-weight:800;letter-spacing:.02em}
 .fz-song i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;display:inline-block;background:transparent}
 .fz-song i.on{background:var(--c)}
@@ -6453,7 +6466,7 @@ function gpCamMode(){const v=gpOpt("gpCam","chase");return GP_VIEWS.includes(v)?
 function gpLaps(){if(GPN&&GPN.race)return GPN.race.laps;const n=+gpOpt("gpLaps",2);return n>=1&&n<=3?n:2;}
 function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k==="gpPace"?"gpPace2":k,v);if(k==="gpPace"){window._gpPace=v;window._gpPace2=v;}
   document.querySelectorAll('.fz-opt[data-k="'+k+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));if(k==="gpTime")gpF1CardSync();sfx("tick");}
-const GP_TAG={dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
+const GP_TAG={gpcircuit:["NEW · GRAND PRIX","#ff3b30"],speedway:["NEW · OVAL","#ffb000"],dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
 function gpStars(n){let h="";for(let i=0;i<3;i++)h+='<i class="'+(i<n?"on":"")+'">★</i>';return'<span class="fz-stars" aria-label="'+n+' of 3 stars">'+h+'</span>';}
 function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.id]||["ROUTE","#fff"]),b=best[c.id]||{},gh=c.special==="gh";
   return'<button class="fz-track'+(gh?" gh":"")+'" data-id="'+c.id+'" onclick="startRace3D(\''+c.id+'\')">'
@@ -6463,7 +6476,7 @@ function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.i
    +'<b>'+esc(c.name)+'</b><span class="fz-trow">'+gpStars(c.stars||1)+'<span class="fz-km">'+c.km.toFixed(1)+' km</span></span>'
    +'<small>'+esc(nt?GP_F1.blurb:(c.blurb||c.look.time))+(b.time?' · best '+gpFmt(b.time)+(b.place?' · '+gpOrd(b.place):''):'')+(b.notes?' · 🎵 '+b.notes:'')+'</small></button>';}
 function gpOptRow(k,label,opts,cur){return'<div class="fz-opt" data-k="'+k+'"><span class="fz-ol">'+label+'</span><div>'+opts.map(o=>'<button data-v="'+o[0]+'" class="'+(String(cur)===String(o[0])?"on":"")+'" onclick="gpPickOpt(\''+k+'\','+JSON.stringify(o[0]).replace(/"/g,"'")+')">'+o[1]+'</button>').join("")+'</div></div>';}
-function GP_TRACK_ORDER(){const first=["tokyo","dakar","inaka","deep","desert","accra","city","coast"];return GP_CIRCUITS.map((c,i)=>i).sort((a,b)=>{const fa=first.indexOf(GP_CIRCUITS[a].id),fb=first.indexOf(GP_CIRCUITS[b].id);return (fa<0?9+a:fa)-(fb<0?9+b:fb);});}   // the new courses lead the picker
+function GP_TRACK_ORDER(){const first=["gpcircuit","speedway","tokyo","dakar","inaka","deep","desert","accra","city","coast"];return GP_CIRCUITS.map((c,i)=>i).sort((a,b)=>{const fa=first.indexOf(GP_CIRCUITS[a].id),fb=first.indexOf(GP_CIRCUITS[b].id);return (fa<0?9+a:fa)-(fb<0?9+b:fb);});}   // the new courses lead the picker
 function renderCircuits(tab){
   if(GPN)gpnLeave();clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpCss();gpFzMenuCss();gpAudioUnlock();
   tab=tab==="opts"?"opts":"tracks";window._gpTab=tab;
@@ -7142,10 +7155,12 @@ function gpGarageSet(k,v){const u=gpUpState();u[k]=v||null;gpUpSave(u);sfx("tick
 function gpRivalCarsA2(cid){const mine=gpCar(),L=GP_CARS.filter(c=>c.show&&c.id!==mine.id),k=Math.max(0,GP_CIRCUITS.findIndex(c=>c.id===cid));return L.map((_,q)=>L[(q+k)%L.length]);}   // job 1216: the showroom cars race on every track (rotated per track)
 function gpRivalCars(cid){if(GP_A2.roster&&!(GPN&&GPN.race)){const A=gpRivalCarsA2(cid);if(A.length>=Math.min(4,GP_A2.field))return A;}const L=gpRivalCars0(cid).filter(Boolean),mine=gpCar();if(L.length<4){for(const c of GP_CARS){if(L.length>=4)break;if(c.id!==mine.id&&c.type!=="bike"&&!c.nf&&!L.includes(c))L.push(c);}(window.__rivGuard=window.__rivGuard||[]).push({why:"pick",cid});}return L;}   // job 1115 guard
 function gpRivalFill(L,mine){const want=GP_A2.roster?GP_A2.field:4,out=(L||[]).filter(c=>c&&c.id);if(out.length<want){for(const c of GP_CARS){if(out.length>=want)break;if(c.id!==(mine&&mine.id)&&c.show&&!out.includes(c))out.push(c);}for(const c of GP_CARS){if(out.length>=want)break;if(c.id!==(mine&&mine.id)&&c.type!=="bike"&&!c.nf&&!out.includes(c))out.push(c);}(window.__rivGuard=window.__rivGuard||[]).push({why:"fill",n:(L||[]).length});}return out;}   // job 1216-1322: never an empty or short grid in a race
-function gpBehindHud(dt,waiting){const R=R3,e=$("gp3Behind");if(!e||R.mode!=="race")return;R.bhT=(R.bhT||0)-dt;if(R.bhT>0)return;R.bhT=0.25;   // job 1216-1322: the nearest rival behind (within 3 s) - "I don't see other opponents" when leading
+function gpBehindHud(dt,waiting){const R=R3,e=$("gp3Behind");if(!e||R.mode!=="race")return;const dr=$("gp3Draft");if(dr){const on=!waiting&&!R.done&&!!R.me.draft;if(dr.classList.contains("on")!==on)dr.classList.toggle("on",on);}R.bhT=(R.bhT||0)-dt;if(R.bhT>0)return;R.bhT=0.25;   // job 1216-1322: the nearest rival behind (within 3 s) - "I don't see other opponents" when leading
   const me=R.me;let best=null,bg=1e9;if(!waiting&&!R.done){for(const k of R.karts){if(k===me||k.player)continue;const g=((me.lap+me.t)-(k.lap+k.t))*R.len;if(g>0&&g<bg){bg=g;best=k;}}}
   const s=best?bg/Math.max(12,me.speed):99,show=!!best&&s<3;if(e.classList.contains("on")!==show)e.classList.toggle("on",show);if(!show)return;
   const c=best.racer&&best.racer.car,txt="▼ "+(c?c.n:"Rival")+" "+(s<0.1?"right behind":s.toFixed(1)+" s");if(e.dataset.t!==txt){e.dataset.t=txt;e.innerHTML='<i style="background:'+esc(String(best.racer&&best.racer.css||"#fff"))+'"></i>'+esc(txt);}e.classList.toggle("near",s<0.6);}
+function gpBankF(C,M,ds){if(!C.banks||!C.banks.length)return null;const raw=new Float32Array(M),o=new Float32Array(M);for(const b of C.banks){const a=Math.round(b[0]*M),e=Math.round(b[1]*M);for(let i=a;i<e;i++)raw[((i%M)+M)%M]=b[2];}
+  const r=Math.max(1,Math.round(20/ds));for(let i=0;i<M;i++){let s=0;for(let k=-r;k<=r;k++)s+=raw[((i+k)%M+M)%M];o[i]=1+GP_BANK_K*Math.sin(s/(2*r+1)*Math.PI/180);}return o;}   // job 1216-1322: per-sample grip factor, banking eased in/out over ~40 m
 function gpRivalCars0(cid){const L=gpRivalCarsV115(cid);if(!GP_MOTO.roster)return L;   // job 1118-1540: bikes join the grid, mixed in with the cars and trucks
   const k=Math.max(0,GP_CIRCUITS.findIndex(c=>c.id===cid)),out=L.slice(),car=q=>out[q]&&out[q].grp!=="trucks"&&out[q].type!=="bike";
   // a bike takes a CAR's slot (never a truck's, so the trucks stay where they were): slot 1 first, else the next car slot; on the twisty
@@ -8278,8 +8293,8 @@ async function startRace3D(cid){
   clearTimers();closeOverlay();showAnanseCorner(false);gpStop();
   if(GP_A2.show&&!(GPN&&GPN.race)&&GP_CIRCUITS.some(c=>c.id===cid)&&gpOpt("gpTrack",null)!==cid)gpSetOpt("gpTrack",cid);   // job 1216: the showroom offers the last track again
   GPA.init(); // inside the tap on a route card, which is what iOS needs to allow sound
-  const C0=GP_CIRCUITS.find(c=>c.id===cid)||GP_CIRCUITS[0],C=Object.assign({},C0,{laps:gpLaps()});   // laps come from Options (1-3)
-  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+({city:"Heading downtown…",accra:"Akwaaba! Heading to Starhaven…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Sunspire dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
+  const C0=GP_CIRCUITS.find(c=>c.id===cid)||GP_CIRCUITS[0],C=Object.assign({},C0,{laps:gpLaps()*(C0.lapK||1)});   // laps come from Options (1-3)
+  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+(({gpcircuit:"Heading to the Grand Prix Circuit…",speedway:"Heading to the Speedway…"})[C.id]||{city:"Heading downtown…",accra:"Akwaaba! Heading to Starhaven…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Sunspire dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
   const fb=()=>startRace2D(cid==="kawaguchi"?"accra":(cid==="tokyo"?"nebula":"skybridge"));
   const intro=(GPN&&GPN.race)?null:gpIntro(false);   // started inside the tap so iOS lets it play with sound
   try{await loadThree();}catch(e){document.querySelectorAll(".fz-intro").forEach(e=>e.remove());if(GPN&&GPN.race){renderOnline("The 3D game couldn't load on this device. Check the Wi-Fi and try again.");return;}toast("3D engine could not load — using the classic racer");fb();return;}
@@ -8317,7 +8332,7 @@ function gpBuild(C){
    +'<div class="gp3-msg" id="gp3Msg"></div><div class="gp3-last" id="gp3Last" aria-live="polite">LAST LAP</div>'
    +'<div class="gp3-card" id="gp3Card"><b>'+esc(C.name)+'</b><small>'+(gpMode()==="free"?"Free drive · ":"Race · ")+esc(L.time)+' · '+esc(myCar.n)+'</small></div>'
    +'<div class="gp3-count" id="gp3Count"></div>'
-   +(gpMode()==="race"?'<div class="fz-behind" id="gp3Behind" aria-live="off"></div>':'')+'<div class="fz-cue" id="gp3Cue"><b>TOO FAST!</b></div><div class="fz-air" id="gp3Air"></div><div class="fz-deepcue" id="gp3Deep"></div><div class="fz-wash" id="gp3Wash"></div><div class="fz-nitro" id="gp3Nitro"></div>'
+   +(gpMode()==="race"?'<div class="fz-behind" id="gp3Behind" aria-live="off"></div><div class="fz-draft" id="gp3Draft">SLIPSTREAM</div>':'')+'<div class="fz-cue" id="gp3Cue"><b>TOO FAST!</b></div><div class="fz-air" id="gp3Air"></div><div class="fz-deepcue" id="gp3Deep"></div><div class="fz-wash" id="gp3Wash"></div><div class="fz-nitro" id="gp3Nitro"></div>'
    +'<div class="gp3-pad l"><span class="race-btn" id="rcL" aria-hidden="true">◀</span><span class="race-btn" id="rcR" aria-hidden="true">▶</span></div>'
    +'<button class="fz-boost" id="gp3Boost" aria-label="Boost"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="rg" id="gp3BoostRing" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="138"/></svg><span class="core"><b>BOOST</b><small id="gp3BoostN">●</small></span></button>'
    +'<button class="fz-trick" id="gp3Trick" aria-label="Do a trick"><i>★</i><b>TRICK</b></button>'
@@ -8340,7 +8355,7 @@ function gpBuild(C){
   const WD=story?{}:(window._gpWorld||{}),TINT=new T.Color(L.tint?L.tint[0]:1,L.tint?L.tint[1]:1,L.tint?L.tint[2]:1);
   const SKYK=(C.sky==="dusk"&&WD.skyDusk)?"skyDusk":"sky",SKY=GP_WORLD[SKYK];   // Fable Bay runs under the dusk band
   const RALLY=C.theme==="dakar";let DK=null;const TH=C.theme||null,street=TH==="city"||TH==="accra"||TH==="deep";   // Coral Deep has no run-off, tyre walls or race flags either
-  const bandOn=!TH&&!!WD[SKYK]&&!NIGHT,mulHex=(hex,c)=>new T.Color(hex).multiply(c);
+  const bandOn=!TH&&!C.intl&&!!WD[SKYK]&&!NIGHT,mulHex=(hex,c)=>new T.Color(hex).multiply(c);
   const hazeHex=gold?L.haze:bandOn?"#"+mulHex(SKY.haze,TINT).getHexString():L.haze;
   const hazeCol=story?gpLin(L.paper):gpLin(hazeHex);scene.fog=story?new T.Fog(hazeCol,140,820):new T.Fog(hazeCol,C.fog?C.fog[0]:(bandOn?150:160),C.fog?C.fog[1]:(bandOn?1000:1150));   // desert: a light sandstorm haze closes in sooner
   if(gold){
@@ -8403,7 +8418,7 @@ function gpBuild(C){
     return (FF[a*FN+b]*(1-u)+FF[(a+1)*FN+b]*u)*(1-v)+(FF[a*FN+b+1]*(1-u)+FF[(a+1)*FN+b+1]*u)*v;};
   const hgt=(x,z)=>{const h=hBase(x,z)+(DK?DK.at(x,z):Fat(x,z)),lf=lakeF(x,z);return h*(1-lf)+(-7)*lf;};   // the lake / sea floor never pulls the road down (the road uses hBase)
   const curve=new T.CatmullRomCurve3(C.pts.map((p,k)=>new T.Vector3(p[0],Math.max(C.roadFloor==null?-1e9:C.roadFloor,hBase(p[0],p[1])+RE[k]),p[1])),true,"centripetal",0.5);curve.arcLengthDivisions=Math.max(2000,Math.round(C.pts.length*24));   // a fine arc-length table: t*len is then true metres along the road (the default 200 steps was ~10 cm off between cars)
-  const len=curve.getLength(),M=Math.max(960,Math.round(len/1.4)),W=7.6;   // ~1.4 m between road samples (jump crests and hairpins stay smooth)
+  const len=curve.getLength(),M=Math.max(960,Math.round(len/1.4)),W=C.W||7.6;   // ~1.4 m between road samples (jump crests and hairpins stay smooth)
   const samples=[];for(let i=0;i<=M;i++){const t=(i/M)%1;const pos=curve.getPointAt(t);const tan=curve.getTangentAt(t).normalize();const nor=new T.Vector3(-tan.z,0,tan.x).normalize();samples.push({pos,tan,nor});}
   const CELL=24,hash=new Map();for(let i=0;i<M;i++){const p=samples[i].pos;const k=Math.floor(p.x/CELL)+","+Math.floor(p.z/CELL);let l=hash.get(k);if(!l){l=[];hash.set(k,l);}l.push(i);}
   const nearest=(x,z)=>{const cx0=Math.floor(x/CELL),cz0=Math.floor(z/CELL);let bd=1e12,bi=-1;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const l=hash.get((cx0+a)+","+(cz0+b));if(!l)continue;for(const i of l){const p=samples[i].pos;const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bi=i;}}}return[bi,Math.sqrt(bd)];};
@@ -8412,7 +8427,7 @@ function gpBuild(C){
   const kap0=new Float32Array(M),kap=new Float32Array(M);for(let i=0;i<M;i++){const a=samples[wrapI(i-2)].tan,b=samples[wrapI(i+2)].tan;const la=Math.hypot(a.x,a.z)||1,lb=Math.hypot(b.x,b.z)||1;const cr=(a.z*b.x-a.x*b.z)/(la*lb);const dot=Math.max(-1,Math.min(1,(a.x*b.x+a.z*b.z)/(la*lb)));kap0[i]=Math.sign(cr)*Math.acos(dot)/(4*ds);}   // heading change per metre on the ground plane (slopes must not read as bends)
   for(let i=0;i<M;i++){let v=0;for(let k=-3;k<=3;k++)v+=kap0[wrapI(i+k)];kap[i]=v/7;}
   const GRIP=GP_GRIP*(gpPace()==="gentle"?1.22:1);   // Easy: more grip (was 1.15) - a kid on touch makes every corner at 275 mph
-  const vLim=new Float32Array(M),vProf=new Float32Array(M);for(let i=0;i<M;i++)vLim[i]=Math.min(70*GP_A2.vk,Math.sqrt(GRIP/Math.max(1e-4,Math.abs(kap[i]))));
+  const bankF=gpBankF(C,M,ds);const vLim=new Float32Array(M),vProf=new Float32Array(M);for(let i=0;i<M;i++)vLim[i]=Math.min(70*GP_A2.vk,Math.sqrt(GRIP*(bankF?bankF[i]:1)/Math.max(1e-4,Math.abs(kap[i]))));
   for(let i=0;i<M;i++)vProf[i]=vLim[i];for(let pass=0;pass<2;pass++)for(let j=2*M-1;j>=0;j--){const i=wrapI(j),nx=wrapI(j+1);vProf[i]=Math.min(vProf[i],Math.sqrt(vProf[nx]*vProf[nx]+2*22*GP_A2.brk*ds));}   // brake early enough (22 x brk units/s²) for the corner ahead
   const blur=(src,r)=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let v=0;for(let k=-r;k<=r;k++)v+=src[wrapI(i+k)];o[i]=v/(2*r+1);}return o;};
   const kn=blur(kap,Math.round(10/ds)),kw=blur(kap,Math.round(50/ds));
@@ -8562,7 +8577,7 @@ function gpBuild(C){
   const shimaki=new T.Mesh(new T.BoxGeometry(tw*2+4.4,0.26,0.72),blackM);shimaki.position.set(0,10.2,0);torii.add(shimaki);
   [-1,1].forEach(sd=>{const tip=new T.Mesh(new T.BoxGeometry(1.6,0.6,0.62),verm);tip.position.set(sd*(tw+2.3),10.05,0);tip.rotation.z=sd*0.28;torii.add(tip);});
   const gaku=new T.Mesh(new T.BoxGeometry(1.6,1.2,0.2),blackM);gaku.position.set(0,8.85,0);torii.add(gaku);
-  if(!TH&&!NIGHT){const ti=Math.round(45/ds),st=samples[ti];torii.position.copy(st.pos);torii.lookAt(st.pos.clone().add(st.tan));scene.add(torii);}   // the torii stands just past the gantry, framing Fuji down the straight
+  if(!TH&&!NIGHT&&!C.intl){const ti=Math.round(45/ds),st=samples[ti];torii.position.copy(st.pos);torii.lookAt(st.pos.clone().add(st.tan));scene.add(torii);}   // the torii stands just past the gantry, framing Fuji down the straight
   const flagTex=gpCanvasTex(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#ff2d87");g.addColorStop(1,"#7a1fd6");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#fff";x.font="900 26px system-ui";x.textAlign="center";x.save();x.translate(32,64);x.rotate(Math.PI/2);x.fillText("HORIZON",0,10);x.restore();});
   const flags=[];for(let i=0;i<M;i+=(bbOn?22:12)){if(busy(i)||street||TH==="coast"||C.theme==="desert"||TH==="inaka"||Math.abs(kap[i])>1/80)continue;const s=samples[i%M];[-1,1].forEach(side=>{const p=s.pos.clone().addScaledVector(s.nor,side*(W+5.2));flags.push([p.x,groundAt(p.x,p.z),p.z,side,s.nor.clone()]);});}
   const fpIM=new T.InstancedMesh(new T.CylinderGeometry(0.05,0.07,6.5,6),new T.MeshStandardMaterial({color:0xdddddd,roughness:0.4,metalness:0.6}),flags.length),flIM=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.6),new T.MeshStandardMaterial({map:flagTex,side:T.DoubleSide,roughness:0.7}),flags.length);
@@ -8636,7 +8651,12 @@ function gpBuild(C){
     alongStraight(SR0+8,SR1-10,pw,8,(s,k)=>{const p=s.pos.clone().addScaledVector(s.nor,pitSide*(W+16.5));const gy=groundAt(p.x,p.z);const m=new T.Mesh(new T.PlaneGeometry(pw,ph),pm);m.position.set(p.x,gy+ph/2-0.1,p.z);m.lookAt(p.x-s.nor.x*pitSide*10,gy+ph/2-0.1,p.z-s.nor.z*pitSide*10);scene.add(m);
       const bx=new T.Mesh(new T.BoxGeometry(13,ph*0.92,pw*0.985),bldBox);bx.position.set(p.x+s.nor.x*pitSide*6.6,gy+ph*0.46-0.1,p.z+s.nor.z*pitSide*6.6);bx.rotation.y=Math.atan2(s.tan.x,s.tan.z);bx.castShadow=true;bx.receiveShadow=true;scene.add(bx);});}
   if(picStand){const ST=GP_WORLD.stand,sh=ST.hgt,sw=sh*ST.w/ST.h,sm=picMat(WD.stand);
-    alongStraight(SR0+8,SR1-10,sw,3,(s,k)=>{const p=s.pos.clone().addScaledVector(s.nor,-pitSide*(W+12.5));const gy=groundAt(p.x,p.z);const m=new T.Mesh(new T.PlaneGeometry(sw,sh),sm);m.position.set(p.x,gy+sh/2-0.1,p.z);m.lookAt(p.x+s.nor.x*pitSide*10,gy+sh/2-0.1,p.z+s.nor.z*pitSide*10);if(k%2)m.scale.x=-1;scene.add(m);});}   // every other stand mirrored: pairs read as one long symmetric tribune
+    alongStraight(SR0+8,SR1-10,sw,3,(s,k)=>{const p=s.pos.clone().addScaledVector(s.nor,-pitSide*(W+12.5));const gy=groundAt(p.x,p.z);const m=new T.Mesh(new T.PlaneGeometry(sw,sh),sm);m.position.set(p.x,gy+sh/2-0.1,p.z);m.lookAt(p.x+s.nor.x*pitSide*10,gy+sh/2-0.1,p.z+s.nor.z*pitSide*10);if(k%2)m.scale.x=-1;scene.add(m);});}
+  if(picStand&&C.zones&&C.zones.stands){const ST=GP_WORLD.stand,sh=ST.hgt*(C.oval?1.25:1),sw=sh*ST.w/ST.h,sm=picMat(WD.stand),D=new T.Object3D(),L=[];let mk=0;for(let i=0;i<M;i++)mk+=kap[i];const ovOut=Math.sign(mk)||1;   // job 1216-1322
+    for(const [a,b] of C.zones.stands){const ia=Math.round(a*M),ib=Math.round(b*M),st=Math.max(1,Math.round(sw*1.02/ds));for(let i=ia;i<ib;i+=st){const j=wrapI(i);if(inStands(j))continue;const s=samples[j],so=C.oval?ovOut:(Math.abs(kap[j])>1/300?Math.sign(kap[j]):-pitSide),off=C.oval?W+10:(inRun(j)?runW+13:W+13);
+      const q=s.pos.clone().addScaledVector(s.nor,so*off);const gy=groundAt(q.x,q.z);D.position.set(q.x,gy+sh/2-0.1,q.z);D.lookAt(q.x-s.nor.x*so*10,gy+sh/2-0.1,q.z-s.nor.z*so*10);D.scale.set(L.length%2?-1:1,1,1);D.updateMatrix();L.push(D.matrix.clone());}}
+    if(L.length){const im=new T.InstancedMesh(new T.PlaneGeometry(sw,sh),sm,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.instanceMatrix.needsUpdate=true;scene.add(im);}}
+   // every other stand mirrored: pairs read as one long symmetric tribune
   // crowd slopes behind the catch fence at the hairpins, photo tyre walls at the other big corners, ad boards along the straights
   const BB2=[];
   if(TH==="coast"){const ct=gpCanvasTex(512,128,(x,w,h)=>{x.clearRect(0,0,w,h);const cols=["#ff5a5f","#ffd23f","#39c0ff","#f4f4f4","#ff7a00","#2e9e57","#7a4bd6","#1d5fd1"],skin=["#f1c9a5","#c68e5d","#8d5a3b","#e0ac7d","#5c3a24"];
@@ -8699,10 +8719,10 @@ function gpBuild(C){
   for(let i=0;i<M;i+=5){if(inStands(i))continue;const s=samples[i];for(let r=0;r<3;r++){if(r&&rnd()<0.45)continue;const side=rnd()<0.5?-1:1;const p=s.pos.clone().addScaledVector(s.nor,side*(W+16+r*16+rnd()*16));const y=groundAt(p.x,p.z);if(y<0.8||lakeF(p.x,p.z)>0.05||nearest(p.x,p.z)[1]<runW+4||nearBld(p.x,p.z))continue;if(houses.some(h=>Math.abs(h[0]-p.x)<5&&Math.abs(h[2]-p.z)<5))continue;spots.push([p.x,y,p.z,0.8+rnd()*0.7,rnd()*6.28,rnd()]);}}
   for(let k=0;k<420;k++){const a=rnd()*6.28,r=150+rnd()*520;const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(nearest(x,z)[1]<W+22||nearBld(x,z))continue;const y=groundAt(x,z);if(y<0.8||lakeF(x,z)>0.05)continue;spots.push([x,y,z,0.9+rnd()*0.9,rnd()*6.28,rnd()]);}
   const all=lineSpots.concat(spots);
-  if(bbOn&&WD.trees){const cf=C.tree==="cherry"?0.85:(C.tree==="mixed"?0.4:0.08),mf=C.tree==="cedar"?0.06:0.14;   // ChatGPT tree sheet: three cherries, two cedars, a maple
+  if(bbOn&&WD.trees){const cf=C.intl?0:C.tree==="cherry"?0.85:(C.tree==="mixed"?0.4:0.08),mf=C.tree==="cedar"?0.06:0.14;   // ChatGPT tree sheet: three cherries, two cedars, a maple
     all.forEach(s=>{const r=s[5],v=(r*131)%1;let type;if(r<cf)type=v<0.3?"cherryS":(v<0.68?"cherryM":"cherryL");else if(v<mf)type="maple";else type=v<0.5+mf/2?"cedarA":"cedarB";
       const sc=(type[0]==="c"&&type[1]==="h"?0.95:1)*s[3]*(0.9+(r*7%1)*0.25);BB3.push([type,s[0],s[1],s[2],sc,s[4]>3.14]);});all.length=0;}
-  else if(bbOn){const cf=C.tree==="cherry"?0.85:(C.tree==="mixed"?0.4:0.08);all.forEach(s=>{const cherryT=s[5]<cf;bbAdd(cherryT?"cherry":"cedar",s[0],s[1],s[2],(cherryT?0.95:1)*s[3]*(0.9+(s[5]*7%1)*0.25),s[4]>3.14);});all.length=0;}
+  else if(bbOn){const cf=C.intl?0:C.tree==="cherry"?0.85:(C.tree==="mixed"?0.4:0.08);all.forEach(s=>{const cherryT=s[5]<cf;bbAdd(cherryT?"cherry":"cedar",s[0],s[1],s[2],(cherryT?0.95:1)*s[3]*(0.9+(s[5]*7%1)*0.25),s[4]>3.14);});all.length=0;}
   const trunkMat=new T.MeshLambertMaterial({color:0x5a4030});
   const cherryFrac=C.tree==="cherry"?0.85:(C.tree==="mixed"?0.35:0),cedarFrac=C.tree==="cedar"?0.9:(C.tree==="mixed"?0.3:0.12);
   const cherry=[],cedar=[],broad=[];all.forEach(s=>{if(s[5]<cherryFrac)cherry.push(s);else if(s[5]<cherryFrac+cedarFrac)cedar.push(s);else broad.push(s);});
@@ -8757,7 +8777,7 @@ function gpBuild(C){
   if(gpMode()==="race"){const s=samples[trapI];const p=s.pos.clone().addScaledVector(s.nor,W+5);const y=groundAt(p.x,p.z);const pole=new T.Mesh(new T.CylinderGeometry(0.12,0.14,4.4,8),poleMat);pole.position.set(p.x,y+2.2,p.z);pole.castShadow=true;scene.add(pole);
     const sign=new T.Mesh(new T.BoxGeometry(3.6,1.3,0.2),new T.MeshStandardMaterial({map:gpTextTex("SPEED TRAP",["#0a4dcc","#0a2a88"],"#fff",512,180,78),roughness:0.4}));sign.position.set(p.x,y+4.6,p.z);sign.lookAt(sign.position.clone().sub(s.tan));sign.castShadow=true;scene.add(sign);
     const cam=new T.Mesh(new T.BoxGeometry(0.5,0.4,0.7),new T.MeshStandardMaterial({color:0x222222,roughness:0.4}));cam.position.set(p.x,y+3.7,p.z);scene.add(cam);}
-  if(bbOn){for(let i=36;i<M;i+=30){if(busy(i)||Math.abs(i-trapI)<16)continue;const s=samples[i];const side=(i/30)%2?1:-1;const p=s.pos.clone().addScaledVector(s.nor,side*(W+5));const y=groundAt(p.x,p.z);if(y>0.8)bbAdd("banner",p.x,y,p.z,1,side>0);}
+  if(bbOn&&!C.intl){for(let i=36;i<M;i+=30){if(busy(i)||Math.abs(i-trapI)<16)continue;const s=samples[i];const side=(i/30)%2?1:-1;const p=s.pos.clone().addScaledVector(s.nor,side*(W+5));const y=groundAt(p.x,p.z);if(y>0.8)bbAdd("banner",p.x,y,p.z,1,side>0);}
     [0.42,0.74].forEach((f,k)=>{const s=samples[Math.floor(M*f)];const side=k?-1:1;const p=s.pos.clone().addScaledVector(s.nor,side*(W+15));const y=groundAt(p.x,p.z);if(y>0.8&&lakeF(p.x,p.z)<0.05)bbAdd("torii",p.x,y,p.z,1,false);});
     if(!NIGHT)gpBillboards(T,scene,WD.props,BB,new T.Color(hazeHex),scene.fog.near,scene.fog.far,TINT,shared0.blob);}
   if(BB2.length)gpBillboards(T,scene,WD.boards,BB2,new T.Color(hazeHex),scene.fog.near,scene.fog.far,TINT,shared0.blob,GP_WORLD.boards);
@@ -8780,7 +8800,7 @@ function gpBuild(C){
     };
   }
   const fujiAng=Math.atan2(FJ[1],FJ[0]);
-  const nR=bandOn?0:(C.ridges!=null?C.ridges:20);for(let i=0;i<nR;i++){const a=i/nR*Math.PI*2+rnd()*0.25,r=680+rnd()*160;let da=Math.abs(a-fujiAng);da=Math.min(da,Math.PI*2-da);const inFront=da<0.55;const h=new T.Mesh(new T.IcosahedronGeometry(1,2),hillMat);h.position.set(cx+Math.cos(a)*r,-16,cz+Math.sin(a)*r);h.scale.set(150+rnd()*110,(inFront?34:(C.tree==="cedar"?95:62))+rnd()*50,150+rnd()*110);
+  const nR=bandOn?0:(C.ridges!=null?C.ridges:20);for(let i=0;i<nR;i++){const a=i/nR*Math.PI*2+rnd()*0.25,r=(C.ridgeR||680)+rnd()*160;let da=Math.abs(a-fujiAng);da=Math.min(da,Math.PI*2-da);const inFront=da<0.55;const h=new T.Mesh(new T.IcosahedronGeometry(1,2),hillMat);h.position.set(cx+Math.cos(a)*r,-16,cz+Math.sin(a)*r);h.scale.set(150+rnd()*110,(inFront?34:(C.tree==="cedar"?95:62))+rnd()*50,150+rnd()*110);
     if(TH==="coast"&&h.position.x>cx){h.position.x+=480;h.scale.y*=0.24;}
     scene.add(h);}
   const cloudTex=gpCanvasTex(256,128,(x,w,h)=>{[[70,80,40],[120,60,52],[180,78,40],[100,92,34],[150,94,36]].forEach(c=>{const g=x.createRadialGradient(c[0],c[1]-c[2]*0.3,c[2]*0.1,c[0],c[1],c[2]);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.7,"rgba(250,246,240,.85)");g.addColorStop(1,"rgba(240,236,232,0)");x.fillStyle=g;x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill();});});
@@ -8865,7 +8885,7 @@ function gpBuild(C){
   // convert plain colours from sRGB to linear once (colours look right with sRGB output + tone mapping)
   const seen=new Set();scene.traverse(o=>{if(o===sky||o===fuji)return;const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);ms.forEach(m=>{if(!m||seen.has(m)||m.isShaderMaterial||m.isPointsMaterial)return;seen.add(m);if(m.userData.lin)return;m.userData.lin=1;
     if(m.color&&!(o.isInstancedMesh&&o.instanceColor)&&!m.map)m.color.convertSRGBToLinear();if(m.emissive&&!m.emissiveMap)m.emissive.convertSRGBToLinear();});});
-  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
+  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,bankF,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
     sun,sky,band,glare,treeLight,sunDir,sunOff:sunDir.clone().multiplyScalar(170),envRT,smoke,dust,sparks,petals,skids,skidLife,skidFade,skN:0,dummy,setLights,setScreen,screenTxt:"",fov:60,pr:pr0,fpsT:0,fpsN:0,fps:0,lowT:0,shadowsOn:true,tmpV:new T.Vector3(),tmpV2:new T.Vector3(),tmpV3:new T.Vector3(),tmpV4:new T.Vector3(),camYaw:null,teleV:new T.Vector3(),teleShadow:new T.Vector3(),teleSprite:new T.Vector3(),UP,story,
     gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
   window.__gp={fz:!!R3.fz,fps:0,pr:pr0,shadows:true,playerWheelPhase:0,wheelPhase:0,playerSpeed:0,speed:0,wheelRadius:R3.me.wheelRadius,cameraFov:60,cameraOffsetFromCar:0,cameraOffset:0,cameraOffsetVector:{x:0,y:0,z:0},playerShadowWorldY:0,shadowY:0,bodyRoll:0,spriteBottomY:R3.me.pos.y,smokeCount:0,rendererCalls:0,renderCalls:0,wheelPatchDrawCalls:0,wheelPatchState:R3.me.pic?"sharp":"3d",wheelPatchVisible:false,wheelPatchFrame:R3.me.pic?R3.me.pic.frame:null,wheelPatchKind:R3.me.pic&&R3.me.pic.wheelPatch?R3.me.pic.wheelPatch.kind:"3d",phys:{slipDeg:0,steerIn:0,sv:0,drift:0,x:0,speed:0},cam:{}};gpBakeInit();gpToonInit();gpFxInit();gpCarEnvApply();
@@ -8907,7 +8927,7 @@ function gpBuild(C){
     ["pointercancel","lostpointercapture"].forEach(t=>el.addEventListener(t,ev=>{if(ev.pointerId===pid){pid=null;el.classList.remove("dn");}}));
     el.addEventListener("click",ev=>{ev.preventDefault();if(ev.detail===0)fire();});};   // keyboard Enter/Space on the focused button
   tapBtn($("gp3Cam"),gpCycleCam,false);tapBtn($("gp3Boost"),gpBoost,true);tapBtn($("gp3Trick"),()=>gpTrick("spin",1),true);tapBtn($("gp3FlyT"),()=>gpTrick("spin",1),true);
-  R3.camMode=gpCamMode();gpCamApply();gpLipsBuild();gpTrickInit();gpJetInit();if(TW&&TW.deep){R3.dp=TW.deep;R3.dp.Ca=deepCa;gpDeepInit();}
+  R3.camMode=gpCamMode();gpCamApply();gpLipsBuild();gpTrickInit();gpJetInit();if(R3.C.noAir&&R3.jp){R3.jp.alive=false;if(R3.jp.mesh)R3.jp.mesh.visible=false;}if(TW&&TW.deep){R3.dp=TW.deep;R3.dp.Ca=deepCa;gpDeepInit();}
   R3.blockTouch=ev=>{if(R3&&!R3.done&&ev.cancelable)ev.preventDefault();};
   document.addEventListener("touchmove",R3.blockTouch,{passive:false});document.addEventListener("gesturestart",R3.blockTouch,{passive:false});
   R3.onVis=()=>{if(!GPA.ctx)return;if(document.hidden)GPA.ctx.suspend();else GPA.ctx.resume();};document.addEventListener("visibilitychange",R3.onVis);
@@ -9259,7 +9279,7 @@ const GP_RIVK_V115={kawaguchi:[1.054,0.982],hakone:[1.018,0.948],tokyo:[1.06,1.0
    Steered with moto/tools/steer.sh (20 seeded races a cell, rounds r1-r4 + the first final batch, where Easy sloppy won 47% at x0.99 and 95% at x0.97): Easy x0.98, Normal x1.055 (kawaguchi/city 1.5% less, the 7 others 0.5% more), Hard x1.076 of the v115 Normal+Hard number */
 /* job 1216-0927: every row x the new-grid factor F per track (6 showroom cars, 275 mph; was the 1118 numbers): kawaguchi 1.10 hakone 1.0 tokyo 1.07 city 0.965 accra 1.103 coast 1.032 desert 1.018 dakar 1.054 inaka 1.08 deep 1.04 */
 /* job 1216-1150: Easy and Hard re-steered per track (tune2.py, sloppy -> mean place 2.2, good -> 2.3); Normal column untouched */
-const GP_RIVK={kawaguchi:[1.1476,1.1226,1.0983],hakone:[0.9976,1.0001,0.9689],tokyo:[1.1448,1.1481,1.1476],city:[0.9609,0.9225,0.8814],accra:[1.1612,1.2244,1.1555],coast:[1.1302,1.1139,1.1200],desert:[1.0167,1.2121,0.9416],inaka:[1.0724,1.1668,1.0773],dakar:[1.0586,1.1477,1.0732],deep:[0.9667,1.0476,0.9932]};
+const GP_RIVK={gpcircuit:[1.05,1.10,1.05],speedway:[0.97,1.0,1.02],kawaguchi:[1.1476,1.1226,1.0983],hakone:[0.9976,1.0001,0.9689],tokyo:[1.1448,1.1481,1.1476],city:[0.9609,0.9225,0.8814],accra:[1.1612,1.2244,1.1555],coast:[1.1302,1.1139,1.1200],desert:[1.0167,1.2121,0.9416],inaka:[1.0724,1.1668,1.0773],dakar:[1.0586,1.1477,1.0732],deep:[0.9667,1.0476,0.9932]};
 function gpRivK(id){return gpRivK0(id)*(GP_A2.roster&&!(GPN&&GPN.race)?(GP_A2.rivK[gpPace()]||1):1);}
 function gpRivK0(id){const p=gpPace();if(!GP_MOTO.pack){const k=GP_RIVK_V115[id];return k?k[p==="gentle"?0:1]:1;}const k=GP_RIVK[id];return k?k[p==="gentle"?0:p==="hard"?2:1]:1;}
 function gpBand(kt,nj){const R=R3,me=R.me,K=gpPK(),g=((kt.lap+kt.t)-(me.lap+me.t))*R.len,d0=K.d0!=null?K.d0:15,d1=K.d1!=null?K.d1:130,u=Math.min(1,Math.max(0,(Math.abs(g)-d0)/(d1-d0))),e=u*u*(3-2*u);
@@ -9470,7 +9490,7 @@ function gpJetShadow(kt,on){if(!kt.shadows)return;const sh=kt.shadows,bl=sh[0];i
 function gpJetRingCheck(kt,before){const J=kt.jet,R=R3;if(!J||J.ph!=="fly"&&J.ph!=="land"||!J.rings)return;const XS=R.W-1.2,span=((kt.t-before)%1+1)%1,y=kt.y,easy=gpPace()==="gentle";for(const r of J.rings){if(r.hit||r.miss)continue;const d=((r.t-before)%1+1)%1;if(d>span)continue;const ok=Math.hypot((kt.x-r.x)*XS,y-r.y)<=r.r*1.12;if(ok){r.hit=1;J.hit++;J.streak++;const G=r.g,first=!G||!G.by;if(G&&!G.by)G.by=kt;const worth=first||(kt.player&&easy)?1:0.5;J.sg=Math.min(GP_JET.sgMax,(J.sg||0)+GP_JET.sgAdd*worth*(kt.player?1:GP_JET.aiSg[easy?"gentle":"normal"]));if(kt.player){if(R.boost)R.boost.q=Math.min(1,R.boost.q+GP_JET.ringQ*worth);R.timeBonus=(R.timeBonus||0)+GP_JET.ringMs*worth;GPA.play("ring",J.streak);if(R.jh){R.jh.pop=worth<1?"HALF":"+"+(GP_JET.ringMs/1000).toFixed(1)+"s";}(R.jetLog=R.jetLog||[]).push({ev:"gate",k:r.k,first:!!first,worth,sg:+J.sg.toFixed(3)});}}else{r.miss=1;J.streak=0;}}}
 /* a friend's car flies through one of my gates: it counts as theirs on this screen too */
 function gpJetNetClaim(kt,t0){const R=R3,J=R.me.jet;if(!J||!kt.netJet||!J.rings)return;const XS=R.W-1.2,span=((kt.t-t0)%1+1)%1;if(span>0.2)return;for(const r of J.rings){if(!r.g||r.g.by)continue;const d=((r.t-t0)%1+1)%1;if(d<=span&&Math.hypot((kt.x-r.x)*XS,kt.y-r.y)<=r.r*1.12)r.g.by=kt;}}
-function gpJetPick(kt,before){const R=R3,P0=R.jp;if(!P0||!P0.alive||kt.air||R.done)return;const span=((kt.t-before)%1+1)%1,d=((P0.t-before)%1+1)%1;if(d>span)return;const easy=gpPace()==="gentle";if(Math.abs(kt.x-P0.x)>(easy?0.6:0.42)||kt.speed<GP_JET.minSpeed)return;P0.alive=false;P0.mesh.visible=false;(R.jetLog=R.jetLog||[]).push({ev:"pick",t:+(R.simT||0).toFixed(2)});gpJetStart(kt,R.curve.getPointAt(kt.t).y,"pick");}
+function gpJetPick(kt,before){const R=R3,P0=R.jp;if(!P0||!P0.alive||kt.air||R.done||R.C.noAir)return;const span=((kt.t-before)%1+1)%1,d=((P0.t-before)%1+1)%1;if(d>span)return;const easy=gpPace()==="gentle";if(Math.abs(kt.x-P0.x)>(easy?0.6:0.42)||kt.speed<GP_JET.minSpeed)return;P0.alive=false;P0.mesh.visible=false;(R.jetLog=R.jetLog||[]).push({ev:"pick",t:+(R.simT||0).toFixed(2)});gpJetStart(kt,R.curve.getPointAt(kt.t).y,"pick");}
 function gpJetAirLeft(kt){const J=kt.jet;if(J.ph==="fly")return J.fuel+1.4;return 0;}
 function gpJetTrail(dt){const R=R3,Tr=R.jetTrail;if(!Tr)return;const me=R.me,J=me.jet,on=!!(J&&J.ph==="fly"&&me.jg&&me.jg.a>0.8),N=Tr.N;Tr.acc+=dt;if(on&&!Tr.on){Tr.on=true;Tr.n=0;}else if(!on&&Tr.on)Tr.on=false;
   if(Tr.on&&Tr.acc>=0.03){Tr.acc=0;[me.jg.wl,me.jg.wr].forEach((w,q)=>{w.userData.tip.getWorldPosition(R.tmpV);const a=Tr.pts[q];a.copyWithin(3,0,(N-1)*3);a[0]=R.tmpV.x;a[1]=R.tmpV.y;a[2]=R.tmpV.z;});Tr.n=Math.min(N,Tr.n+1);Tr.life=1;}
@@ -9526,7 +9546,7 @@ function gpVert(kt,pos,dt,waiting){if(kt.jet){gpJetVert(kt,pos,dt,waiting);retur
   kt.tPrev=kt.t;
   if(!kt.air&&R3.lips&&kt.speed>0){for(const L of R3.lips){let u=(kt.t-L.t)*R3.len;if(u>R3.len/2)u-=R3.len;else if(u<-R3.len/2)u+=R3.len;if(u>-52&&u<=0.5){kt.y=ry;kt.vy=rv;pos.y=ry+tilt;return;}}}   // on the ramp the car stays on it, right up to the lip
   if(!kt.air){const g=gpNearJump(kt)?GP_G:GP_G+0.0045*kt.speed*kt.speed,yb=kt.y+kt.vy*dt-0.5*g*dt*dt;   // downforce keeps the car on the road over ordinary crests
-    if(yb>ry+0.04&&kt.speed>14*GP_A2.vk){kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=yb;kt.vy-=GP_G*dt;kt.takeoff={v:Math.round(kt.speed*3.6),vy:+kt.vy.toFixed(2),f:R3.frameN};}
+    if(yb>ry+0.04&&kt.speed>14*GP_A2.vk&&!R3.C.noAir){kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=yb;kt.vy-=GP_G*dt;kt.takeoff={v:Math.round(kt.speed*3.6),vy:+kt.vy.toFixed(2),f:R3.frameN};}
     else{kt.y=ry;kt.vy=rv;}}
   else{kt.airT+=dt;const inW=R3.dp&&kt.y<R3.dp.y,gm=(kt.player&&!R3.dp&&R3.pitchIn)?(R3.pitchIn>0?0.62:1.55):1;kt.vy-=(inW?GP_G*0.46:GP_G*gm)*dt;if(inW)kt.vy*=Math.exp(-1.5*dt);kt.y+=kt.vy*dt;kt.airPeak=Math.max(kt.airPeak,kt.y-ry);
     if(kt.y-(kt.airT>0.3&&kt.vy<0?Math.min(0.9,tilt):0)<=ry){   // touches down on its lowest tyre (nose-low after a long flight), then pivots onto the road
@@ -9726,7 +9746,7 @@ function gpUpdate(dt,waiting){
     if(kt.net){const t00=kt.t;gpNetKart(kt,dt);gpJetNetClaim(kt,t00);}else{   // a friend's car: their device drives it, this one only draws it
     let draft=false;if(!waiting&&!kt.jet&&kt.speed/kt.max>0.55){draft=karts.some(o=>{if(o===kt)return false;const d=(o.t-kt.t+1)%1;return d>0.003&&d<0.028&&Math.abs(o.x-kt.x)<0.32;});}kt.draft=draft;const dG=R3.online?gpnDraft(kt,dt,waiting):0;if(R3.online)kt.draft=dG>0.2;
     let band=1;if(!kt.player&&!waiting){band=gpBandS(kt,dt);if(kt.boostT>0&&kt.rbOwn&&!GP_RBOOST.legacy)band=Math.min(1,band);}   // job 1115: a boosting rival gets no rubber-band push (top speed = car x 1.22, like the player)
-    const maxNow=waiting?0:kt.max*band*(R3.online?1+GPN_DRAFT*dG:(draft?1.07:1))*(kt.spin>0?0.6:1)*(R3.tw&&R3.tw.zoneAt(i,"ford")?0.9:1)*(offroad?(kt.player?Math.max(0.62,kt.offF):kt.offF):1)*(kt.drift?0.94:1)*(kt.boostT>0?kt.boostMul:1)*(kt.wobT>0?0.84:1)*(kt.dpSlow>0?kt.dpSlowK:1)*(kt.player?1+(kt.cu||0):1)*(kt.player||waiting||kt.form==null?1:gpRivFz(kt,dt));
+    const maxNow=waiting?0:kt.max*band*(R3.online?1+GPN_DRAFT*dG:(draft?(R3.C.draftK||1.07):1))*(kt.spin>0?0.6:1)*(R3.tw&&R3.tw.zoneAt(i,"ford")?0.9:1)*(offroad?(kt.player?Math.max(0.62,kt.offF):kt.offF):1)*(kt.drift?0.94:1)*(kt.boostT>0?kt.boostMul:1)*(kt.wobT>0?0.84:1)*(kt.dpSlow>0?kt.dpSlowK:1)*(kt.player?1+(kt.cu||0):1)*(kt.player||waiting||kt.form==null?1:gpRivFz(kt,dt));
     kt.mxn=maxNow;
     const spd0=kt.speed/kt.max,inp=kt.player?(left?-1:0)+(right?1:0):0;
     if(kt.player){
@@ -9764,7 +9784,7 @@ function gpUpdate(dt,waiting){
     // tyres: lateral load v²/R beyond the grip limit pushes the car to the outside of the bend and scrubs speed
     const spd=Math.abs(kt.speed)/kt.max;kt.px=kt.x;kt.spdV=spd;
     const onDirt=!!(R3.tw&&R3.tw.zoneAt&&R3.tw.zoneAt(i,"dirt"));
-    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip*(gpC3()?(GP_C3.grip[gpPace()]||1):1):1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
+    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=(R3.bankF?R3.bankF[i]:1)*R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip*(gpC3()?(GP_C3.grip[gpPace()]||1):1):1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
     const ratio=aLat/grip,ex=Math.min(2.5,Math.max(0,ratio-1));kt.slip=ex;kt.load=ratio;
     if(kt.lossCool>0)kt.lossCool-=dt;
     if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*GP_A2.brk*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
@@ -10315,7 +10335,7 @@ function gpnSlotHtml(r,i,G,isHost){if(!r)return'<div class="gpn-slot empty"><em>
 function gpnLobby(){const G=GPN;if(!G||G.scr!=="lobby"||!app)return;gpnCss();const m=G.meta||{track:"deep",laps:2,pace:"gentle",run:0},isHost=m.host===G.uid,ros=gpnRoster(),me=ros.find(r=>r.me),rdy=!!me&&me.ready===m.run,C=GP_CIRCUITS.find(c=>c.id===m.track)||GP_CIRCUITS[0];
   const seats=[0,1,2,3].map(n=>ros.find(r=>r.slot===n)||null);
   const prevScroll=(()=>{const t=document.querySelector(".gpn-tr");return t?t.scrollLeft:0;})();
-  const tracks=isHost?'<p class="gpn-h">PICK THE TRACK</p><div class="gpn-tr">'+GP_TRACK_ORDER().map(i=>{const c=GP_CIRCUITS[i];return'<button class="'+(c.id===m.track?"on":"")+'" data-id="'+c.id+'" onclick="gpnSet(\'track\',\''+c.id+'\')"><img src="assets/tracks/'+c.id+'.webp?v=1" alt="" loading="lazy"><b>'+esc(c.name)+'</b></button>';}).join("")+'</div>'
+  const tracks=isHost?'<p class="gpn-h">PICK THE TRACK</p><div class="gpn-tr">'+GP_TRACK_ORDER().filter(i=>!GP_CIRCUITS[i].noOnline).map(i=>{const c=GP_CIRCUITS[i];return'<button class="'+(c.id===m.track?"on":"")+'" data-id="'+c.id+'" onclick="gpnSet(\'track\',\''+c.id+'\')"><img src="assets/tracks/'+c.id+'.webp?v=1" alt="" loading="lazy"><b>'+esc(c.name)+'</b></button>';}).join("")+'</div>'
     +'<div class="gpn-chips">'+[1,2,3].map(n=>'<button class="'+(m.laps===n?"on":"")+'" onclick="gpnSet(\'laps\','+n+')">'+n+' lap'+(n>1?"s":"")+'</button>').join("")+'<button class="'+(m.pace==="gentle"?"on":"")+'" onclick="gpnSet(\'pace\',\'gentle\')">🐢 Easy</button><button class="'+(m.pace==="normal"?"on":"")+'" onclick="gpnSet(\'pace\',\'normal\')">🚗 Normal</button><button id="gpnLock" class="'+(m.locked?"on":"")+'" onclick="gpnSet(\'locked\','+(m.locked?"false":"true")+')">'+(m.locked?"🔒 Locked":"🔓 Open")+'</button></div>'
     :'<p class="gpn-h">THE TRACK</p><div class="gpn-picked" id="gpnPicked"><img src="assets/tracks/'+C.id+'.webp?v=1" alt=""><div><b>'+esc(C.name)+'</b><small>'+m.laps+' lap'+(m.laps>1?"s":"")+' · '+(m.pace==="normal"?"Normal":"Easy")+'</small></div></div>';
   const hostR=ros.find(r=>r.uid===m.host),curLook=G.look||gpLook(),
@@ -11407,7 +11427,7 @@ function gpF1Roll(dt,cmode,me){const R=R3,on=!!R.f1cam&&cmode==="chase"&&R.count
     R.camera.position.y+=R.rumble*.022*Math.sin(phase);
     R.camera.rotateZ(R.rumble*.004*Math.cos(phase));
   }
-  if(R.camRoll)R.camera.rotateZ(R.camRoll);const c=window.__gp&&window.__gp.cam;if(c){c.roll=+(R.camRoll*57.2958).toFixed(2);c.f1=!!R.f1cam;}}
+  if(R.camRoll)R.camera.rotateZ(R.camRoll);if(R.bankF&&cmode!=="cockpit"){const i=Math.floor(me.t*R.M)%R.M,f=R.bankF[i];if(f>1.0005){const a=Math.asin(Math.min(1,(f-1)/GP_BANK_K))*0.5*(Math.sign(R.kap[i])||1);R.bankRoll=(R.bankRoll||0)+(a-(R.bankRoll||0))*Math.min(1,dt*3);}else R.bankRoll=(R.bankRoll||0)*Math.exp(-dt*3);if(R.bankRoll)R.camera.rotateZ(R.bankRoll);}const c=window.__gp&&window.__gp.cam;if(c){c.roll=+(R.camRoll*57.2958).toFixed(2);c.f1=!!R.f1cam;}}
 /* ---------- T6 night lighting: numbers + the night look (a COPY of the track look; the sunset path is untouched) ---------- */
 const GP_NIGHT={fog:[46,530],hemiSky:"#acbff3",hemiGnd:"#ad8b77",grade:{sat:1.10,con:0.13,vig:0.29,lift:[0.013,0.019,0.031],gain:[1.0,1.0,1.0]},bloomTh:[0.57,0.91],bloomK:0.34,fill:2.3,fillCol:"#ffead9",
   stars:{n:700,r:2400}};
