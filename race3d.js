@@ -666,7 +666,7 @@ function gpCss(){if(document.getElementById("gpV4Css")){gpStoryFont();return;}co
 .fz-song{margin-top:6px;display:flex;align-items:center;gap:5px;background:rgba(10,12,25,.55);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:3px 8px;font-size:clamp(13px,1.5vw,17px);width:max-content}
 .fz-song b{font-weight:700;margin-right:3px}
 .gp3-wrap.gfree .gp3-map{transform:translateY(34px)}
-.fz-behind{display:none;align-items:center;gap:6px;width:max-content;margin-top:6px;background:rgba(10,12,25,.62);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 11px 3px 8px;font-size:clamp(12px,1.4vw,15px);font-weight:800}.fz-behind.on{display:flex}.fz-behind.near{border-color:#ffb000}.fz-behind i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;flex:none}
+.fz-behind{position:absolute;left:50%;bottom:35%;transform:translateX(-50%);z-index:3;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);display:none;align-items:center;gap:6px;width:max-content;max-width:70vw;white-space:nowrap;background:rgba(10,12,25,.62);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 11px 3px 8px;font-size:clamp(12px,1.4vw,15px);font-weight:800}.fz-behind.on{display:flex}.fz-behind.near{border-color:#ffb000}.fz-behind i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;flex:none}
 .fz-free{display:block;width:max-content;margin-bottom:5px;background:rgba(10,12,25,.6);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 11px;font-size:clamp(12px,1.4vw,15px);font-weight:800;letter-spacing:.02em}
 .fz-song i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;display:inline-block;background:transparent}
 .fz-song i.on{background:var(--c)}
@@ -1551,7 +1551,7 @@ function gpRivalFill(L,mine){const want=GP_A2.roster?GP_A2.field:4,out=(L||[]).f
 function gpBehindHud(dt,waiting){const R=R3,e=$("gp3Behind");if(!e||R.mode!=="race")return;R.bhT=(R.bhT||0)-dt;if(R.bhT>0)return;R.bhT=0.25;   // job 1216-1322: the nearest rival behind (within 3 s) - "I don't see other opponents" when leading
   const me=R.me;let best=null,bg=1e9;if(!waiting&&!R.done){for(const k of R.karts){if(k===me||k.player)continue;const g=((me.lap+me.t)-(k.lap+k.t))*R.len;if(g>0&&g<bg){bg=g;best=k;}}}
   const s=best?bg/Math.max(12,me.speed):99,show=!!best&&s<3;if(e.classList.contains("on")!==show)e.classList.toggle("on",show);if(!show)return;
-  const c=best.racer&&best.racer.car,txt=(c?c.n:"Rival")+" · "+(s<0.1?"right behind":s.toFixed(1)+" s behind");if(e.dataset.t!==txt){e.dataset.t=txt;e.innerHTML='<i style="background:'+esc(String(best.racer&&best.racer.css||"#fff"))+'"></i>'+esc(txt);}e.classList.toggle("near",s<0.6);}
+  const c=best.racer&&best.racer.car,txt="▼ "+(c?c.n:"Rival")+" "+(s<0.1?"right behind":s.toFixed(1)+" s");if(e.dataset.t!==txt){e.dataset.t=txt;e.innerHTML='<i style="background:'+esc(String(best.racer&&best.racer.css||"#fff"))+'"></i>'+esc(txt);}e.classList.toggle("near",s<0.6);}
 function gpRivalCars0(cid){const L=gpRivalCarsV115(cid);if(!GP_MOTO.roster)return L;   // job 1118-1540: bikes join the grid, mixed in with the cars and trucks
   const k=Math.max(0,GP_CIRCUITS.findIndex(c=>c.id===cid)),out=L.slice(),car=q=>out[q]&&out[q].grp!=="trucks"&&out[q].type!=="bike";
   // a bike takes a CAR's slot (never a truck's, so the trucks stay where they were): slot 1 first, else the next car slot; on the twisty
@@ -2714,7 +2714,7 @@ function gpBuild(C){
   app.innerHTML='<div class="fadein gp3-wrap v3'+(story?" story":" fzh")+(NIGHT?" f1h":"")+(GPN&&GPN.race?" net":"")+(gpMode()==="free"?" gfree":"")+'" id="gp3">'
    +'<canvas id="gp3c"></canvas><canvas class="fz-fx" id="gp3Fx" width="16" height="9"></canvas><div class="fz-vig"></div><canvas class="fz-ck" id="gp3Ck" width="16" height="9"></canvas>'
    +'<div class="gp3-touch" id="gp3L"></div>'
-   +'<div class="fz-tl">'+(gpMode()==="free"?'<div class="fz-free" id="gp3Free">🎵 Free drive · no rivals</div>':'')+'<div class="fz-pos" id="gp3Pos"'+(gpMode()==="free"?' style="display:none"':'')+'>5<small>th</small><em>/5</em></div><div class="fz-lap" id="gp3Lap">LAP 1/'+C.laps+'</div><div class="fz-time" id="gp3Time">0:00.0</div>'+(gpMode()==="race"?'<div class="fz-behind" id="gp3Behind" aria-live="off"></div>':'')+(GPN&&GPN.race?'<div class="fz-spd" id="gp3Spd"></div>':'')+'<div class="fz-song" id="gp3Song"'+(gpMode()==="free"?'':' style="display:none"')+'></div></div>'
+   +'<div class="fz-tl">'+(gpMode()==="free"?'<div class="fz-free" id="gp3Free">🎵 Free drive · no rivals</div>':'')+'<div class="fz-pos" id="gp3Pos"'+(gpMode()==="free"?' style="display:none"':'')+'>5<small>th</small><em>/5</em></div><div class="fz-lap" id="gp3Lap">LAP 1/'+C.laps+'</div><div class="fz-time" id="gp3Time">0:00.0</div>'+(GPN&&GPN.race?'<div class="fz-spd" id="gp3Spd"></div>':'')+'<div class="fz-song" id="gp3Song"'+(gpMode()==="free"?'':' style="display:none"')+'></div></div>'
    +'<canvas class="gp3-map" id="gp3Map" width="300" height="220"></canvas>'
    +'<div class="fz-skill" id="gp3Skill"></div>'
    +'<canvas class="fz-tach" id="gp3Tach" width="320" height="320"></canvas>'
@@ -2723,7 +2723,7 @@ function gpBuild(C){
    +'<div class="gp3-msg" id="gp3Msg"></div><div class="gp3-last" id="gp3Last" aria-live="polite">LAST LAP</div>'
    +'<div class="gp3-card" id="gp3Card"><b>'+esc(C.name)+'</b><small>'+(gpMode()==="free"?"Free drive · ":"Race · ")+esc(L.time)+' · '+esc(myCar.n)+'</small></div>'
    +'<div class="gp3-count" id="gp3Count"></div>'
-   +'<div class="fz-cue" id="gp3Cue"><b>TOO FAST!</b></div><div class="fz-air" id="gp3Air"></div><div class="fz-deepcue" id="gp3Deep"></div><div class="fz-wash" id="gp3Wash"></div><div class="fz-nitro" id="gp3Nitro"></div>'
+   +(gpMode()==="race"?'<div class="fz-behind" id="gp3Behind" aria-live="off"></div>':'')+'<div class="fz-cue" id="gp3Cue"><b>TOO FAST!</b></div><div class="fz-air" id="gp3Air"></div><div class="fz-deepcue" id="gp3Deep"></div><div class="fz-wash" id="gp3Wash"></div><div class="fz-nitro" id="gp3Nitro"></div>'
    +'<div class="gp3-pad l"><span class="race-btn" id="rcL" aria-hidden="true">◀</span><span class="race-btn" id="rcR" aria-hidden="true">▶</span></div>'
    +'<button class="fz-boost" id="gp3Boost" aria-label="Boost"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="rg" id="gp3BoostRing" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="138"/></svg><span class="core"><b>BOOST</b><small id="gp3BoostN">●</small></span></button>'
    +'<button class="fz-trick" id="gp3Trick" aria-label="Do a trick"><i>★</i><b>TRICK</b></button>'
