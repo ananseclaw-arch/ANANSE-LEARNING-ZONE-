@@ -8495,8 +8495,12 @@ function gpBuild(C){
   const atlasGeo=(cell,hM)=>{const c=BA.cells[cell];const g=new T.PlaneGeometry(hM*c.w/c.h,hM);const uv=g.attributes.uv;const u0=c.x/BA.w,u1=(c.x+c.w)/BA.w,v0=1-(c.y+c.h)/BA.h,v1=1-c.y/BA.h;for(let i=0;i<uv.count;i++)uv.setXY(i,u0+uv.getX(i)*(u1-u0),v0+uv.getY(i)*(v1-v0));return g;};
   const kerbTex=gpCanvasTex(128,32,(x,w,h)=>{x.fillStyle="#e8e6e0";x.fillRect(0,0,w,h);x.fillStyle="#d81e2a";x.fillRect(0,0,w/2,h);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(0,h-4,w,4);},true);
   const kerbMat=poMat(new T.MeshLambertMaterial({map:WD.kerb||kerbTex}));   // photo kerb tile (one red + one white block per 2 m) when the world art loaded
+  const kerbSides=new Uint8Array(M);
   corners.forEach(c=>{if(c.n*ds<8)return;const si=-c.sgn,so=c.sgn;   // inside kerb through the whole corner, exit kerb on the outside from the apex
-    const kIn=(i0,i1,side)=>ribbonR(i0,i1,side*(W-0.45),side*(W+1.35),kerbMat,0.06,0.0,0.5);
+    const kIn=(i0,i1,side)=>{
+      for(let j=i0;j<i1;j++)kerbSides[wrapI(j)]|=side>0?1:2;
+      ribbonR(i0,i1,side*(W-0.45),side*(W+1.35),kerbMat,0.06,0.0,0.5);
+    };
     kIn(c.a,c.b,si);kIn(c.apex,c.b+Math.round(10/ds),so);});
   const gravelTex=gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle=story?"#e6d8bd":"#b9ad92";x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=150+rnd()*90|0;x.fillStyle="rgba("+v+","+(v-12)+","+(v-40)+",.7)";x.fillRect(rnd()*w,rnd()*h,2,2);}},true);
   const runAsph=gpCanvasTex(64,64,(x,w,h)=>{x.fillStyle=story?"#cfc3ad":"#5b5c60";x.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=80+rnd()*40|0;x.fillStyle="rgba("+v+","+v+","+v+",.5)";x.fillRect(rnd()*w,rnd()*h,2,2);}},true);
@@ -8772,7 +8776,7 @@ function gpBuild(C){
   // convert plain colours from sRGB to linear once (colours look right with sRGB output + tone mapping)
   const seen=new Set();scene.traverse(o=>{if(o===sky||o===fuji)return;const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);ms.forEach(m=>{if(!m||seen.has(m)||m.isShaderMaterial||m.isPointsMaterial)return;seen.add(m);if(m.userData.lin)return;m.userData.lin=1;
     if(m.color&&!(o.isInstancedMesh&&o.instanceColor)&&!m.map)m.color.convertSRGBToLinear();if(m.emissive&&!m.emissiveMap)m.emissive.convertSRGBToLinear();});});
-  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
+  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
     sun,sky,band,glare,treeLight,sunDir,sunOff:sunDir.clone().multiplyScalar(170),envRT,smoke,dust,sparks,petals,skids,skidLife,skidFade,skN:0,dummy,setLights,setScreen,screenTxt:"",fov:60,pr:pr0,fpsT:0,fpsN:0,fps:0,lowT:0,shadowsOn:true,tmpV:new T.Vector3(),tmpV2:new T.Vector3(),tmpV3:new T.Vector3(),tmpV4:new T.Vector3(),camYaw:null,teleV:new T.Vector3(),teleShadow:new T.Vector3(),teleSprite:new T.Vector3(),UP,story,
     gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
   window.__gp={fz:!!R3.fz,fps:0,pr:pr0,shadows:true,playerWheelPhase:0,wheelPhase:0,playerSpeed:0,speed:0,wheelRadius:R3.me.wheelRadius,cameraFov:60,cameraOffsetFromCar:0,cameraOffset:0,cameraOffsetVector:{x:0,y:0,z:0},playerShadowWorldY:0,shadowY:0,bodyRoll:0,spriteBottomY:R3.me.pos.y,smokeCount:0,rendererCalls:0,renderCalls:0,wheelPatchDrawCalls:0,wheelPatchState:R3.me.pic?"sharp":"3d",wheelPatchVisible:false,wheelPatchFrame:R3.me.pic?R3.me.pic.frame:null,wheelPatchKind:R3.me.pic&&R3.me.pic.wheelPatch?R3.me.pic.wheelPatch.kind:"3d",phys:{slipDeg:0,steerIn:0,sv:0,drift:0,x:0,speed:0},cam:{}};gpBakeInit();gpToonInit();gpFxInit();gpCarEnvApply();
@@ -9580,9 +9584,9 @@ function gpTyreTrail(k,point,side){
       const D=R.dummy,i=R.skN;
       D.position.addVectors(point,last).multiplyScalar(0.5);
       D.rotation.set(-Math.asin(dy/dist),Math.atan2(dx,dz),0,"YXZ");
-      D.scale.set(k.bike?0.64:1,1,dist+0.12);D.updateMatrix();
+      D.scale.set(k.bike?0.64:gpIsF1(k.racer.car)?1.5:1,1,dist+0.12);D.updateMatrix();
       R.skids.setMatrixAt(i,D.matrix);R.skids.instanceMatrix.needsUpdate=true;
-      R.skidLife[i]=5;R.skidFade.setX(i,1);R.skN=(i+1)%R.skidLife.length;
+      R.skidLife[i]=R.night?7:5;R.skidFade.setX(i,1);R.skN=(i+1)%R.skidLife.length;
     }
   }
   last.copy(point);
@@ -9755,6 +9759,22 @@ function gpUpdate(dt,waiting){
       if(kt.dAcc>=1){kt.g.updateMatrixWorld(true);while(kt.dAcc>=1){kt.dAcc-=1;const sd=kt.bike?0:(Math.random()<0.5?-1:1),cr=DU.col[0]+Math.random()*0.06,sp=DU.side*om,cv=kt.speed*DU.carry;
         V.set(sd*(kt.tyreX||kt.S.w/2-0.04),0.12,kt.xr-0.15);kt.g.localToWorld(V);
         R3.dust.emit(V.x,V.y+0.05,V.z,tan.x*cv+(Math.random()-0.5)*sp,DU.up[0]+Math.random()*(DU.up[1]-DU.up[0]),tan.z*cv+(Math.random()-0.5)*sp,cr,cr*DU.col[1],cr*DU.col[2],(DU.life[0]+Math.random()*(DU.life[1]-DU.life[0]))*(offroad?1.2:1));}}}
+    // Contact follows the rendered kerb segments, including outside exits.
+    if(kt.player&&R3.f1cam){
+      const side=Math.sign(kt.x),edge=Math.abs(kt.x)*(R3.W-1.2)+(kt.tyreX||.8)*kt.g.scale.x-R3.W;
+      const hit=!waiting&&!kt.air&&!kt.jet&&edge>-.48&&edge<1.4&&(R3.kerbSides[i]&(side>0?1:2));
+      const load=hit?Math.max(0,Math.min(1,(spd-.24)*1.65)):0;
+      R3.rumble=(R3.rumble||0)+(load-(R3.rumble||0))*(1-Math.exp(-dt*23));
+      if(load>.38&&gpIsF1(kt.racer.car)&&Math.floor(kt.travel/2)!==kt.sparkBlock){
+        kt.sparkBlock=Math.floor(kt.travel/2);
+        kt.g.updateMatrixWorld(true);
+        V.set(-side*.49,.1,kt.xr-.46);kt.g.localToWorld(V);
+        for(let j=0;j<4;j++){
+          const scatter=(j-1.5)*1.6,carry=kt.speed*(.52+j*.08);
+          R3.sparks.emit(V.x,V.y,V.z,tan.x*carry+tan.z*scatter,.9+j*.45,tan.z*carry-tan.x*scatter,1,.58+.1*j,.16,.22);
+        }
+      }
+    }
     // a little dust off the outside wheel when the player runs right on the road edge / kerb
     if(kt.player&&!offroad&&!kt.jet&&Math.abs(kt.x)>0.97&&spd>0.3&&(GP_DUST[R3.C.theme]?gpDustTick(kt,dt,6):Math.random()<0.45)){const sd=-Math.sign(kt.x);kt.g.updateMatrixWorld(true);V.set(sd*(kt.tyreX||kt.S.w/2-0.04),0.1,kt.xr);kt.g.localToWorld(V);R3.dust.emit(V.x,V.y+0.15,V.z,-tan.x*2+(Math.random()-0.5)*1.5,0.5+Math.random()*0.8,-tan.z*2+(Math.random()-0.5)*1.5,0.62,0.55,0.42,0.6);}
   });
@@ -9854,13 +9874,17 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     R3.camBack+=(Math.max(0,spd)*pull-R3.camBack)*(1-Math.exp(-dt*2.4));
     const nor=R3.tmpV3.set(-flat.z,0,flat.x),foc=rigCache.focus.copy(me.pos).addScaledVector(nor,Math.max(-0.85,Math.min(0.85,(R3.camX-me.x)*(R3.W-1.2)*0.54)));
     {const hN=(R3.C.dnl&&me.air&&!me.jet&&me.ry!=null)?Math.max(0,me.y-me.ry):0,w=Math.min(1,Math.max(0,(hN-1.2)/6));R3.airH=(R3.airH||0)+(w-(R3.airH||0))*Math.min(1,dt*(w>(R3.airH||0)?3.2:2.2));R3.airHm=hN;}   // high over the sand off a dune: the lens lifts and drops back so the gap under the car and its shadow on the sand stay in the picture
-    const vw0=R3.countdown<=0.5?R3.camMode:"chase",far=vw0==="far",cc=me.racer.car.cam||{},dir=R3.tmpV4.set(Math.sin(R3.camYawS),0,Math.cos(R3.camYawS));R3.airK=(R3.airK||0)+(((me.air&&me.airT>0.1)?1:0)-(R3.airK||0))*Math.min(1,dt*(me.air?2.6:3.5));const back=rig.back+R3.camBack+(cc.back||0)+(far?(tall?5:4.5):0)+(R3.bk||0)*1.1+R3.airK*2.2+jk*(tall?2.4:3.2)+(R3.airH||0)*(tall?2.0:2.8);
+    const vw0=R3.countdown<=0.5?R3.camMode:"chase",far=vw0==="far",cc=me.racer.car.cam||{},dir=R3.tmpV4.set(Math.sin(R3.camYawS),0,Math.cos(R3.camYawS));R3.airK=(R3.airK||0)+(((me.air&&me.airT>0.1)?1:0)-(R3.airK||0))*Math.min(1,dt*(me.air?2.6:3.5));const back=rig.back+R3.camBack+(cc.back||0)+(far?(tall?5:4.5):0)+(R3.bk||0)*(R3.f1cam&&!tall ? .54:1.1)+R3.airK*2.2+jk*(tall?2.4:3.2)+(R3.airH||0)*(tall?2.0:2.8);
     target=rigCache.target.copy(foc).addScaledVector(dir,-back);
     target.y+=rig.up+R3.camBack*0.3+(cc.up||0)+(far?2.2:0)-(R3.bk||0)*0.25+R3.airK*0.9+jk*1.3+(R3.airH||0)*2.3;
     target.y=Math.max(target.y,me.pos.y+rig.fl+(cc.up||0));
     {let gy=R3.groundAt?Math.max(R3.groundAt(target.x,target.z),R3.curve.getPointAt(((me.t-back/R3.len)%1+1)%1,rigCache.behind).y):-1e9,want=Math.max(target.y,gy+1.4)+((R3.dp&&me.air)?1.6:0);if(R3.dp){const WL=R3.dp.y;if(me.y<WL-0.15)want=Math.min(want,WL-0.5);else if(me.y>WL+0.15)want=Math.max(want,WL+0.7);}   // the lens stays on the car's side of the water: no looking at a ghost through the surface   // a lagging height: the car visibly rises off a crest, and the camera never dips into the hill behind
       if(R3.camYs==null)R3.camYs=want;R3.camYs+=(want-R3.camYs)*Math.min(1,dt*(me.jet?6:(me.air?(R3.dp?9:4.5):8)));target.y=Math.max(R3.camYs,gy+1.2);}
     look=rigCache.look.copy(foc).addScaledVector(jt?dir:rigCache.aim.set(tan.x*0.42+dir.x*0.58,tan.y,tan.z*0.42+dir.z*0.58),rig.ahead+jk*8);
+    if(R3.f1cam&&!tall&&!jt&&!far){
+      // Keep the car within the gap between the controls through a tight bend.
+      look.addScaledVector(dir,rig.ahead*.2).addScaledVector(tan,-rig.ahead*.2);
+    }
     look.y+=rig.ly+(cc.up||0)*0.45-(jt&&jt.pitch?jt.pitch*5:0)*jk-(R3.airH||0)*Math.min(7,(R3.airHm||0)*0.55);
     R3.camPos.copy(target);const cm=window.__gp.cam;cm.lagDeg=gpWrapAng(R3.camYawS-roadYaw)*57.3;cm.back=back;R3.camLag=gpWrapAng(R3.camYawS-roadYaw);}
   const vw=R3.countdown<=0.5?R3.camMode:"chase",cmode=vw==="far"?"chase":vw;if(cmode!=="chase"){me.g.updateMatrixWorld(true);   // bumper: low on the nose; hood: above the bonnet (car visible); cockpit: driver's eye. All ride the car's heading (not its body roll)
@@ -9880,7 +9904,7 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
   R3.camera.lookAt(look);gpF1Roll(dt,cmode,me);
   if(R3.jetK>0.01&&me.jet&&me.jet.roll)R3.camera.rotateZ(-me.jet.roll*0.22*R3.jetK);   // the chase plane leans with him
   if(cmode!=="chase"&&me.trick&&me.trick.k==="roll"&&!window.__gpCam)R3.camera.rotateZ(gpTrickAngle(me).a);   // from inside the car a barrel roll turns the whole world
-  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:(R3.f1cam?GP_F1.fov.base:53)):66))+R3.fovK*(tall?8:(cmode==="chase"?(R3.f1cam&&!me.bike?GP_F1.fov.gain:11):7))+R3.bk*(tall?7:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
+  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:(R3.f1cam?GP_F1.fov.base:53)):66))+R3.fovK*(tall?8:(cmode==="chase"?(R3.f1cam&&!me.bike?GP_F1.fov.gain:11):7))+R3.bk*(tall?7:R3.f1cam?11:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
   R3.sky.position.copy(R3.camera.position);if(R3.stars)R3.stars.position.copy(R3.camera.position);if(R3.ns&&R3.ns.update)R3.ns.update(dt);if(R3.fill){R3.fill.position.copy(R3.camera.position);R3.fill.position.y+=5;R3.fill.target.position.copy(me.pos);R3.fill.target.updateMatrixWorld();}if(R3.band)R3.band.position.set(R3.camera.position.x,R3.band.userData.y,R3.camera.position.z);R3.glare.position.copy(R3.camera.position).addScaledVector(R3.sunDir,1500);
   if(gpBakeFrame(me)){}else{R3.sun.position.copy(me.pos).add(R3.sunOff);R3.sun.target.position.copy(me.pos);if(me.jet){const dh=me.pos.y-me.ry;R3.sun.position.y-=dh;R3.sun.target.position.y-=dh;}R3.sun.target.updateMatrixWorld();}
   if(R3.dp)gpDeepRender(dt);
@@ -10549,7 +10573,7 @@ function gpFzInit(T,renderer,phone){try{
      "float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}"+
      "void main(){vec2 dv=vUv-uC;dv.x*=res.x/res.y;float r2=dot(dv,dv);dv=vUv-uC;vec3 col=texture2D(tCol,vUv).rgb;float ink=0.0;"+"if(uInk>0.0){vec2 px=(res.y>1400.0?3.0:(res.y>650.0?2.0:1.0))/res;vec3 a1=texture2D(tCol,vUv+px).rgb,a2=texture2D(tCol,vUv-px).rgb,a3=texture2D(tCol,vUv+vec2(px.x,-px.y)).rgb,a4=texture2D(tCol,vUv+vec2(-px.x,px.y)).rgb;"+"vec3 g1=a1-a2,g2=a3-a4;float d=max(length(g1),length(g2))*0.7+abs(dot(g1+g2,vec3(0.3,0.59,0.11)))*0.6;float lc=dot(col,vec3(0.3,0.59,0.11));ink=smoothstep(0.13,0.30,d)*(1.0-smoothstep(0.82,0.95,lc)*step(col.r,col.b))*(1.0-0.9*smoothstep(0.45,0.62,vUv.y)*smoothstep(0.36,0.52,lc));}"+
      "float k=uBlur*smoothstep(uIn,0.42,r2)*mix(uFg,1.0,smoothstep(-0.05,0.25,dv.y));if(k>0.004){float j=hs(vUv*res+uT)-0.5;vec3 a=col;for(int i=1;i<=6;i++){float f=1.0-k*0.03*(float(i)+j);a+=texture2D(tCol,uC+dv*f).rgb;}col=a/7.0;}"+
-     "if(uBoost>0.01){float ab=uBoost*0.0035*smoothstep(0.06,0.5,r2);col.r=mix(col.r,texture2D(tCol,uC+dv*(1.0-ab)).r,0.85);col.b=mix(col.b,texture2D(tCol,uC+dv*(1.0+ab)).b,0.85);}"+
+     "if(uBoost>0.01){float ab=uBoost*0.0014*smoothstep(0.06,0.5,r2);col.r=mix(col.r,texture2D(tCol,uC+dv*(1.0-ab)).r,0.85);col.b=mix(col.b,texture2D(tCol,uC+dv*(1.0+ab)).b,0.85);}"+
      "float l=dot(col,vec3(0.2126,0.7152,0.0722));col=mix(vec3(l),col,uSat);col=col*uGain+uLift*(1.0-l);col=mix(col,col*col*(3.0-2.0*col),uCon);"+
      "if(uBloom>0.0)col+=texture2D(tBloom,vUv).rgb*uBloom;col*=1.0-uVig*smoothstep(0.16,0.75,r2);col=mix(col,uInkC,uInk*ink*0.88);col+=(hs(vUv*res+uT*7.0)-0.5)*uGrain;gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}"});
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;const scene=new T.Scene();scene.add(quad);const cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -11074,9 +11098,9 @@ function gpFxChip(){const w=document.getElementById("gp3");if(!w||document.getEl
    (Race a friend: always night, no new room field). Off-path (sunset / other tracks / non-formula cars) renders like before. */
 const GP_F1={
   rain:{hz:4,on:0.6,op:1.0,opBrake:1.15,w:0.11,h:1.65},   // rain light: 4 Hz square wave (0.15 s on / 0.10 s off), sprite size x the lamp size
-  cam:{back:5.3,up:1.62,ahead:15,ly:0.42,fl:1.05},          // low centred chase rig (wide screens, formula cars)
-  fov:{base:60,gain:14},roll:0.04,rollK:5,lagM:0.46,         // wider lens, corner roll cap (rad), roll damping, visible yaw lag
-  blur:{want:0.30,inR:0.10},                                  // stronger speed blur, bigger clear circle round the car
+  cam:{back:5.15,up:1.94,ahead:13,ly:0.16,fl:1.05},          // low centred chase rig (wide screens, formula cars)
+  fov:{base:58,gain:15},roll:0.052,rollK:6,lagM:0.34,         // wider lens, corner roll cap (rad), roll damping, visible yaw lag
+  blur:{want:0.38,inR:0.085},                                  // stronger speed blur, bigger clear circle round the car
   grid:[0,2,3],tag:["NEW · NIGHT RACE","#2fd3c3"],blurb:"Neon night race by the bay"   // night grid slots for the Formula rivals; track card tag + text at night
 };
 function gpTime(){if(GPN&&GPN.race)return"night";return gpOpt("gpTime","night")==="sunset"?"sunset":"night";}
@@ -11092,6 +11116,11 @@ function gpF1RainTick(kt,G){const s=G.rain,R=GP_F1.rain,t=(R3&&R3.simT)||0,night
 function gpF1Roll(dt,cmode,me){const R=R3,on=!!R.f1cam&&cmode==="chase"&&R.countdown<=0&&!me.jet&&!me.trick&&!window.__gpCam&&!((R.jetK||0)>0.01);
   const want=on?-Math.max(-GP_F1.roll,Math.min(GP_F1.roll,(R.camLag||0)*0.5+(me.steerVis||0)*0.025)):0;
   R.camRoll=(R.camRoll||0)+(want-(R.camRoll||0))*(1-Math.exp(-dt*GP_F1.rollK));if(!on&&Math.abs(R.camRoll)<1e-3)R.camRoll=0;
+  if(on&&R.rumble>.001){
+    const phase=me.travel*1.42;
+    R.camera.position.y+=R.rumble*.022*Math.sin(phase);
+    R.camera.rotateZ(R.rumble*.004*Math.cos(phase));
+  }
   if(R.camRoll)R.camera.rotateZ(R.camRoll);const c=window.__gp&&window.__gp.cam;if(c){c.roll=+(R.camRoll*57.2958).toFixed(2);c.f1=!!R.f1cam;}}
 /* ---------- T6 night lighting: numbers + the night look (a COPY of the track look; the sunset path is untouched) ---------- */
 const GP_NIGHT={fog:[46,530],hemiSky:"#acbff3",hemiGnd:"#ad8b77",grade:{sat:1.10,con:0.13,vig:0.29,lift:[0.013,0.019,0.031],gain:[1.0,1.0,1.0]},bloomTh:[0.57,0.91],bloomK:0.34,fill:2.3,fillCol:"#ffead9",

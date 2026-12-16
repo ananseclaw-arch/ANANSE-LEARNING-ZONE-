@@ -30,3 +30,7 @@ Next fixes in order are 2. wet lighting, 3. speed and 4. trackside.
 ## 2. Lighting
 
 High now renders night scenery into a 480×256 planar mirror, projected and broken up by asphalt grain. Local road height approximates slopes. Reflections exclude cars and drop on flight and automatic effect reduction. Tuned physically correct lighting, ACES exposure, fog, pools, bloom and vignette with the high-intensity city environment. Low retains asphalt sheen, drops mirror, bloom and multisample target. Night pixel ratio caps are 1.65 High and 1.15 Low. WebKit High 74.95 / 74.0, Low 75 / 73.9. See car2/ to light/ and light.jpg. Subjective lighting 6 to 8. Some bright windows still clip. Next 3. motion and 4. skyline and signs, including reversed right boards.
+
+## 3. Speed
+
+Closer chase with more sight over the wing, reduced sideways lag, capped 3° lean, stronger peripheral blur, less colour separation, 11° landscape boost kick and less pullback. New kerb map controls suspension-camera chatter and floor sparks. Wider Formula skid trails fade over seven seconds at night. No steering, speed or impact changes. See light/ to speed/ and speed.jpg. High 74.95 / 74.9, Low 75.05 / 73.9. Subjective speed 7 to 8. Next 4. improve tower and palm silhouettes, kerb contrast, grandstand lights and sign legibility.
