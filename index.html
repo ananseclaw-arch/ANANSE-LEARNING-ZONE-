@@ -5834,6 +5834,14 @@ const GP_MPH=3.4;                        // game speed → mph on the dial (b8b4
    topMph = the dial at the top of a speed-5 car on any difficulty; brk = brake strength scale; roster/field = the six showroom cars on every single-player
    grid, 5 rivals; show = the six-car showroom. {vk:1,roster:false,field:4,show:false} + GP_GEARS_V1 + GP_BOOST.mul 1.22 = the b8b47db game. */
 const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true,rivK:{gentle:0.985,normal:1,hard:0.97}};   // rivK = rival pace on the new grid (x the per-track GP_RIVK), set with the sims
+/* job 1216-1322 (Eb: "on turns the car always loses control"): confident cornering for single-player races. on:false = the old handling.
+   grip = extra player grip; steerHi = lateral authority given up at top speed (smooth from 60 % speed); follow = share of the over-limit outward push
+   cancelled while the player steers into the bend; knee = soft start of that push; spin = slide trigger ratio (gentle: never); overT = seconds over it
+   first; peak = slide angle cap; keep = speed kept by a slide; slideSteer = steering left during a slide; cool = gap between slides;
+   assist = corner help (thr x full brakes = when it starts, cap = most it slows, units/s2; Hard none); wall = glancing scrape speed loss + bounce cap. */
+const GP_C3={on:true,grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.4,hard:0.15},knee:0.3,spin:{gentle:99,normal:1.6,hard:1.45},overT:0.3,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
+  assist:{gentle:{thr:0.5,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.45,cap:12,cue:"LIFT"},hard:null},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
+function gpC3(){return GP_C3.on&&typeof R3!=="undefined"&&R3&&!R3.online?GP_C3:null;}
 const GP_GEARS=[0,42,76,110,145,180,215,248];     // mph where each gear starts (8 gears up to ~275; was [0,28,52,78,104,132])
 /* the dial: the same ~275 mph at the top on Easy, Normal and Hard (Easy really is a little slower; the kid still sees the big number). Free drive shows its real share.
    Online rooms use one fixed factor so both devices show the same mph. */
@@ -6471,7 +6479,7 @@ function renderCircuits(tab){
    +gpOptRow("gpAuto","🦶 Pedals",[[false,"Gas + brake"],[true,"✨ Auto gas"]],gpAuto())
    +gpOptRow("gpLook","🖌️ Look",[["real","🗻 Realistic"],["toon","🎨 Cartoon"],["story","🖌️ Storybook"]],gpLook())
    +gpOptRow("gpTime","🌙 Fable Bay",[["night","🌙 Night"],["sunset","🌇 Sunset"]],gpTime())
-   +gpOptRow("gpFx","✨ Quality",[["auto","✨ High (auto)"],["off","🔋 Low"]],gpFx())
+   +gpOptRow("gpFx","✨ Quality",[["auto","✨ High (auto)"],["off","🔋 Low"]],gpFx())+gpOptRow("gpHelp","🛞 Corner help",[["auto","Auto (Easy + Normal)"],["off","Off"]],gpOpt("gpHelp","auto"))
    +'<div class="fz-garage-row"><button class="btn big" onclick="renderRace()">🚗 Garage: '+esc(gpCar().n)+' ▶</button></div>'+gpGarageHtml()
    +'<div class="center" style="margin-top:12px"><button class="btn big fz-go" onclick="renderCircuits(\'tracks\')">🏁 Pick a track ▶</button></div></div>';
   app.innerHTML='<div class="'+gpShellClass()+'" id="fzShell" style="max-width:1080px;margin:0 auto;padding:0 8px">'
@@ -9180,13 +9188,14 @@ function gpLapCross(kt,before,waiting){if(waiting||kt.traffic)return;const fwdX=
    The drift button is unchanged: a held drift has 1.6x grip, so a controlled slide stays below the limit. */
 function gpGrip(kt,kap,r,ex,spd,dt,brake){const easy=gpPace()==="gentle",sg=Math.sign(kap)||1;
   kt.squeal=kt.drift?0:Math.max(0,Math.min(1,(r-0.88)/0.2));
-  kt.x+=sg*(ex*2.1+0.12*spd*Math.min(1,r))*dt;if(ex>0)kt.speed=Math.max(0,kt.speed-ex*8*dt);
+  const C3=gpC3(),pc=gpPace();let exP=ex;if(C3){const kn=C3.knee;exP=r<=1?0:(r<1+kn?(r-1)*(r-1)/(2*kn):r-1-kn/2);const into=Math.max(0,Math.min(1,-(kt.steerIn||0)*sg));exP*=1-(C3.follow[pc]||0)*into;}
+  kt.x+=sg*(exP*2.1+0.12*spd*Math.min(1,r))*dt;if(ex>0)kt.speed=Math.max(0,kt.speed-ex*8*dt);
   if(kt.loss){const L=kt.loss;L.t+=dt*(brake?1.45:1);const u=Math.min(1,L.t/L.dur);
     const a=u<0.28?1-Math.pow(1-u/0.28,2):(u<0.45?1:0.5+0.5*Math.cos(Math.PI*(u-0.45)/0.55));   // swing out fast, hold, pivot back
-    kt.lossA=L.dir*L.peak*a;kt.speed+=(L.v0*(easy?0.62:0.5)-kt.speed)*Math.min(1,dt*(u<0.6?2.6:0.6));kt.x+=L.side*0.35*(1-u)*dt;
-    if(u>=1){kt.loss=null;kt.lossA=0;kt.lossCool=1.2;}return;}
-  if(!kt.drift&&r>(easy?1.45:1.32)&&kt.lossCool<=0&&spd>0.35){kt.overT+=dt;if(kt.overT>0.12){const sev=Math.min(1,(r-1.32)/0.6);
-      kt.loss={t:0,dur:easy?1.1+0.2*sev:1.2+0.5*sev,peak:easy?0.45+0.2*sev:0.6+0.3*sev,dir:-sg,side:sg,v0:kt.speed,r:+r.toFixed(2)};kt.overT=0;kt.drift=0;
+    kt.lossA=L.dir*L.peak*a;kt.speed+=(L.v0*(C3?(C3.keep[pc]||0.75):(easy?0.62:0.5))-kt.speed)*Math.min(1,dt*(u<0.6?2.6:0.6));kt.x+=L.side*0.35*(1-u)*dt;
+    if(u>=1){kt.loss=null;kt.lossA=0;kt.lossCool=C3?C3.cool:1.2;}return;}
+  const spinR=C3?(C3.spin[pc]||1.6):(easy?1.45:1.32);if(!kt.drift&&r>spinR&&kt.lossCool<=0&&spd>0.35){kt.overT+=dt;if(kt.overT>(C3?C3.overT:0.12)){const sev=Math.min(1,(r-spinR)/0.6);
+      kt.loss={t:0,dur:C3?0.9+0.3*sev:(easy?1.1+0.2*sev:1.2+0.5*sev),peak:C3?Math.min(C3.peak[pc]||0.45,(easy?0.45+0.2*sev:0.6+0.3*sev)):(easy?0.45+0.2*sev:0.6+0.3*sev),dir:-sg,side:sg,v0:kt.speed,r:+r.toFixed(2)};kt.overT=0;kt.drift=0;
       const lg=R3.lossLog||(R3.lossLog=[]);lg.push({f:R3.frameN,t:+(R3.simT||0).toFixed(2),pace:easy?"easy":"normal",ratio:kt.loss.r,peakDeg:Math.round(kt.loss.peak*57.3),dur:+kt.loss.dur.toFixed(2),kmh:Math.round(kt.speed*3.6)});
       GPA.play("spin");R3.sk.clean=0;gpChainBreak();gpMsg("Whoa, slide! Brake before the bend");}}
   else kt.overT=0;}
@@ -9203,7 +9212,7 @@ function gpWallHit(kt,sd,vOut,dt,inp){const XS=R3.W-1.2,V=R3.tmpV,vF=Math.max(0,
     kt.loss=null;kt.headA=kt.headA+(kt.lossA||0);kt.lossA=0;   // the slide stops at the wall; the spring below brings the nose back from where it is
     kt.headA=Math.max(-0.5,Math.min(0.5,kt.headA));kt.headV=0;
     if(head){kt.speed=Math.max(Math.min(kt.speed,5),kt.speed*(gpPace()==="gentle"?0.82:0.69));kt.sv=-sd*Math.min(0.54,0.27+vOut*0.16);kt.wallRec=0.72;GPA.play("bump");R3.shake=Math.max(R3.shake,0.22);}
-    else{kt.speed*=1-Math.min(0.06,0.02+ang*0.1);kt.sv=-sd*Math.min(0.39,0.09+vOut*0.24);kt.wallRec=Math.max(kt.wallRec||0,0.53);if(vOut>0.3)GPA.play("bump");}
+    else{const W3=gpC3()&&GP_C3.wall;if(W3){kt.speed*=1-Math.min(W3.scrapeMax,W3.scrape+ang*W3.scrapeAng);kt.sv=-sd*Math.min(W3.sv,0.05+vOut*0.12);}else{kt.speed*=1-Math.min(0.06,0.02+ang*0.1);kt.sv=-sd*Math.min(0.39,0.09+vOut*0.24);}kt.wallRec=Math.max(kt.wallRec||0,0.53);if(vOut>0.3)GPA.play("bump");}
     R3.hitT=R3.simT||0;R3.sk.clean=0;
     const lg=R3.hitLog||(R3.hitLog=[]);lg.push({t:+(R3.simT||0).toFixed(2),deg,kind:head?"head-on":"scrape",v0:Math.round(v0*3.6),v1:Math.round(kt.speed*3.6)});
     gpWallFx(kt,sd,head?16:9);}
@@ -9539,17 +9548,17 @@ function gpAirBurst(t){const e=$("gp3Air");if(!e)return;const ms=$("gp3Msg");if(
    by braking normally from here (his speed vs the corner's safe speed and the distance left); it goes away as soon as he brakes */
 /* Easy only (job 1216): AUTO BRAKE. Looks ahead like the TOO FAST cue; when the kid has left it so late that it needs more than 70% of a full
    stop to make the bend, the car brakes for him (never more than a hard stop, never steers). Brake lights + "AUTO BRAKE" cue, no sound. Off on Normal/Hard and online. */
-function gpAssist(me,dt,i){me.autoBrk=Math.max(0,(me.autoBrk||0)-dt);const R=R3;if(gpPace()!=="gentle"||R.online||R.done||me.air||me.jet||me.loss||!R.vLim||me.speed<12)return;
+function gpAssist(me,dt,i){me.autoBrk=Math.max(0,(me.autoBrk||0)-dt);const R=R3,C3=gpC3(),AS=C3?C3.assist[gpPace()]:(gpPace()==="gentle"?{thr:0.7,cap:26}:null);if(!AS||(C3&&gpOpt("gpHelp","auto")==="off")||R.online||R.done||me.air||me.jet||me.loss||!R.vLim||me.speed<12)return;
   const M=R.M,ds=R.len/M,v=me.speed,gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),n=Math.round(200/ds),full=24*GP_A2.brk;let need=0;
   for(let k=3;k<n;k+=2){const vl=R.vLim[(i+k)%M]*gk;if(vl<v*0.96){const d=k*ds,a=(v*v-vl*vl)/(2*Math.max(4,d-6));if(a>need)need=a;}}
-  if(need>0.7*full){me.speed=Math.max(0,me.speed-Math.min(need,26*GP_A2.brk)*dt);if(!(me.autoBrk>0))(R.autoBrkLog=R.autoBrkLog||[]).push(+(R.simT||0).toFixed(1));me.autoBrk=0.25;}
+  if(need>AS.thr*full&&!(me.brakeOn&&!(me.autoBrk>0))){me.speed=Math.max(0,me.speed-Math.min(need,AS.cap*GP_A2.brk)*dt);R.abCue=AS.cue||"AUTO BRAKE";if(!(me.autoBrk>0))(R.autoBrkLog=R.autoBrkLog||[]).push(+(R.simT||0).toFixed(1));me.autoBrk=0.25;}
   if(me.autoBrk>0)me.brakeOn=true;}
 function gpWarn(me,waiting){const R=R3,M=R.M,ds=R.len/M,i=Math.floor(me.t*M)%M,v=me.speed,ce=$("gp3Cue");if(!ce)return;let on=false,dir=0;
   if(!waiting&&!R.done&&!me.air&&!me.loss&&v>12&&R.vLim){const gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),brk=22*GP_A2.brk,n=Math.round(170*GP_A2.vk/ds);
     for(let k=3;k<n;k+=2){const j=(i+k)%M,vl=R.vLim[j]*gk;if(vl<v*0.93&&vl<me.max*0.8){const need=(v*v-vl*vl)/(2*brk)+12;if(k*ds<need+28){on=!me.brakeOn;dir=R.kap[j]>0?-1:1;}break;}}}
   const ab=me.autoBrk>0&&!waiting;if(ab){on=true;dir="ab";}
   if(ce.classList.contains("on")!==on)ce.classList.toggle("on",on);
-  if(on&&ce.dataset.d!==String(dir)){ce.dataset.d=String(dir);ce.innerHTML=ab?'<b>AUTO BRAKE</b>':(dir<0?'<i>❮❮</i>':'')+'<b>TOO FAST!</b>'+(dir>0?'<i>❯❯</i>':'');}}
+  if(on&&ce.dataset.d!==String(dir)){ce.dataset.d=String(dir);ce.innerHTML=ab?'<b>'+(R.abCue||'AUTO BRAKE')+'</b>':(dir<0?'<i>❮❮</i>':'')+'<b>TOO FAST!</b>'+(dir>0?'<i>❯❯</i>':'');}}
 /* ---------- car-to-car contact (racers and traffic): smooth and kid-fair ----------
    Every car is a box in the road's frame (along-road metres x across-road metres; Prince's box turns with his slide angle).
    When two boxes overlap, the shallower axis is the contact normal: a side rub separates sideways, a nudge from behind
@@ -9755,7 +9764,7 @@ function gpUpdate(dt,waiting){
     // tyres: lateral load v²/R beyond the grip limit pushes the car to the outside of the bend and scrubs speed
     const spd=Math.abs(kt.speed)/kt.max;kt.px=kt.x;kt.spdV=spd;
     const onDirt=!!(R3.tw&&R3.tw.zoneAt&&R3.tw.zoneAt(i,"dirt"));
-    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip:1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
+    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip*(gpC3()?(GP_C3.grip[gpPace()]||1):1):1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
     const ratio=aLat/grip,ex=Math.min(2.5,Math.max(0,ratio-1));kt.slip=ex;kt.load=ratio;
     if(kt.lossCool>0)kt.lossCool-=dt;
     if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*GP_A2.brk*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
@@ -9769,10 +9778,10 @@ function gpUpdate(dt,waiting){
         tgt=kt.drift*kt.steer*Math.max(0.35,spd)*(0.055+into*0.215);
         if(inp===-kt.drift)tgt=-kt.drift*0.46;
       }
-      else tgt=kt.steerIn*kt.steer*(R3.mode==="free"?0.36:0.42)*Math.max(.4,spd);
+      else{tgt=kt.steerIn*kt.steer*(R3.mode==="free"?0.36:0.42)*Math.max(.4,spd);const C3=gpC3();if(C3){const u=Math.max(0,Math.min(1,(spd-0.6)/0.4));tgt*=1-C3.steerHi*u*u*(3-2*u);}}
       // Let the suspension rebound before accepting pressure back into the same rail.
       if(kt.wallRec>0&&tgt*kt.x>0)tgt*=Math.max(0,1-kt.wallRec*3);
-      if(kt.loss)tgt*=0.35;   // sliding: the steering only half answers until the car gathers itself
+      if(kt.loss)tgt*=gpC3()?GP_C3.slideSteer:0.35;   // sliding: the steering only half answers until the car gathers itself
       if(kt.jet)kt.sv=0;else if(kt.air&&!kt.wet)kt.sv*=Math.exp(-0.4*dt);else kt.sv+=(tgt-kt.sv)*(1-Math.exp(-dt*(kt.drift?3.4:(kt.wet?(kt.air?1.7:3.2):5))));kt.x+=kt.sv*dt;   // under water the car floats: the steering takes a moment longer to bite, and it still answers on the way down
     }
     else if(!kt.player){if(!kt.air)kt.x+=gpRivalSteer(kt,i,waiting)*dt;if(kt.bv){kt.x+=kt.bv*dt;kt.bv*=Math.exp(-5*dt);if(Math.abs(kt.bv)<0.002)kt.bv=0;}}
