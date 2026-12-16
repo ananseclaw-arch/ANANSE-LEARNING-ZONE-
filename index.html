@@ -5851,8 +5851,8 @@ const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true,rivK:{gen
    cancelled while the player steers into the bend; knee = soft start of that push; spin = slide trigger ratio (gentle: never); overT = seconds over it
    first; peak = slide angle cap; keep = speed kept by a slide; slideSteer = steering left during a slide; cool = gap between slides;
    assist = corner help (thr x full brakes = when it starts, cap = most it slows, units/s2; Hard none); wall = glancing scrape speed loss + bounce cap. */
-const GP_C3={on:true,grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.4,hard:0.15},knee:0.3,spin:{gentle:99,normal:1.6,hard:1.45},overT:0.3,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
-  assist:{gentle:{thr:0.5,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.45,cap:12,cue:"LIFT"},hard:null},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
+const GP_C3={on:true,grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.5,hard:0.3},knee:0.3,spin:{gentle:99,normal:1.9,hard:1.7},overT:0.4,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
+  assist:{gentle:{thr:0.7,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.8,cap:16,cue:"LIFT"},hard:{thr:0.9,cap:10,cue:"LIFT"}},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
 function gpC3(){return GP_C3.on&&typeof R3!=="undefined"&&R3&&!R3.online?GP_C3:null;}
 const GP_GEARS=[0,42,76,110,145,180,215,248];     // mph where each gear starts (8 gears up to ~275; was [0,28,52,78,104,132])
 /* the dial: the same ~275 mph at the top on Easy, Normal and Hard (Easy really is a little slower; the kid still sees the big number). Free drive shows its real share.
@@ -6273,7 +6273,7 @@ function gpCss(){if(document.getElementById("gpV4Css")){gpStoryFont();return;}co
 .fz-song b{font-weight:700;margin-right:3px}
 .gp3-wrap.gfree .gp3-map{transform:translateY(34px)}
 .fz-behind{position:absolute;left:50%;bottom:35%;transform:translateX(-50%);z-index:3;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);display:none;align-items:center;gap:6px;width:max-content;max-width:70vw;white-space:nowrap;background:rgba(10,12,25,.62);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 11px 3px 8px;font-size:clamp(12px,1.4vw,15px);font-weight:800}.fz-behind.on{display:flex}.fz-behind.near{border-color:#ffb000}.fz-behind i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;flex:none}
-.fz-draft{position:absolute;left:50%;bottom:calc(35% + 34px);transform:translateX(-50%) skewX(-10deg);z-index:3;pointer-events:none;display:none;padding:2px 12px;border-radius:3px;background:rgba(47,211,195,.85);color:#06201d;font-size:clamp(11px,1.3vw,14px);font-weight:900;font-style:italic;letter-spacing:.12em}.fz-draft.on{display:block}
+.fz-draft{position:absolute;left:50%;bottom:calc(35% + 34px);transform:translateX(-50%) skewX(-10deg);z-index:3;pointer-events:none;display:none;padding:2px 12px;border-radius:3px;background:rgba(47,211,195,.85);color:#06201d;font-size:clamp(11px,1.3vw,14px);font-weight:900;font-style:italic;letter-spacing:.12em}.fz-draft.on{display:block}@media (orientation:landscape){.fz-behind{bottom:auto;top:27%}.fz-draft{bottom:auto;top:calc(27% + 36px)}}
 .fz-free{display:block;width:max-content;margin-bottom:5px;background:rgba(10,12,25,.6);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 11px;font-size:clamp(12px,1.4vw,15px);font-weight:800;letter-spacing:.02em}
 .fz-song i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;display:inline-block;background:transparent}
 .fz-song i.on{background:var(--c)}
@@ -6492,7 +6492,7 @@ function renderCircuits(tab){
    +gpOptRow("gpAuto","🦶 Pedals",[[false,"Gas + brake"],[true,"✨ Auto gas"]],gpAuto())
    +gpOptRow("gpLook","🖌️ Look",[["real","🗻 Realistic"],["toon","🎨 Cartoon"],["story","🖌️ Storybook"]],gpLook())
    +gpOptRow("gpTime","🌙 Fable Bay",[["night","🌙 Night"],["sunset","🌇 Sunset"]],gpTime())
-   +gpOptRow("gpFx","✨ Quality",[["auto","✨ High (auto)"],["off","🔋 Low"]],gpFx())+gpOptRow("gpHelp","🛞 Corner help",[["auto","Auto (Easy + Normal)"],["off","Off"]],gpOpt("gpHelp","auto"))
+   +gpOptRow("gpFx","✨ Quality",[["auto","✨ High (auto)"],["off","🔋 Low"]],gpFx())+gpOptRow("gpHelp","🛞 Corner help",[["auto","Auto"],["off","Off"]],gpOpt("gpHelp","auto"))
    +'<div class="fz-garage-row"><button class="btn big" onclick="renderRace()">🚗 Garage: '+esc(gpCar().n)+' ▶</button></div>'+gpGarageHtml()
    +'<div class="center" style="margin-top:12px"><button class="btn big fz-go" onclick="renderCircuits(\'tracks\')">🏁 Pick a track ▶</button></div></div>';
   app.innerHTML='<div class="'+gpShellClass()+'" id="fzShell" style="max-width:1080px;margin:0 auto;padding:0 8px">'
