@@ -1,0 +1,28 @@
+# ASTRA • Grand Fable GP night circuit
+
+Staging only. Game changes live in race3d.js and its generated inline copy in index.html. No lesson changes or storage migration. Use the standalone shell with Volta Formula, Realistic, Night, Easy and chase. Hold gas into the first bend, boost, turn and brake. Repeat on Low. Check the four garage models and the Sunset option.
+
+## Measurement
+
+Evidence lives next door in ../gfgp-formula-1215-media/astra. The local race_measure.py variant serves an isolated standalone shell pointing at this worktree, with mute.js and a speech stub. Run from this worktree with the following commands, using a new output name.
+
+```sh
+A="$PWD/../gfgp-formula-1215-media/astra"
+P="$HOME/.hermes/hermes-agent/venv/bin/python"
+"$P" -u "$A/race_measure.py" "$A/app" "$A/test" wk | tee "$A/test.log"
+"$P" "$A/sheet.py" b test
+node --check race3d.js && python3 inline_lessons.py && python3 check.py
+```
+
+Mac M4 Playwright WebKit, touch 1180×820 at DPR 2. Median and minimum of four one-second animation frame counts after a second of acceleration. Short samples fluctuate around the 75 Hz display limit. Logs give fps, effects level, render pixel ratio, calls and player speed. These are desktop proxies. Physical iPad Safari remains untested. Separate baseline headless Chrome Metal at DPR 1 was slow (12.6 High auto, 12.6 Low median, 0.log). WebKit is the comparison engine. Reference driven in muted headless Chrome (ref/). Sheets compare successive passes with supplied frames. Timing, opponents and camera can vary.
+
+## 1. Car
+
+Kept four distinct Blender bodies including wings, halo, steering and sidepods. Added flared diffuser shells, braces and exhaust, wear and sidewall marks, carbon twill, brighter wing lettering, city PMREM highlights, smaller aligned boost flame and softer running LEDs with brake and rain glow. See b/ and car2/ including replay angles, plus car2.jpg. Subjective car match 6 to 7.5 out of 10. The tall flat rear flap still hides some of the engine cover.
+
+| Pass | High median / min | Low median / min |
+|---|---|---|
+| b | 74.85 / 73.9 | 74.95 / 74.0 |
+| car2 | 75.1 / 74.9 | 74.95 / 74.1 |
+
+Next fixes in order are 2. wet lighting, 3. speed and 4. trackside.

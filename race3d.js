@@ -1219,6 +1219,58 @@ function gpSunShadow(T,S,D,sun){
   const plane=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),mat);
   plane.frustumCulled=false;plane.renderOrder=-1;return plane;
 }
+// Formula parts use local coordinates so the weave and wear stay attached through wheel spin and body roll.
+function gpFormulaFinish(T,role,source){
+  const m=source.clone(),carbon=role==="carbon",wall=role==="tyrewall";
+  gpMatSet(m,carbon?{c:"#303440",r:0.29,m:0.42,env:1.24}:wall?{c:"#34343b",r:0.59,env:0.48}:{c:"#28282b",r:0.53,env:0.45});
+  m.customProgramCacheKey=()=>"formula-"+role;
+  m.onBeforeCompile=s=>{
+    s.vertexShader="varying vec3 part;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\npart=position;");
+    const finish=carbon?`
+      vec2 weave=vec2(part.x+part.y,part.z-part.y)*310.0;
+      float twill=sin(weave.x+weave.y)*sin(weave.x-weave.y);
+      float fade=1.0-smoothstep(0.6,3.0,length(fwidth(weave)));
+      roughnessFactor+=0.09*twill*fade;
+      diffuseColor.rgb*=1.0+0.32*twill*fade;`:wall?`
+      float a=atan(part.z,part.y);
+      float band=length(part.yz);
+      float ink=smoothstep(.293,.297,band)*(1.0-smoothstep(.307,.31,band));
+      ink*=step(.46,cos(a*2.0))*step(-.38,cos(a*44.0));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.74,.49),ink);`:`
+      float wear=sin(part.x*179.0)+sin(part.x*347.0)*0.5;
+      roughnessFactor+=wear*.036;
+      diffuseColor.rgb*=1.0+.085*wear;`;
+    s.fragmentShader="varying vec3 part;\n"+s.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n"+finish);
+  };
+  return m;
+}
+// One batched assembly per car. The two flared tunnels sit behind the baked floor strakes.
+function gpFormulaTail(T,D,body){
+  const parts=[],z=D.rain[2],put=(g,c)=>parts.push({g,c:gpLin(c)});
+  for(const side of [-1,1]){
+    const path=[[.06,.095],[.105,.235],[.21,.27],[.40,.26],[.48,.22],[.51,.08]];
+    const curve=new T.CatmullRomCurve3(path.map(([x,y])=>new T.Vector3(side*x,y,z-.08)));
+    put(new T.TubeGeometry(curve,22,.016,6,false),"#555865");
+    const shell=new T.PlaneGeometry(1,1,22,1),pos=shell.attributes.position;
+    curve.getPoints(22).forEach((v,i)=>{
+      pos.setXYZ(i,v.x,v.y,v.z);
+      pos.setXYZ(i+23,v.x*.94,v.y*1.28,v.z+.42);
+    });
+    shell.computeVertexNormals();
+    put(shell,"#242632");
+    for(const x of [.105,.31,.49])put(new T.BoxGeometry(.012,.16,.31).translate(side*x,.166,z+.062),"#343748");
+    for(const h of [.26,.58]){
+      const arm=new T.LineCurve3(new T.Vector3(side*.073,h,z+.04),new T.Vector3(side*.58,.41,D.xr-.1));
+      put(new T.TubeGeometry(arm,1,.014,6,false),"#898899");
+    }
+  }
+  put(new T.CylinderGeometry(.073,.061,.27,24,1,true).rotateX(-Math.PI/2).translate(0,.56,z+.045),"#78727a");
+  put(new T.TorusGeometry(.069,.008,6,28).translate(0,.56,z-.091),"#d2bca3");
+  put(new T.CircleGeometry(.065,28).rotateY(Math.PI).translate(0,.56,z-.082),"#040408");
+  const mat=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.31,metalness:.61,envMapIntensity:1.25});
+  mat.userData.lin=1;
+  const tail=new T.Mesh(gpMerge(T,parts),mat);tail.userData.gpPart="exhaust";body.add(tail);
+}
 function gpBuildGlbCar(T,car,src,paint,shared){
   const D=GP_GLB[car.id],S=Object.assign({},GP_SHAPE[car.type]||GP_SHAPE.super,D.S||{}),SM=gpGlbShared(T,shared),g=new T.Group(),root=src.clone(true);g.add(root);
   const paintM=gpGlbPaint(paint,car.fin);
@@ -1259,11 +1311,19 @@ function gpBuildGlbCar(T,car,src,paint,shared){
     if(o.geometry.attributes.color&&nm!=="decal")o.material=gpVcMat(o.material,SM[nm]===o.material||(nm==="stripe"&&o.material===SM.stripe));   // Blender-baked light (tools/cars3d/bake_light.py) lives in COLOR_0
     // Keep the source role for distance culling. Replacement materials are usually unnamed.
     o.userData.gpPart=nm;
-    if(real&&nm==="tyre"&&(/^wheel_/.test(o.parent.name)||/^wheel_/.test(o.name)))gpRubber(o.material);
+    if(real&&D.fo){
+      if(nm==="paint")gpMatSet(o.material,{m:.32,r:.22,env:1.52});
+      if(nm==="livery"){const l=o.material.clone();l.emissiveMap=l.map;l.emissive.setRGB(.55,.55,.55);o.material=l;}
+      if(["tyre","tyrewall","carbon"].includes(nm)){
+        const key="formula_"+nm+"_"+!!o.material.vertexColors;
+        o.material=SM[key]||(SM[key]=gpFormulaFinish(T,nm,o.material));
+      }
+    }else if(real&&nm==="tyre"&&(/^wheel_/.test(o.parent.name)||/^wheel_/.test(o.name)))gpRubber(o.material);
     if(hero&&nm==="glass")gpMatSet(o.material,{c:"#9aaabd",r:0.095,m:0.22,env:1.75});
     if(real&&(nm==="rim"||nm==="spoke"))gpMatSet(o.material,{r:0.17,env:1.33});
     o.castShadow=nm!=="glass"&&!/^(wheel|caliper|hub)_/.test(o.parent&&o.parent.name||o.name);o.receiveShadow=!!real&&(nm==="paint"||nm==="glass"||nm==="stripe");});   // wheels skip the shadow pass (draw calls); the body shadow + soft footprint ground them
   if(!body)body=root;
+  if(real&&D.fo)gpFormulaTail(T,D,body);
   const panel=hero?gpFalconTail(T,body,SM):null;
   const cast=shared.sun&&!D.bike?gpSunShadow(T,S,D,shared.sun):null;
   if(cast)g.add(cast);
@@ -1319,7 +1379,7 @@ function gpGlbUpdate(kt,dt){const G=kt.glb;G.glow+=((kt.brakeOn?1:0)-G.glow)*(1-
   // Red clips first. Bring up amber cores under braking on both lens layers.
   if(G.real){
     const b=G.glow;
-    kt.tailMat.emissive.setRGB(0.52+1.8*b,0.004+0.32*b,0.003+0.09*b);
+    kt.tailMat.emissive.setRGB((G.rain?0.16:0.52)+1.8*b,0.004+0.32*b,0.003+0.09*b);
     kt.tlens.emissive.setRGB(0.36+1.5*b,0.002+0.17*b,0.002+0.045*b);
     kt.tailMat.emissiveIntensity=kt.tlens.emissiveIntensity=1;
   }else{
@@ -1361,7 +1421,7 @@ function gpNamePlate(text,paint,W,H){const dark=gpnLight(paint)>0.56,bg=dark?"#1
     let px=h*0.62;const fam='"GPN Bungee",Impact,system-ui,sans-serif',wt=document.fonts&&document.fonts.check('40px "GPN Bungee"')?"400":"900";x.font=wt+" "+px+"px "+fam;const mw=x.measureText(text).width;if(mw>w*0.86){px*=w*0.86/mw;x.font=wt+" "+px+"px "+fam;}
     x.textAlign="center";x.textBaseline="middle";x.fillStyle=fg;x.fillText(text,w/2,h/2+h*0.04);};
   const tex=gpCanvasTex(W,H,draw);if(document.fonts&&document.fonts.load)document.fonts.load('40px "GPN Bungee"').then(()=>{const cv=tex.image;draw(cv.getContext("2d"),cv.width,cv.height);tex.needsUpdate=true;}).catch(()=>{});return tex;}
-function gpNameLivery(T,m,text,paint,shared){if(!m||!m.g||!m.body||(m.pic))return;const D=(m.carId&&GP_GLB[m.carId])||{};if(/^test$/i.test(String(text||"").trim()))text="";const named=!!text&&gpnNameOk(text);if(!named&&!D.no)return;gpnFontFace();
+function gpNameLivery(T,m,text,paint,shared){if(!m||!m.g||!m.body||(m.pic))return;const D=(m.carId&&GP_GLB[m.carId])||{};if(/^test$/i.test(String(text||"").trim()))text="";const named=!!text&&gpnNameOk(text);if(!named&&(!D.no||D.fo))return;gpnFontFace();
   const S=m.S||{len:4.4,w:1.9},roofY=D.roofY||1.2,tail=D.tail||-S.len/2,tyX=D.tyreX||S.w*0.42;
   const g=m.g;g.updateMatrixWorld(true);const skin=[];m.g.traverse(o=>{if(!o.isMesh||!o.material||o.material.transparent||o.material.opacity<1)return;const nm=o.material.name||"";if(/^(glass|decal|lamp)$/.test(nm))return;for(let q=o;q&&q!==g;q=q.parent)if(/^(wheel|hub|caliper)_/.test(q.name||""))return;skin.push(o);});
   const rc=new T.Raycaster(),hit=(o,d)=>{const wo=g.localToWorld(new T.Vector3(o[0],o[1],o[2])),wd=new T.Vector3(d[0],d[1],d[2]).transformDirection(g.matrixWorld);rc.set(wo,wd);rc.far=12;const h=rc.intersectObjects(skin,false)[0];return h?g.worldToLocal(h.point.clone()):null;};
@@ -3282,6 +3342,7 @@ function gpFlameBuild(kt){if(kt.flm!==undefined)return kt.flm;kt.flm=null;const 
     R3.flameMat=[mk(0xff6a10),mk(0x66c8ff)];R3.flameGlow=new T.SpriteMaterial({map:gpSoftDot(),color:0xff8a30,transparent:true,depthWrite:false,blending:T.AdditiveBlending});R3.flameGlow.toneMapped=false;}
   const pts=D.exh&&D.exh.length?D.exh:[[0.36,0.42,(D.tail||-2.2)+0.04],[-0.36,0.42,(D.tail||-2.2)+0.04]];
   const list=pts.map(q=>{const g=new T.Group();g.position.set(q[0],q[1],q[2]);if(q[3])g.rotation.x=Math.PI/2;
+    if(D.fo&&kt.glb.real){g.position.set(0,.56,D.rain[2]-.09);g.scale.set(.41,.41,.50);}
     const o=new T.Mesh(R3.flameGeo,R3.flameMat[0]),c=new T.Mesh(R3.flameGeo,R3.flameMat[1]),s=new T.Sprite(R3.flameGlow);s.scale.set(0.9,0.9,1);g.add(o);g.add(c);g.add(s);g.visible=false;kt.body.add(g);return{g,o,c,s};});
   kt.flm={list,a:0};return kt.flm;}
 function gpFlameUpdate(kt,dt){const want=kt.boostT>0?1:0;if(!want&&!kt.flm)return;const F=gpFlameBuild(kt);if(!F)return;F.a+=(want-F.a)*Math.min(1,dt*(want?14:6));const vis=F.a>0.03;
@@ -4724,7 +4785,12 @@ function gpCarEnv(T,renderer,fzSky,C,L,sunDir,band,skyTop){try{
      "float n=fzF(vec2(ph*9.0,1.7))*0.6+fzF(vec2(ph*23.0,4.1))*0.4,bt=0.035+0.07*n,band=smoothstep(-0.035,-0.012,el)*(1.0-smoothstep(bt-0.02,bt,el));"+
      "c=mix(c,mix(gnd*0.18,vec3(0.04,0.05,0.08),0.7),band*0.9);"+
      "float key=max(dot(d,sunDir),0.0);c+=vec3(1.0,0.78,0.52)*(0.50*pow(key,54.0)+1.15*pow(key,410.0));"+
-     "c+=vec3(0.52,0.48,0.43)*smoothstep(0.0,0.033,el-bt)*(1.0-smoothstep(0.038,0.105,el-bt));c*=1.0-night*0.38;if(lamps>0.0){float q=fzF(vec2(ph*7.0,3.3)),q2=fzF(vec2(ph*11.0,8.1)),hb=smoothstep(0.015,0.05,el)*(1.0-smoothstep(0.16,0.3,el));c+=lamps*hb*(vec3(1.0,0.72,0.36)*smoothstep(0.62,0.8,q)*1.4+vec3(0.6,0.75,1.0)*smoothstep(0.66,0.82,q2)*1.6);c+=lamps*vec3(0.85,0.9,1.0)*0.9*pow(max(dot(d,normalize(vec3(0.3,0.85,-0.4))),0.0),30.0);}gl_FragColor=linearToOutputTexel(vec4(pow(max(c,vec3(0.0)),vec3(2.2)),1.0));}"});
+     "c+=vec3(0.52,0.48,0.43)*smoothstep(0.0,0.033,el-bt)*(1.0-smoothstep(0.038,0.105,el-bt));c*=1.0-night*0.38;if(lamps>0.0){"+
+     "float sector=floor(ph*6.0),height=.26+.55*fract(sin(sector*17.7)*216.0);vec2 cell=fract(vec2(ph*36.0,el*22.0));"+
+     "vec3 lit=mix(vec3(.34,.72,1.25),vec3(1.45,.93,.46),step(.0,sin(sector*7.0)));"+
+     "if(el>.025&&el<height)c+=lit*step(.28,cell.x)*step(.36,cell.y);"+
+     "c+=vec3(2.3,2.6,3.)*smoothstep(.96,.998,cos(ph*12.0))*smoothstep(.37,.41,el)*(1.-smoothstep(.45,.49,el));"+
+     "float q=fzF(vec2(ph*7.0,3.3)),q2=fzF(vec2(ph*11.0,8.1)),hb=smoothstep(0.015,0.05,el)*(1.0-smoothstep(0.16,0.3,el));c+=lamps*hb*(vec3(1.0,0.72,0.36)*smoothstep(0.62,0.8,q)*1.4+vec3(0.6,0.75,1.0)*smoothstep(0.66,0.82,q2)*1.6);c+=lamps*vec3(0.85,0.9,1.0)*0.9*pow(max(dot(d,normalize(vec3(0.3,0.85,-0.4))),0.0),30.0);}gl_FragColor=linearToOutputTexel(vec4(pow(max(c,vec3(0.0)),vec3(2.2)),1.0));}"});
   if(band&&band.material&&band.material.map){const U=m.uniforms,P=band.geometry.parameters,mp=band.material.map;mp.updateMatrix();U.bTex.value=mp;U.hasBand.value=1;U.bH.value=P.height;U.bR.value=P.radiusTop;U.bY0.value=band.position.y-P.height/2;U.bTint.value.copy(band.material.color);U.bMat.value.copy(mp.matrix);}
   /* rendered as a direction-shaded sphere through PMREM fromScene: in r128 fromEquirectangular only worked for the first call on a page (the race's own sky env map uses it) */
   const sc=new T.Scene(),sp=new T.Mesh(new T.SphereGeometry(40,48,24),m);sp.frustumCulled=false;sc.add(sp);
@@ -5371,7 +5437,7 @@ function gpFxChip(){const w=document.getElementById("gp3");if(!w||document.getEl
    Every number lives in GP_F1. Night only runs when gpNightOn(C): Realistic look + a track flagged night2 + time option "night"
    (Race a friend: always night, no new room field). Off-path (sunset / other tracks / non-formula cars) renders like before. */
 const GP_F1={
-  rain:{hz:4,on:0.6,op:1.0,opBrake:1.15,w:0.11,h:1.25},   // rain light: 4 Hz square wave (0.15 s on / 0.10 s off), sprite size x the lamp size
+  rain:{hz:4,on:0.6,op:1.0,opBrake:1.15,w:0.11,h:1.65},   // rain light: 4 Hz square wave (0.15 s on / 0.10 s off), sprite size x the lamp size
   cam:{back:5.3,up:1.62,ahead:15,ly:0.42,fl:1.05},          // low centred chase rig (wide screens, formula cars)
   fov:{base:60,gain:14},roll:0.04,rollK:5,lagM:0.46,         // wider lens, corner roll cap (rad), roll damping, visible yaw lag
   blur:{want:0.30,inR:0.10},                                  // stronger speed blur, bigger clear circle round the car
@@ -5382,7 +5448,7 @@ function gpNightOn(C){return!!C&&gpReal()&&!!C.night2&&gpTime()==="night";}
 function gpIsF1(car){return!!(car&&car.fo);}
 /* rain light: one additive sprite on the crash structure; flashes on the night track, steady + brighter under braking (player AND rivals) */
 function gpF1RainSprite(T,SM,q,body){const m=new T.SpriteMaterial({map:SM.glowTex,color:0xff1606,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});m.toneMapped=false;m.userData.lin=1;
-  const s=new T.Sprite(m);s.position.set(q[0],q[1],q[2]-0.05);s.scale.set(Math.max(0.3,q[3]*GP_F1.rain.w*8),q[3]*GP_F1.rain.h,1);s.visible=false;body.add(s);return s;}
+  const s=new T.Sprite(m);s.position.set(q[0],q[1]-.078,q[2]-0.11);s.scale.set(Math.max(0.3,q[3]*GP_F1.rain.w*8),q[3]*GP_F1.rain.h,1);s.visible=false;body.add(s);return s;}
 function gpF1RainTick(kt,G){const s=G.rain,R=GP_F1.rain,t=(R3&&R3.simT)||0,night=!!(R3&&R3.night);
   const flash=((t*R.hz)%1)<R.on,on=!kt.lodFar&&(kt.brakeOn||(night&&flash));s.visible=on;
   if(on)s.material.opacity=kt.brakeOn?R.opBrake:R.op;}
