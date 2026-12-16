@@ -243,8 +243,16 @@ GP_CIRCUITS.forEach(c=>{c.pts=gpTrackPts(c.segs);c.mainS=[c.segs[c.segs.length-1
     let cx=0,cz=0;P.forEach(p=>{cx+=p[0];cz+=p[1];});cx/=n;cz/=n;const R=520,along=1400,ew=Math.abs(nx)>Math.abs(nz),off=out+0.98*R;
     c.lake={x:mx+nx*off-cx,z:mz+nz*off-cz,rx:ew?R:along,rz:ew?along:R,sea:1};}});
 const GP_GRIP=24;                        // tyre grip (lateral g in game units): corner speed = sqrt(GRIP * radius)
-const GP_MPH=3.4;                        // game speed → mph on the dial
-const GP_GEARS=[0,28,52,78,104,132];     // mph where each gear starts
+const GP_MPH=3.4;                        // game speed → mph on the dial (b8b47db; with GP_A2 the dial factor is gpMphK())
+/* ASTRA pass 2 (job 1216-0927, Eb 2026-12-16 "about 275 mph"): vk = world-speed scale (every car really is 20% faster, brakes and air scale with it);
+   topMph = the dial at the top of a speed-5 car on any difficulty; brk = brake strength scale; roster/field = the six showroom cars on every single-player
+   grid, 5 rivals; show = the six-car showroom. {vk:1,roster:false,field:4,show:false} + GP_GEARS_V1 + GP_BOOST.mul 1.22 = the b8b47db game. */
+const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true};
+const GP_GEARS=[0,42,76,110,145,180,215,248];     // mph where each gear starts (8 gears up to ~275; was [0,28,52,78,104,132])
+/* the dial: the same ~275 mph at the top on Easy, Normal and Hard (Easy really is a little slower; the kid still sees the big number). Free drive shows its real share.
+   Online rooms use one fixed factor so both devices show the same mph. */
+function gpMphK(){if(R3&&R3.mphK)return R3.mphK;const on=!!(GPN&&GPN.race),g=!on&&gpPace()==="gentle",k=GP_A2.topMph/(62*GP_A2.vk*(on?0.92:(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal)));if(R3)R3.mphK=k;return k;}
+function gpMph(v){return v*gpMphK();}
 function gpOrd(n){return n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);}
 function gpSuf(n){return gpOrd(n).slice(String(n).length);}
 function gpFmt(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")+"."+String(Math.floor((ms%1000)/100));}
@@ -258,7 +266,7 @@ function gpLook(){if(GPN&&GPN.look)return GPN.look;const v=(P&&P.gpLook)||window
 function gpStory(){return gpLook()==="story";}
 function gpToon(){return gpLook()==="toon";}
 function gpFx(){return gpOpt("gpFx","auto")==="off"?"off":"auto";}   // ✨ Effects option: light rays, sparkle, glow (auto = on, switched off by itself if the frame rate drops)
-function gpStats(car){const g=car.grip||car.handle;return{max:44+car.speed*3.6,accel:9+car.accel*2.2,steer:1.4+car.handle*0.28,offF:car.type==="truck"?0.74:(car.type==="rally"||car.type==="suv"?0.62:0.45),gripK:0.9+g*0.04,dirtK:car.type==="truck"?1.35:(car.type==="rally"||car.type==="suv"?1.25:1)};}   // v4 (job 1104-2330): ~30% more top speed; grip differs per car
+function gpStats(car){const g=car.grip||car.handle;return{max:(car.top?62*car.top/GP_A2.topMph:44+car.speed*3.6)*GP_A2.vk,accel:9+car.accel*2.2,steer:1.4+car.handle*0.28,offF:car.type==="truck"?0.74:(car.type==="rally"||car.type==="suv"?0.62:0.45),gripK:0.9+g*0.04,dirtK:car.type==="truck"?1.35:(car.type==="rally"||car.type==="suv"?1.25:1)};}   // v4 (job 1104-2330): ~30% more top speed; grip differs per car
 /* ---------- ink & wash post-process (one full-screen pass) ---------- */
 const GP_POST_FS=`
 uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 res;uniform float t;uniform float hasDep;uniform vec3 paper;uniform vec3 ink;uniform float cn;uniform float cf;uniform float night;
@@ -827,7 +835,8 @@ function gpPickRacer(id){gpPickCar(GP_CARS.some(c=>c.id===id)?id:"falcon");}
 function gpMode(){if(GPN&&GPN.race)return"race";return (P&&P.gpMode)||window._gpMode||"race";}   // nothing saved = Race with 4 rivals (job 1115: a fresh Learning Zone profile used to land in Free drive, "I don't see the other cars")
 function gpPace(){if(GPN&&GPN.race)return GPN.race.pace;return (P&&P.gpPace)||window._gpPace||"gentle";}
 function gpPickPace(v){if(P){P.gpPace=v;save();}else window._gpPace=v;document.querySelectorAll(".fz-pace button").forEach(b=>b.classList.toggle("on",b.dataset.p===v));sfx("tick");}
-function gpPaceMul(){const g=gpPace()==="gentle";return gpMode()==="free"?(g?0.62:0.8):(g?0.76:0.92);}
+const GP_PACE_RACE={gentle:0.84,normal:0.92};   // race-mode share of the car's top speed (Easy was 0.76 at b8b47db)
+function gpPaceMul(){const g=gpPace()==="gentle";return gpMode()==="free"?(g?0.62:0.8):(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal);}
 function gpPickMode(m){if(P){P.gpMode=m;save();}else window._gpMode=m;document.querySelectorAll(".fz-mode.fz-m button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));sfx("tick");}
 function gpAuto(){return !!(P?P.gpAuto:window._gpAuto);}
 function gpPickAuto(v){if(P){P.gpAuto=!!v;save();}else window._gpAuto=!!v;document.querySelectorAll(".fz-auto button").forEach(b=>b.classList.toggle("on",(b.dataset.a==="1")===!!v));sfx("tick");}
@@ -2597,7 +2606,7 @@ function gpDeepRender(dt){const R=R3,dp=R.dp,S=dp.y;if(!dp.A)return;const cam=R.
   const RY=dp.rays;RY.im.visible=k>0.5;if(RY.im.visible){const D=R.dummy,tm=dp.t,W0=170;for(let i=0;i<RY.L.length;i++){const q=RY.L[i],px=cam.x+(((q.x-cam.x+W0/2)%W0+W0)%W0)-W0/2,pz=cam.z+(((q.z-cam.z+W0/2)%W0+W0)%W0)-W0/2;const dc=Math.hypot(px-cam.x,pz-cam.z),nr=Math.min(1,Math.max(0,(dc-16)/22));D.position.set(px,S,pz);D.rotation.set(0,Math.atan2(cam.x-px,cam.z-pz),-0.28);const wob=0.82+0.28*Math.sin(tm*q.v+q.ph);D.scale.set(Math.max(0.001,q.w*wob*nr),q.h,1);D.updateMatrix();RY.im.setMatrixAt(i,D.matrix);}RY.im.instanceMatrix.needsUpdate=true;}}
 /* off a leap ramp: out of the water, whatever the speed. The flight is worked out with the slow fall through the water at the end, and it never runs past the room before the next bend */
 function gpDeepFlightT(L,v,vy,y0){const R=R3,M=R.M,S=R.samples,ds=R.len/M,i0=Math.round(L.t*M),W0=R.dp.y;let y=y0,V=vy,T=0;for(;T<4.5;T+=0.03){const wet=y<W0;V-=(wet?GP_G*0.46:GP_G)*0.03;if(wet)V*=Math.exp(-1.5*0.03);y+=V*0.03;if(y<=S[(i0+Math.round(v*T/ds))%M].pos.y)return T;}return T;}
-function gpDeepLeap(kt,L,ry){kt.speed=Math.max(kt.speed,Math.min(kt.max*0.82,kt.speed+16));const v=kt.speed,tMax=Math.max(1.1,(L.room-6)/Math.max(10,v));let vy=Math.max(8.5,Math.min(14,L.slope*v));for(let n=0;n<6&&gpDeepFlightT(L,v,vy,ry)>tMax;n++)vy*=0.88;
+function gpDeepLeap(kt,L,ry){kt.speed=Math.max(kt.speed,Math.min(kt.max*0.82,kt.speed+16*GP_A2.vk));const v=kt.speed,K=GP_A2.vk,tMax=Math.max(1.1/K,(L.room-6)/Math.max(10,v));let vy=Math.max(8.5*K,Math.min(14*K,L.slope*v));for(let n=0;n<6&&gpDeepFlightT(L,v,vy,ry)>tMax;n++)vy*=0.88;
   const over=Math.max(0,((kt.t-L.t+1.5)%1-0.5)*R3.len);kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=Math.max(ry,L.y+vy*over/Math.max(10,v));kt.vy=vy;kt.takeoff={v:Math.round(v*3.6),vy:+vy.toFixed(2),f:R3.frameN,kind:"leap"};kt.lipT=R3.simT||0;gpRivalTrick(kt,vy);if(kt.player)GPA.play("boost");{const dp=R3.dp,tn=R3.curve.getTangentAt(kt.t),n=kt.player?70:(kt.pos.distanceToSquared(R3.me.pos)<3600?24:0),W2=kt.S.w||2;for(let q=0;q<n;q++){const a=(Math.random()-0.5)*W2*1.9,b=3+Math.random()*7;dp.drop.emit(kt.pos.x-tn.z*a-tn.x*b,ry+0.3+Math.random()*1.3,kt.pos.z+tn.x*a-tn.z*b,tn.x*v*(0.35+Math.random()*0.25)-tn.z*a*2,vy*(0.25+Math.random()*0.6),tn.z*v*(0.35+Math.random()*0.25)+tn.x*a*2,0.92,0.98,1,0.55+Math.random()*0.6);}}return true;}
 /* desert dunes: long wind-blown ridges (sharp crests, soft troughs) that ride on the land away from the road (gpBuild's groundAt) */
 function gpSandy(C){return C.theme==="desert"||C.theme==="dakar";}
@@ -2791,9 +2800,9 @@ function gpBuild(C){
   const ds=len/M,wrapI=i=>((i%M)+M)%M;
   const kap0=new Float32Array(M),kap=new Float32Array(M);for(let i=0;i<M;i++){const a=samples[wrapI(i-2)].tan,b=samples[wrapI(i+2)].tan;const la=Math.hypot(a.x,a.z)||1,lb=Math.hypot(b.x,b.z)||1;const cr=(a.z*b.x-a.x*b.z)/(la*lb);const dot=Math.max(-1,Math.min(1,(a.x*b.x+a.z*b.z)/(la*lb)));kap0[i]=Math.sign(cr)*Math.acos(dot)/(4*ds);}   // heading change per metre on the ground plane (slopes must not read as bends)
   for(let i=0;i<M;i++){let v=0;for(let k=-3;k<=3;k++)v+=kap0[wrapI(i+k)];kap[i]=v/7;}
-  const GRIP=GP_GRIP*(gpPace()==="gentle"?1.15:1);
-  const vLim=new Float32Array(M),vProf=new Float32Array(M);for(let i=0;i<M;i++)vLim[i]=Math.min(70,Math.sqrt(GRIP/Math.max(1e-4,Math.abs(kap[i]))));
-  for(let i=0;i<M;i++)vProf[i]=vLim[i];for(let pass=0;pass<2;pass++)for(let j=2*M-1;j>=0;j--){const i=wrapI(j),nx=wrapI(j+1);vProf[i]=Math.min(vProf[i],Math.sqrt(vProf[nx]*vProf[nx]+2*22*ds));}   // brake early enough (22 units/s²) for the corner ahead
+  const GRIP=GP_GRIP*(gpPace()==="gentle"?1.22:1);   // Easy: more grip (was 1.15) - a kid on touch makes every corner at 275 mph
+  const vLim=new Float32Array(M),vProf=new Float32Array(M);for(let i=0;i<M;i++)vLim[i]=Math.min(70*GP_A2.vk,Math.sqrt(GRIP/Math.max(1e-4,Math.abs(kap[i]))));
+  for(let i=0;i<M;i++)vProf[i]=vLim[i];for(let pass=0;pass<2;pass++)for(let j=2*M-1;j>=0;j--){const i=wrapI(j),nx=wrapI(j+1);vProf[i]=Math.min(vProf[i],Math.sqrt(vProf[nx]*vProf[nx]+2*22*GP_A2.brk*ds));}   // brake early enough (22 x brk units/s²) for the corner ahead
   const blur=(src,r)=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let v=0;for(let k=-r;k<=r;k++)v+=src[wrapI(i+k)];o[i]=v/(2*r+1);}return o;};
   const kn=blur(kap,Math.round(10/ds)),kw=blur(kap,Math.round(50/ds));
   const lineX=new Float32Array(M);for(let i=0;i<M;i++)lineX[i]=Math.max(-0.7,Math.min(0.7,-0.75*kn[i]*30+0.8*kw[i]*30));   // outside on the way in, inside at the apex, outside on the way out
@@ -3317,7 +3326,7 @@ function gpCamApply(){if(!R3)return;const w=$("gp3");if(w)w.classList.toggle("ck
    fair-play rules about the player: no boosting at a player far ahead, rubber band switched off while boosting (top speed = car x 1.22
    like the player), boost only on the straight part, a cap on boost passes on Easy and none near the line. GP_RBOOST.legacy = true
    restores the pre-1115 rival boost exactly (flat refill GP_PACK.bq, 2.2 s, GP_PACK.bmul, x1.8 pick-up, small flames). */
-const GP_BOOST={burst:2.6,cost:0.34,cool:1.2,mul:1.22,start:0.5};
+const GP_BOOST={burst:2.6,cost:0.34,cool:1.2,mul:1.10,start:0.5};   // mul was 1.22 (job 1216: the dial reads ~300 on boost, "a bit over" 275)
 /* rival boost USE (job 1115), per level: t0 = no rival boost before this many seconds (+ a 0-stag s stagger per rival); maxAtOnce rivals
    boosting together; gapS s between two rival bursts starting; farM = a rival this far behind the player never boosts to catch the
    player; passCap = boost passes on the player per race (all rivals); finNo = no boost aimed at the player in the last part of the
@@ -3363,7 +3372,7 @@ function gpBoostInit(){const R=R3;R.boost={q:GP_BOOST.start,cool:0,easy:gpPace()
   R.karts.forEach(k=>{k.boostT=0;k.boostMul=1;k.bq=GP_BOOST.start;k.bNext=k.player?0:6+Math.random()*6;});R.rbLast=-99;R.rbPass=0;R.rbMax=0;R.rbOn=0;}
 function gpBoost(){const R=R3;if(!R||!R.boost)return false;const B=R.boost,me=R.me;
   if(R.done||R.phase!=="race"||R.countdown>0.5||(me.boostT>0&&!(me.jet&&me.boostMul<GP_BOOST.mul))||B.cool>0||B.q<GP_BOOST.cost-1e-6){if(B.btn){B.btn.classList.remove("no");void B.btn.offsetWidth;B.btn.classList.add("no");}return false;}
-  B.q-=GP_BOOST.cost;B.uses++;me.boostT=GP_BOOST.burst;me.boostMul=GP_BOOST.mul;GPA.play("boost");gpMsg("BOOST!");R.boostLog.push({t:+(R.simT||0).toFixed(2),mph:Math.round(me.speed*GP_MPH)});return true;}
+  B.q-=GP_BOOST.cost;B.uses++;me.boostT=GP_BOOST.burst;me.boostMul=GP_BOOST.mul;GPA.play("boost");gpMsg("BOOST!");R.boostLog.push({t:+(R.simT||0).toFixed(2),mph:Math.round(gpMph(me.speed))});return true;}
 function gpBoostTick(dt,waiting){const R=R3;if(!R.boost)gpBoostInit();const B=R.boost,me=R.me;
   R.karts.forEach(k=>{if(k.boostT>0){k.boostT=Math.max(0,k.boostT-dt);if(k.boostT===0&&k.player&&!k.jet)B.cool=GP_BOOST.cool;else if(k.boostT===0&&!k.player){k.bCool=GP_BOOST.cool;k.rbOwn=0;}}gpFlameUpdate(k,dt);});
   if(B.cool>0)B.cool=Math.max(0,B.cool-dt);
@@ -3472,7 +3481,7 @@ function gpCockpit(){const cv=$("gp3Ck");if(!cv||!R3)return;const x=cv.getContex
   // digital cluster: fixed behind the wheel, read through its top half
   const cw=u*(t?36:33),ch=u*(t?13.4:12.4),gx=cx-cw/2,gy=cy-R-ch*0.1+(t?u*2.2:u*2.8);
   x.fillStyle="#05070a";x.beginPath();gpCkRR(x,gx,gy,cw,ch,u*1.5);x.fill();x.strokeStyle="#3a3f4a";x.lineWidth=u*0.3;x.stroke();
-  const mph=Math.round(Math.abs(me.speed)*GP_MPH),rf=Math.max(0,Math.min(1,me.speed/me.max)),n=16,bw=(cw-u*2.4)/n,red=R0.boost&&me.boostT>0;
+  const mph=Math.round(gpMph(Math.abs(me.speed))),rf=Math.max(0,Math.min(1,me.speed/me.max)),n=16,bw=(cw-u*2.4)/n,red=R0.boost&&me.boostT>0;
   for(let i=0;i<n;i++){x.fillStyle=i/n<rf?(i<n*0.56?"#1FDE7F":(i<n*0.82?"#FFB800":"#FF3E6C")):"#1a1e26";x.fillRect(gx+u*1.2+i*bw,gy+u*1,bw-u*0.28,u*1.25);}
   x.textBaseline="middle";x.textAlign="center";x.fillStyle=red?"#00F0FF":"#fff";x.font="italic 900 "+(u*6.6).toFixed(1)+"px system-ui";x.fillText(String(mph),cx,gy+ch*0.6);
   x.font="800 "+(u*1.7).toFixed(1)+"px system-ui";x.fillStyle="#9fb0c8";x.fillText("MPH",cx,gy+ch*0.87);
@@ -3655,7 +3664,7 @@ function gpPack(dt,waiting){const R=R3,me=R.me;if(R.online&&!waiting&&R.mode==="
    arrow keys while airborne = the same moves. A landing with every trick done, or nearly done (window: Normal the last 28% of the turn, Easy the last 50%),
    is CLEAN: +NITRO, the BOOST gauge fills (one trick 35%, two 80%, three or more 100%), a cheer. A landing mid-trick is messy: the car rights itself, wobbles
    and slows for about a second, with no nitro, no spin and no crash. Rivals do the odd simple trick; it is only for show. */
-const GP_TRICK={dur:0.6,name:{roll:"BARREL ROLL!",flip:"FLIP!",spin:"360 SPIN!"},nitro:[0,0.35,0.8,1],win:{normal:0.72,gentle:0.5}};
+const GP_TRICK={dur:0.6/GP_A2.vk,name:{roll:"BARREL ROLL!",flip:"FLIP!",spin:"360 SPIN!"},nitro:[0,0.35,0.8,1],win:{normal:0.72,gentle:0.5}};
 function gpTrickInit(){const R=R3;R.tk={btn:$("gp3Trick"),pop:$("gp3Nitro"),on:false,fill:0,log:[],count:0,next:null,swipe:new Map()};
   const g=$("gp3");if(!g)return;   // swipes anywhere on the race view (pedals and buttons keep their own fingers); capture phase, because the steering zone captures its pointer
   const isCtl=t=>t&&t.closest&&t.closest(".fz-pedal,.fz-boost,.fz-cam,.fz-trick,.fz-btn,.fz-fly");
@@ -3690,7 +3699,7 @@ function gpTrickLand(kt){const Tr=kt.trick,done=kt.trickDone||0;kt.trickDone=0;
   const n=done+(Tr&&cl?1:0),lg=K.landLog||(K.landLog=[]);
   if(cl){const add=GP_TRICK.nitro[Math.min(3,n)];K.fill=Math.min(1,(K.fill||0)+add);GPA.play("cheer");gpTrickPop("",n>1?"COMBO! +NITRO":"+NITRO","+"+Math.round(add*100)+"% BOOST");gpSkill("Clean trick",n*400,true);lg.push({t:+(R.simT||0).toFixed(2),clean:true,n,add,q0:R.boost?+R.boost.q.toFixed(2):null});}
   else{kt.wobT=1.05;kt.speed*=0.86;kt.lossCool=Math.max(kt.lossCool||0,1.4);kt.drift=0;GPA.play("wobble");gpTrickPop("m","WOBBLY!","Finish the trick first");lg.push({t:+(R.simT||0).toFixed(2),clean:false,n:done,u:+u.toFixed(2)});}}
-function gpRivalTrick(kt,vy){if(kt.player||vy<6.5||Math.random()>0.3)return;const flight=2*vy/GP_G;if(flight<0.85)return;gpTrickStart(kt,Math.random()<0.6?"roll":"spin",Math.random()<0.5?-1:1);}
+function gpRivalTrick(kt,vy){if(kt.player||vy<6.5*GP_A2.vk||Math.random()>0.3)return;const flight=2*vy/GP_G;if(flight<0.85/GP_A2.vk)return;gpTrickStart(kt,Math.random()<0.6?"roll":"spin",Math.random()<0.5?-1:1);}
 /* HUD part, once a frame: the button only in the air; nitro pours into the gauge over ~0.5 s */
 function gpTrickHud(dt){const R=R3,K=R.tk;if(!K)return;const me=R.me,show=!!me.air&&!R.done&&R.phase==="race"&&(me.trick||(me.airT>=0.03&&gpAirLeft(me)>=(me.jet?0.85:0.14)));
   if(show!==K.on){K.on=show;if(K.btn){K.btn.classList.toggle("on",show);if(!show)K.btn.classList.remove("spin","dn");}}
@@ -3876,7 +3885,7 @@ function gpJetInit(){const R=R3,T=R.T,M=R.M,ds=R.len/M;R.rnd01=(()=>{let s=(R.C.
    On the ground the car rides the road. Each frame the ballistic step (current climb rate minus gravity) is compared with the road
    under the new spot: if the road falls away faster than gravity can follow, the car is airborne - wheels off the road, no grip, no
    steering - until it comes down, which is a landing with a suspension squash, a small bounce, dust and (for Prince) a screen shake. */
-const GP_G=15.5;
+const GP_G=15.5*GP_A2.vk*GP_A2.vk;   // job 1216: x vk^2 with the climb rates x vk = the same jump arcs in metres at the faster speed (b8b47db: 15.5)
 /* every lip's real place on this build's road (sample nearest the top), its slope, and the room after it before the next proper bend */
 function gpLipsBuild(){const R=R3,C=R.C,M=R.M,ds=R.len/M,S=R.samples;R.lips=(C.jumps||[]).map(J=>{const i0=Math.round(J[0]/C.lapM*M);let bi=i0,by=-1e9;for(let k=-14;k<=14;k++){const i=((i0+k)%M+M)%M;if(S[i].pos.y>by){by=S[i].pos.y;bi=i;}}
     const n=Math.round(10/ds),slope=Math.max(0,(by-S[((bi-n)%M+M)%M].pos.y)/(n*ds))*1.12;let room=0;for(let k=1;k<Math.round(240/ds);k++){if(Math.abs(R.kap[(bi+k)%M])>1/90)break;room=k*ds;}
@@ -3887,7 +3896,7 @@ function gpFlightT(L,v,vy,y0){const R=R3,M=R.M,S=R.samples,ds=R.len/M,i0=Math.ro
 function gpLaunch(kt,L,ry){if(kt.speed<(L.kind==="mega"?8:15))return false;if(L.kind==="leap")return gpDeepLeap(kt,L,ry);const mega=L.kind==="mega",toJet=mega&&!!R3.jetF&&kt.speed>=Math.max(GP_JET.minSpeed,kt.max*0.32);
   if(mega){const v0=kt.speed;kt.speed=Math.max(kt.speed*1.05,Math.min(kt.max*0.86,kt.speed+30));if(kt.boostT!==undefined){kt.boostT=Math.max(kt.boostT,0.9);kt.boostMul=Math.max(kt.boostMul||1,1.12);}if(kt.player){GPA.play("boost");if(!toJet)gpMsg("MEGA RAMP!");}}
   if(toJet){gpJetStart(kt,ry,"ramp");return true;}
-  const dune=!mega&&!!R3.C.dnl,v=kt.speed,tMax=dune?Math.min(GP_DUNE_AIR.tMax,Math.max(0.62,(L.room-GP_DUNE_AIR.keep)/Math.max(10,v))):Math.min(mega?1.55:1.2,Math.max(0.62,(L.room-(mega?14:8))/Math.max(10,v)));let vy=Math.min(Math.max(L.slope,mega?0.16:0.09)*v,dune?GP_DUNE_AIR.vy:(mega?7.6:6.5));
+  const dune=!mega&&!!R3.C.dnl,v=kt.speed,K=GP_A2.vk,tMax=dune?Math.min(GP_DUNE_AIR.tMax/K,Math.max(0.62/K,(L.room-GP_DUNE_AIR.keep)/Math.max(10,v))):Math.min((mega?1.55:1.2)/K,Math.max(0.62/K,(L.room-(mega?14:8))/Math.max(10,v)));let vy=Math.min(Math.max(L.slope,mega?0.16:0.09)*v,(dune?GP_DUNE_AIR.vy:(mega?7.6:6.5))*K);
   for(let n=0;n<(dune?9:5)&&gpFlightT(L,v,vy,ry)>tMax;n++)vy*=dune?0.92:0.86;
   if(dune&&v>22&&(kt.player||kt.pos.distanceToSquared(R3.me.pos)<8100)){const tn=R3.curve.getTangentAt(kt.t),P=kt.pos;const DU=GP_DUST[R3.C.theme];for(let q=0;q<(DU?(kt.player?DU.launch:DU.launchR):(kt.player?16:8));q++)R3.dust.emit(P.x+(Math.random()-0.5)*2.2,ry+0.2,P.z+(Math.random()-0.5)*2.2,tn.x*v*0.5+(Math.random()-0.5)*(DU?3:7),DU?0.6+Math.random()*1.4:2.5+Math.random()*4.5,tn.z*v*0.5+(Math.random()-0.5)*(DU?3:7),0.86,0.64,0.38,DU?0.7:1.25);}   // sand thrown off the crest   // the real flight over the real road ahead (a hillside can fall away under the car): never longer than the room allows
   const over=Math.max(0,((kt.t-L.t+1.5)%1-0.5)*R3.len);kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=Math.max(ry,L.y+vy*over/Math.max(10,v));kt.vy=vy;kt.takeoff={v:Math.round(v*3.6),vy:+vy.toFixed(2),f:R3.frameN,kind:L.kind};kt.lipT=R3.simT||0;gpRivalTrick(kt,vy);return true;}
@@ -3901,7 +3910,7 @@ function gpVert(kt,pos,dt,waiting){if(kt.jet){gpJetVert(kt,pos,dt,waiting);retur
   kt.tPrev=kt.t;
   if(!kt.air&&R3.lips&&kt.speed>0){for(const L of R3.lips){let u=(kt.t-L.t)*R3.len;if(u>R3.len/2)u-=R3.len;else if(u<-R3.len/2)u+=R3.len;if(u>-52&&u<=0.5){kt.y=ry;kt.vy=rv;pos.y=ry+tilt;return;}}}   // on the ramp the car stays on it, right up to the lip
   if(!kt.air){const g=gpNearJump(kt)?GP_G:GP_G+0.0045*kt.speed*kt.speed,yb=kt.y+kt.vy*dt-0.5*g*dt*dt;   // downforce keeps the car on the road over ordinary crests
-    if(yb>ry+0.04&&kt.speed>14){kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=yb;kt.vy-=GP_G*dt;kt.takeoff={v:Math.round(kt.speed*3.6),vy:+kt.vy.toFixed(2),f:R3.frameN};}
+    if(yb>ry+0.04&&kt.speed>14*GP_A2.vk){kt.air=true;kt.airT=0;kt.airPeak=0;kt.y=yb;kt.vy-=GP_G*dt;kt.takeoff={v:Math.round(kt.speed*3.6),vy:+kt.vy.toFixed(2),f:R3.frameN};}
     else{kt.y=ry;kt.vy=rv;}}
   else{kt.airT+=dt;const inW=R3.dp&&kt.y<R3.dp.y,gm=(kt.player&&!R3.dp&&R3.pitchIn)?(R3.pitchIn>0?0.62:1.55):1;kt.vy-=(inW?GP_G*0.46:GP_G*gm)*dt;if(inW)kt.vy*=Math.exp(-1.5*dt);kt.y+=kt.vy*dt;kt.airPeak=Math.max(kt.airPeak,kt.y-ry);
     if(kt.y-(kt.airT>0.3&&kt.vy<0?Math.min(0.9,tilt):0)<=ry){   // touches down on its lowest tyre (nose-low after a long flight), then pivots onto the road
@@ -3921,11 +3930,19 @@ function gpLand(kt,imp){const big=kt.airT>0.22||imp>2.5;if(!big)return;
 function gpAirBurst(t){const e=$("gp3Air");if(!e)return;const ms=$("gp3Msg");if(ms)ms.classList.remove("show");e.innerHTML='<b>BIG AIR!</b><small>'+t.toFixed(1)+' s</small>';e.classList.remove("on");void e.offsetWidth;e.classList.add("on");}
 /* "TOO FAST!" banner with an arrow for the bend: shown when a tight corner is coming up and Prince is still too fast to make it
    by braking normally from here (his speed vs the corner's safe speed and the distance left); it goes away as soon as he brakes */
+/* Easy only (job 1216): AUTO BRAKE. Looks ahead like the TOO FAST cue; when the kid has left it so late that it needs more than 70% of a full
+   stop to make the bend, the car brakes for him (never more than a hard stop, never steers). Brake lights + "AUTO BRAKE" cue, no sound. Off on Normal/Hard and online. */
+function gpAssist(me,dt,i){me.autoBrk=Math.max(0,(me.autoBrk||0)-dt);const R=R3;if(gpPace()!=="gentle"||R.online||R.done||me.air||me.jet||me.loss||!R.vLim||me.speed<12)return;
+  const M=R.M,ds=R.len/M,v=me.speed,gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),n=Math.round(200/ds),full=24*GP_A2.brk;let need=0;
+  for(let k=3;k<n;k+=2){const vl=R.vLim[(i+k)%M]*gk;if(vl<v*0.96){const d=k*ds,a=(v*v-vl*vl)/(2*Math.max(4,d-6));if(a>need)need=a;}}
+  if(need>0.7*full){me.speed=Math.max(0,me.speed-Math.min(need,26*GP_A2.brk)*dt);if(!(me.autoBrk>0))(R.autoBrkLog=R.autoBrkLog||[]).push(+(R.simT||0).toFixed(1));me.autoBrk=0.25;}
+  if(me.autoBrk>0)me.brakeOn=true;}
 function gpWarn(me,waiting){const R=R3,M=R.M,ds=R.len/M,i=Math.floor(me.t*M)%M,v=me.speed,ce=$("gp3Cue");if(!ce)return;let on=false,dir=0;
-  if(!waiting&&!R.done&&!me.air&&!me.loss&&v>12&&R.vLim){const gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),brk=22,n=Math.round(170/ds);
+  if(!waiting&&!R.done&&!me.air&&!me.loss&&v>12&&R.vLim){const gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),brk=22*GP_A2.brk,n=Math.round(170*GP_A2.vk/ds);
     for(let k=3;k<n;k+=2){const j=(i+k)%M,vl=R.vLim[j]*gk;if(vl<v*0.93&&vl<me.max*0.8){const need=(v*v-vl*vl)/(2*brk)+12;if(k*ds<need+28){on=!me.brakeOn;dir=R.kap[j]>0?-1:1;}break;}}}
+  const ab=me.autoBrk>0&&!waiting;if(ab){on=true;dir="ab";}
   if(ce.classList.contains("on")!==on)ce.classList.toggle("on",on);
-  if(on&&ce.dataset.d!==String(dir)){ce.dataset.d=String(dir);ce.innerHTML=(dir<0?'<i>❮❮</i>':'')+'<b>TOO FAST!</b>'+(dir>0?'<i>❯❯</i>':'');}}
+  if(on&&ce.dataset.d!==String(dir)){ce.dataset.d=String(dir);ce.innerHTML=ab?'<b>AUTO BRAKE</b>':(dir<0?'<i>❮❮</i>':'')+'<b>TOO FAST!</b>'+(dir>0?'<i>❯❯</i>':'');}}
 /* ---------- car-to-car contact (racers and traffic): smooth and kid-fair ----------
    Every car is a box in the road's frame (along-road metres x across-road metres; Prince's box turns with his slide angle).
    When two boxes overlap, the shallower axis is the contact normal: a side rub separates sideways, a nudge from behind
@@ -4086,17 +4103,18 @@ function gpUpdate(dt,waiting){
       if(waiting)kt.speed=0;
       else if(kt.jet)gpJetSpeed(kt,dt);
       else if(kt.air)kt.speed*=1-0.015*dt;   // flying: no grip for the pedals
-      else if(brake){kt.speed=kt.speed>0.3?Math.max(0,kt.speed-(kt.drift?10:24)*dt):Math.max(-5,kt.speed-5*dt);}
+      else if(brake){kt.speed=kt.speed>0.3?Math.max(0,kt.speed-(kt.drift?10:24)*GP_A2.brk*dt):Math.max(-5,kt.speed-5*dt);}
       else if(gas||kt.boostT>0||kt.speed<0){kt.gasT+=dt;const launch=(kt.speed<maxNow*0.5?Math.min(1,0.62+kt.gasT*1.5):1);   // pull builds over the first ~0.25 s instead of jumping
         kt.speed+=(maxNow-kt.speed)*Math.min(1,dt*(kt.speed<maxNow?kt.accel/10*launch*(kt.boostT>0?2.4:1)*(1+(kt.cu||0)*1.5):(offroad?1.1:2.2)));}
       else{kt.speed=Math.max(0,kt.speed-(2.5+0.06*kt.speed)*dt);if(kt.speed>maxNow)kt.speed+=(maxNow-kt.speed)*Math.min(1,dt*(offroad?1.1:2.2));}   // coasting
+      if(!waiting)gpAssist(kt,dt,i);
     }else{
       // rivals follow the speed profile (real braking points for every corner), with a little driver variety, the odd mistake, and (Easy only) the quiet pack help
       const tgt0=kt.testHold?kt.testHold.speed:Math.min(maxNow,R3.vProf[(i+3)%M]*kt.aiSkill*(kt.fzP||1)*(band>1&&R3.vProf[(i+3)%M]<kt.max*0.8?1+(band-1)*GP_AI.cornerK:band)*(kt.boostT>0&&(!kt.rbOwn||GP_RBOOST.legacy||R3.vProf[(i+3)%M]>=kt.max*0.98)?kt.boostMul:1),kt.capSpd!=null?kt.capSpd:1e9);   // job 1115: boost only lifts the straight; a boosting rival still brakes for the bend
       if(!waiting&&!kt.testHold&&!kt.jet){const now=R3.simT||0,PK=gpPK();if(kt.errN==null)kt.errN=now+PK.err*(0.5+Math.random()*1.2);if(now>kt.errN&&!kt.air){kt.errT=0.8+Math.random()*0.9;kt.errK=0.84+Math.random()*0.09;kt.errN=now+PK.err*(0.5+Math.random());(R3.errLog=R3.errLog||[]).push(+now.toFixed(1));}}
       let tgt=tgt0;if(kt.errT>0){kt.errT-=dt;tgt=tgt0*kt.errK;if(!kt.air)kt.x+=(Math.sign(kap)||(kt.x>=0?1:-1))*0.16*dt;}
       kt.brakeOn=!waiting&&kt.speed>tgt+0.8;
-      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1):2.2));
+      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*GP_A2.brk*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1):2.2));
     }
     // tyres: lateral load v²/R beyond the grip limit pushes the car to the outside of the bend and scrubs speed
     const spd=Math.abs(kt.speed)/kt.max;kt.px=kt.x;kt.spdV=spd;
@@ -4104,7 +4122,7 @@ function gpUpdate(dt,waiting){
     const aLat=kt.speed*kt.speed*Math.abs(kap),grip=R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip:1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
     const ratio=aLat/grip,ex=Math.min(2.5,Math.max(0,ratio-1));kt.slip=ex;kt.load=ratio;
     if(kt.lossCool>0)kt.lossCool-=dt;
-    if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
+    if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*GP_A2.brk*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
     if(kt.air||kt.jetCalm>0){kt.squeal=0;}   // in the air the tyres carry nothing
     else if(kt.player&&!waiting)gpGrip(kt,kap,ratio,ex,spd,dt,brake);
     else{kt.x+=Math.sign(kap)*(ex*1.7+0.12*spd*Math.min(1,ratio))*dt;if(ex>0&&!waiting)kt.speed=Math.max(0,kt.speed-ex*9*dt);}
@@ -4133,7 +4151,7 @@ function gpUpdate(dt,waiting){
     if(kt.player&&!waiting){if(kt.jet)gpJetRingCheck(kt,before);else gpJetPick(kt,before);}else if(kt.jet&&!waiting)gpJetRingCheck(kt,before);
     gpLapCross(kt,before,waiting);
     if(kt.player&&!waiting&&!R3.done&&R3.mode==="race"&&kt.speed>1){const tt=R3.trapT;   // forwards only (reversing over the line read as a negative speed)
-      const crossed=before<=kt.t?(before<tt&&kt.t>=tt):(before<tt||kt.t>=tt);if(crossed){const mph=Math.round(kt.speed*GP_MPH);R3.trapBest=Math.max(R3.trapBest,mph);const r=kt.speed/(kt.max||1);const stars=r>=0.97?"★★★":r>=0.9?"★★":"★";gpMsg("Speed trap "+mph+" mph "+stars);GPA.play("trap");gpSkill("Speed trap",mph*4,true);}}
+      const crossed=before<=kt.t?(before<tt&&kt.t>=tt):(before<tt||kt.t>=tt);if(crossed){const mph=Math.round(gpMph(kt.speed));R3.trapBest=Math.max(R3.trapBest,mph);const r=kt.speed/(kt.max||1);const stars=r>=0.97?"★★★":r>=0.9?"★★":"★";gpMsg("Speed trap "+mph+" mph "+stars);GPA.play("trap");gpSkill("Speed trap",mph*4,true);}}
     if(kt.player&&R3.gates&&!waiting){const G=R3.gates;G.ts.forEach(gt=>{const crossed=before<=kt.t?(before<gt&&kt.t>=gt):(before<gt||kt.t>=gt);if(crossed)G.flash=1;});}
     }
     const spd=kt.net?Math.abs(kt.speed)/kt.max:kt.spdV;
@@ -4288,16 +4306,17 @@ function gpUpdate(dt,waiting){
   gpSkillHud();gpTrickHud(dt);gpJetHud(dt);gpJetRingsDraw(dt);gpJetTrail(dt);if(R3.jp&&R3.jp.alive){R3.jp.mesh.rotation.y+=dt*2.1;R3.jp.mesh.position.y=R3.jp.y0+Math.sin(performance.now()/380)*0.3;}
   gpWarn(me,waiting);
   if(R3.mode==="free"&&R3.songDirty){R3.songDirty=0;const e=$("gp3Song");if(e){const cur=R3.song.length%8,ph=R3.song.slice(R3.song.length-cur);let dots="";for(let i=0;i<8;i++)dots+='<i class="'+(i<cur?"on":"")+'" style="--c:'+(ph[i]?ph[i].c:"#fff")+'"></i>';e.innerHTML='🎵 <b>'+R3.notesGot+' / '+R3.notesTotal+'</b>'+dots;}}
-  gpDrawMini($("gp3Map"),R3.C,karts);if(R3.online){gpnBoard(dt);const sp=$("gp3Spd");if(sp){const t=Math.round(me.speed*GP_MPH)+" mph";if(sp.textContent!==t)sp.textContent=t;}}
+  gpDrawMini($("gp3Map"),R3.C,karts);if(R3.online){gpnBoard(dt);const sp=$("gp3Spd");if(sp){const t=Math.round(gpMph(me.speed))+" mph";if(sp.textContent!==t)sp.textContent=t;}}
   // gearbox + engine sound + speedometer
-  const mph=me.speed*GP_MPH;let gear=1;for(let g=1;g<GP_GEARS.length;g++)if(mph>=GP_GEARS[g])gear=g+1;
-  const lo=GP_GEARS[gear-1],hi=gear<GP_GEARS.length?GP_GEARS[gear]:180;let rf=0.14+0.8*Math.max(0,Math.min(1,(mph-lo)/(hi-lo)));if(waiting)rf=(gas&&!R3.autoGas?0.6:0.14)+Math.random()*0.02;
+  const mph=gpMph(me.speed);let gear=1;for(let g=1;g<GP_GEARS.length;g++)if(mph>=GP_GEARS[g])gear=g+1;
+  const lo=GP_GEARS[gear-1],hi=gear<GP_GEARS.length?GP_GEARS[gear]:GP_A2.topMph+12;let rf=0.14+0.8*Math.max(0,Math.min(1,(mph-lo)/(hi-lo)));if(waiting)rf=(gas&&!R3.autoGas?0.6:0.14)+Math.random()*0.02;
   if(gear>R3.gear&&!waiting){GPA.play("shift");if(gear>=3)gpFlame(me,0.28);}R3.gear=gear;
   GPA.engine(rf,(waiting?0.2:(me.brakeOn?0.3:1))*(R3.mode==="free"?0.5:1),(me.drift||me.loss||(me.brakeOn&&me.speed/me.max>0.55))?1:Math.min(0.8,(me.squeal||0)*0.8),waiting);
   R3.tachT+=dt;if(R3.tachT>0.04){R3.tachT=0;gpTach(mph,gear,rf);}
 }
 /* edge speed lines drawn on a half-resolution overlay canvas; the 25 stroke colours are built once (no per-frame strings) */
 const GP_STREAK=Array.from({length:25},(_,i)=>"rgba(255,255,255,"+(i/80).toFixed(4)+")");
+function gpReducedMotion(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(e){return false;}}
 function gpSpeedFx(spd,drift){const cv=R3.fx;if(!cv)return;const x=cv.getContext("2d"),W=R3.fxW,H=R3.fxH;x.clearRect(0,0,W,H);
   const dg=R3.online?(R3.me.drG||0):0;
   if(dg>0.04){   // slipstream: long cool-white streaks pouring past both sides of the car, stronger the longer you sit in the tow
@@ -4305,15 +4324,17 @@ function gpSpeedFx(spd,drift){const cv=R3.fx;if(!cv)return;const x=cv.getContext
     for(let i=0;i<20;i++){const side=i%2?1:-1,j=i>>1,ang=(side<0?Math.PI:0)+side*(-0.5+((j*0.173)%1)*0.95)*(side<0?-1:1)*0.9+(side<0?0.05:-0.05),ph=((tr*0.09+j*0.131+(i%2)*0.37)%1+1)%1,r0=R*(0.34+0.2*ph*ph+0.06*((j*5)%3)),r1=r0+R*(0.16+0.3*dg)*(0.4+ph),c=Math.cos(ang),sn=Math.sin(ang);
       x.strokeStyle="rgba(190,245,255,"+(Math.min(0.85,(0.25+0.6*dg)*(1-ph*0.7))).toFixed(2)+")";x.lineWidth=(1+2.2*dg)*(1-ph*0.5);x.beginPath();x.moveTo(cx+c*r0,cy+sn*r0*0.85);x.lineTo(cx+c*r1,cy+sn*r1*0.85);x.stroke();}}
   // Anchor to the side edges in either orientation. Travel drives the fade, even at low fps.
-  const a=Math.max(0,Math.min(1,(spd-0.48)/0.48));if(a<=0.02)return;
+  const a=Math.max(0,Math.min(1,(spd-0.55)/0.40));if(a<=0.02)return;
   const tr=R3.me.travel;x.lineCap="round";
-  for(let i=0;i<16;i++){
-    const side=i%2?1:-1,ph=(tr*0.042+i*0.37)%1,y=((i>>1)-3.5)*0.105;
-    const start=0.34+0.13*ph,end=start+(0.045+0.095*ph)*a;
-    x.strokeStyle=GP_STREAK[Math.round(17*a*Math.sin(ph*Math.PI))];x.lineWidth=0.6+0.75*ph;
+  for(let i=0;i<26;i++){   // job 1216: 26 lines (was 16), longer, from 55% of top speed
+    const side=i%2?1:-1,ph=(tr*0.042+i*0.37)%1,y=((i>>1)-6)*0.066;
+    const start=0.34+0.13*ph,end=start+(0.06+0.16*ph)*a;
+    x.strokeStyle=GP_STREAK[Math.min(24,Math.round(22*a*Math.sin(ph*Math.PI)))];x.lineWidth=0.6+0.75*ph;
     x.beginPath();x.moveTo(W*(0.5+side*start),H*(0.44+2*y*start));
     x.lineTo(W*(0.5+side*end),H*(0.44+2*y*end));x.stroke();
   }
+  if(R3.me.boostT>0){for(let i=0;i<8;i++){const side=i%2?1:-1,ph=(tr*0.06+i*0.29)%1,y=((i>>1)-1.5)*0.12,start=0.3+0.15*ph,end=start+(0.1+0.2*ph)*a;   // boost: 8 warm-white lines
+    x.strokeStyle="rgba(255,236,200,"+(0.32*a*Math.sin(ph*Math.PI)).toFixed(3)+")";x.lineWidth=0.9+0.9*ph;x.beginPath();x.moveTo(W*(0.5+side*start),H*(0.46+2*y*start));x.lineTo(W*(0.5+side*end),H*(0.46+2*y*end));x.stroke();}}
 }
 function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R.cenv=gpCarEnv(R.T,R.renderer,R.fzSky,R.C,R.L0,R.sunDir,R.band,sm&&sm.uniforms&&sm.uniforms.top?sm.uniforms.top.value:null);gpCarEnvApply();}   /* car reflection map: built on the first drawn frame (built during race set-up, PMREM came out black) */
 
@@ -4370,8 +4391,9 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
   R3.karts.forEach(k=>{if(k.player)return;const fwd=(k.pos.x-R3.camPos.x)*flat.x+(k.pos.z-R3.camPos.z)*flat.z;const vis=fwd>2.4&&!k.netGone;if(k.g.visible!==vis)k.g.visible=vis;});   // a solid car until it passes the camera (an opacity fade made rivals see-through)
   R3.camera.lookAt(look);gpF1Roll(dt,cmode,me);
   if(R3.jetK>0.01&&me.jet&&me.jet.roll)R3.camera.rotateZ(-me.jet.roll*0.22*R3.jetK);   // the chase plane leans with him
-  if(cmode!=="chase"&&me.trick&&me.trick.k==="roll"&&!window.__gpCam)R3.camera.rotateZ(gpTrickAngle(me).a);   // from inside the car a barrel roll turns the whole world
-  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:(R3.f1cam?GP_F1.fov.base:53)):66))+R3.fovK*(tall?8:(cmode==="chase"?(R3.f1cam&&!me.bike?GP_F1.fov.gain:11):7))+R3.bk*(tall?7:R3.f1cam?11:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
+  if(cmode!=="chase"&&me.trick&&me.trick.k==="roll"&&!window.__gpCam)R3.camera.rotateZ(gpTrickAngle(me).a);
+  if(cmode==="chase"&&!me.air&&!me.jet&&!window.__gpCam&&gpFx()!=="off"&&!gpReducedMotion()){const a=Math.max(0,Math.min(1,(spd-0.75)/0.15));if(a>0){const t=(R3.simT||0),n=(Math.sin(t*41.3)+Math.sin(t*67.1+1.7)*0.6)/1.6;R3.camera.position.y+=n*0.012*a;R3.camera.rotateZ(Math.sin(t*53.7+0.4)*0.0026*a);}}   // job 1216: speed shake   // from inside the car a barrel roll turns the whole world
+  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.74))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:(R3.f1cam?GP_F1.fov.base:54)):66))+R3.fovK*(tall?11:(cmode==="chase"?(R3.f1cam&&!me.bike?GP_F1.fov.gain:16):7))+R3.bk*(tall?7:R3.f1cam?11:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
   R3.sky.position.copy(R3.camera.position);if(R3.stars)R3.stars.position.copy(R3.camera.position);if(R3.ns&&R3.ns.update)R3.ns.update(dt);if(R3.fill){R3.fill.position.copy(R3.camera.position);R3.fill.position.y+=5;R3.fill.target.position.copy(me.pos);R3.fill.target.updateMatrixWorld();}if(R3.band)R3.band.position.set(R3.camera.position.x,R3.band.userData.y,R3.camera.position.z);R3.glare.position.copy(R3.camera.position).addScaledVector(R3.sunDir,1500);
   if(gpBakeFrame(me)){}else{R3.sun.position.copy(me.pos).add(R3.sunOff);R3.sun.target.position.copy(me.pos);if(me.jet){const dh=me.pos.y-me.ry;R3.sun.position.y-=dh;R3.sun.target.position.y-=dh;}R3.sun.target.updateMatrixWorld();}
   if(R3.dp)gpDeepRender(dt);
@@ -5218,7 +5240,7 @@ function gpFzTach(x,S,mph,gear,rf){if(R3&&R3.night)return gpF1Tach(x,S,mph,gear,
   const a=ang(v)+(v>0.93?Math.sin(performance.now()/28)*0.012:0);x.save();x.translate(c,c);x.rotate(a);x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=S*0.02;x.fillStyle=bk>0.3?"#ffb14a":"#ff8c00";x.beginPath();x.moveTo(r*0.2,-S*0.008);x.lineTo(r*0.98,-S*0.003);x.lineTo(r*0.98,S*0.003);x.lineTo(r*0.2,S*0.008);x.closePath();x.fill();x.restore();
   x.lineWidth=S*0.008;x.strokeStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(c,c-S*0.085,S*0.075,0,7);x.stroke();x.fillStyle="#fff";x.font="italic 800 "+(S*0.1)+"px system-ui";x.fillText(String(gear),c-S*0.004,c-S*0.08);
   x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=S*0.03;x.textAlign="right";x.font="italic 800 "+(S*0.235)+"px system-ui";x.fillStyle="#fff";{const tx=String(Math.round(mph)),pad="0".repeat(Math.max(0,3-tx.length)),w=x.measureText(tx).width;x.fillText(tx,c+S*0.36,c+S*0.19);if(pad){x.fillStyle="rgba(255,255,255,.28)";x.shadowBlur=0;x.fillText(pad,c+S*0.36-w,c+S*0.19);}}
-  x.shadowBlur=0;x.font="700 "+(S*0.052)+"px system-ui";x.fillStyle="rgba(255,255,255,.75)";x.fillText("MPH",c+S*0.36,c+S*0.335);x.textAlign="center";}
+  x.shadowBlur=0;x.font="700 "+(S*0.052)+"px system-ui";x.fillStyle="rgba(255,255,255,.75)";x.fillText("MPH",c+S*0.36,c+S*0.335);x.textAlign="center";gpSpdRing(x,S,mph,S*0.465,S*0.43);}
 /* ---------- Dakar Desert (job 1109-1629) ----------
    · gpDakarPiste - the road itself: packed sand with tyre ruts that fades into the dunes at both edges (no tarmac, no lines)
    · gpDakarWorld - hard-packed gravel on the piste, the cracked-mud wadi, rock outcrops, marker stakes with pennants, feather flags on every dune crest,
@@ -5588,8 +5610,8 @@ function gpFxChip(){const w=document.getElementById("gp3");if(!w||document.getEl
 const GP_F1={
   rain:{hz:4,on:0.6,op:1.0,opBrake:1.15,w:0.11,h:1.65},   // rain light: 4 Hz square wave (0.15 s on / 0.10 s off), sprite size x the lamp size
   cam:{back:5.15,up:1.94,ahead:13,ly:0.16,fl:1.05},          // low centred chase rig (wide screens, formula cars)
-  fov:{base:58,gain:15},roll:0.052,rollK:6,lagM:0.34,         // wider lens, corner roll cap (rad), roll damping, visible yaw lag
-  blur:{want:0.38,inR:0.085},                                  // stronger speed blur, bigger clear circle round the car
+  fov:{base:58,gain:20},roll:0.052,rollK:6,lagM:0.34,         // wider lens, corner roll cap (rad), roll damping, visible yaw lag
+  blur:{want:0.46,inR:0.085},                                  // stronger speed blur, bigger clear circle round the car
   grid:[0,2,3],tag:["NEW · NIGHT RACE","#2fd3c3"],blurb:"Neon night race by the bay"   // night grid slots for the Formula rivals; track card tag + text at night
 };
 function gpTime(){if(GPN&&GPN.race)return"night";return gpOpt("gpTime","night")==="sunset"?"sunset":"night";}
@@ -5848,6 +5870,11 @@ function gpF1Css(){if(document.getElementById("gpF1Css"))return;const s=document
 @media (max-height:520px){.gp3-wrap.v3.f1h .fz-tl{padding:4px 8px 5px}.gp3-wrap.v3.f1h .fz-tl::before{font-size:9px}.gp3-wrap.v3.f1h .gp3-map{top:calc(112px + env(safe-area-inset-top))}}
 `;document.head.appendChild(s);}
 /* night speed dial: dark disc, grey track, teal rev arc (red at the top), big speed in the middle, gear in a small box */
+function gpSpdRing(x,S,mph,rr,lr,col){const c=S/2,a0=Math.PI*0.75,a1=Math.PI*2.25,MX=300,ang=v=>a0+(a1-a0)*Math.max(0,Math.min(1,v/MX));x.save();x.lineCap="butt";
+  x.lineWidth=S*0.008;x.strokeStyle="rgba(255,255,255,.16)";x.beginPath();x.arc(c,c,rr,a0,a1);x.stroke();x.strokeStyle="rgba(255,255,255,.7)";x.beginPath();x.arc(c,c,rr,a0,ang(Math.max(1,mph)));x.stroke();
+  for(let m=0;m<=MX;m+=50){const a=ang(m),big=m%100===0,l=big?S*0.03:S*0.018;x.strokeStyle=big?"rgba(255,255,255,.8)":"rgba(255,255,255,.45)";x.lineWidth=big?S*0.008:S*0.005;x.beginPath();x.moveTo(c+Math.cos(a)*(rr-l*0.5),c+Math.sin(a)*(rr-l*0.5));x.lineTo(c+Math.cos(a)*(rr+l*0.5),c+Math.sin(a)*(rr+l*0.5));x.stroke();
+    if(big){x.fillStyle="rgba(255,255,255,.66)";x.font="600 "+(S*0.042)+"px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(m),c+Math.cos(a)*lr,c+Math.sin(a)*lr);}}
+  const a=ang(mph);x.fillStyle=col||"#ff8c00";x.translate(c+Math.cos(a)*rr,c+Math.sin(a)*rr);x.rotate(a);x.beginPath();x.moveTo(-S*0.028,0);x.lineTo(S*0.012,-S*0.017);x.lineTo(S*0.012,S*0.017);x.closePath();x.fill();x.restore();}   // job 1216: the dial's speed scale
 function gpF1Tach(x,S,mph,gear,rf){const c=S/2,r=S*0.40,a0=Math.PI*0.75,a1=Math.PI*2.25,ang=v=>a0+(a1-a0)*v,v=Math.max(0.01,Math.min(1,rf)),bk=(R3&&R3.bk)||0;
   x.fillStyle="rgba(10,14,22,.58)";x.beginPath();x.arc(c,c,S*0.48,0,7);x.fill();x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=S*0.006;x.stroke();
   x.lineCap="round";x.lineWidth=S*0.05;x.strokeStyle="rgba(255,255,255,.14)";x.beginPath();x.arc(c,c,r,a0,a1);x.stroke();
@@ -5855,4 +5882,4 @@ function gpF1Tach(x,S,mph,gear,rf){const c=S/2,r=S*0.40,a0=Math.PI*0.75,a1=Math.
   x.lineCap="butt";x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font="800 "+(S*0.26)+"px system-ui,sans-serif";x.fillText(String(Math.round(mph)),c,c+S*0.02);
   x.font="600 "+(S*0.058)+"px system-ui,sans-serif";x.fillStyle="rgba(255,255,255,.62)";x.fillText("MPH",c,c+S*0.2);
   const gx=c-S*0.09,gy=c+S*0.3,gw=S*0.18,gh=S*0.15;x.fillStyle="rgba(47,211,195,.18)";x.strokeStyle="#2fd3c3";x.lineWidth=S*0.008;x.beginPath();if(x.roundRect)x.roundRect(gx,gy,gw,gh,S*0.03);else x.rect(gx,gy,gw,gh);x.fill();x.stroke();
-  x.fillStyle="#fff";x.font="800 "+(S*0.1)+"px system-ui,sans-serif";x.fillText(String(gear),gx+gw/2,gy+gh/2+S*0.005);}
+  x.fillStyle="#fff";x.font="800 "+(S*0.1)+"px system-ui,sans-serif";x.fillText(String(gear),gx+gw/2,gy+gh/2+S*0.005);gpSpdRing(x,S,mph,S*0.462,S*0.318,"#2fd3c3");}
