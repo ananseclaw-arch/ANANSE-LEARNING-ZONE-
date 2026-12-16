@@ -34,3 +34,27 @@ High now renders night scenery into a 480×256 planar mirror, projected and brok
 ## 3. Speed
 
 Closer chase with more sight over the wing, reduced sideways lag, capped 3° lean, stronger peripheral blur, less colour separation, 11° landscape boost kick and less pullback. New kerb map controls suspension-camera chatter and floor sparks. Wider Formula skid trails fade over seven seconds at night. No steering, speed or impact changes. See light/ to speed/ and speed.jpg. High 74.95 / 74.9, Low 75.05 / 73.9. Subjective speed 7 to 8. Next 4. improve tower and palm silhouettes, kerb contrast, grandstand lights and sign legibility.
+
+## 4. Trackside and final checks
+
+Added 96 close towers with setbacks, lit crowns, staggered windows, fictional vertical signs and varied floor lighting. Added feathered palm textures, denser street lamps and lighting rails over the existing crowd and pits. Corrected the reversed right-side board UVs, kerb stripes, fence mesh and excessively bright verge. Backed the stationary chase lens off 46 cm to clear the diffuser. See speed/ to final/, final.jpg and comparison.jpg. Subjective trackside match 6 to 8 out of 10. Background blocks and repeating suites remain visible.
+
+Changed visible city labels to fictional names while preserving route and car IDs. This includes Fable Bay, Starhaven, Sunspire, Lake Petal, Cloudcrest, Kora V8 and the generic endurance class. Removed old game speech calls, including the host-only spoken countdown introduction. The standalone shim already silenced them. No changes to the shared engine loader or lesson content. Verified that removing the respective inline race3d.js from the old and new index.html leaves byte-identical pages.
+
+| WebKit run | High median / min | Low median / min |
+|---|---|---|
+| Trackside before grid spacing adjustment | 74.95 / 74.1 | 75 / 73.9 |
+| 25 one-second samples per mode before grid adjustment | 75 / 45 | 75 / 72 |
+| Final four-second repeat | 75 / 74.7 | 75 / 74.9 |
+
+Neither setting stepped down in WebKit. Use long in place of wk for the endurance run. After the rendered section, the harness uses 60 Hz simulation updates with gas and steering toward centre until the finish. Both runs completed two Easy laps with finite speed, kerb feedback and zero speech calls. This verifies reachability, not a human driving time or physical touch latency. All four Formula models loaded in both races. The fifth vehicle is the existing bike. See endurance.log and endurance/ for the grid, straight and flight. The last framing change is visible in final/grid_auto.jpg and final/grid_off.jpg.
+
+Checks passed for node --check race3d.js, python3 inline_lessons.py, python3 check.py, node test_gpn_names.js and git diff --check. Rebuild with bash tools/build_standalone.sh ~/staging/gp-visual/standalone-formula and compare the served race3d.js to the worktree. Keep the host service worker unchanged for staging.
+
+Separate headless Chrome Metal checks at DPR 1 over nine seconds (chrome.log) gave 13.6 / 9.4 High auto and 12.6 / 2.8 Low. High dropped from level 2 to 1. Both modes missed 40 in this browser. No JavaScript errors. To repeat, use formula instead of wk. The reported WebKit desktop figures cannot establish an iPad performance floor.
+
+## Next fixes
+
+1. Profile a full run on physical iPad Safari, including the ramp transition around the slowest High sample. Check touch input, heat and frame pacing.
+2. Check headless Chrome GPU/compositor timing separately. Avoid assuming a renderer cause from animation frame counts alone.
+3. Refine long-range block repetition and the planar approximation over crests if the tablet has room.

@@ -5610,14 +5610,14 @@ const GP_CARS=[
  {id:"formula",grp:"racers",n:"Volta Formula",kind:"Open-wheel racer",cls:"S1",pi:930,type:"super",fo:1,paint:"#4a1c8c",fin:"solid",speed:5,grip:4,handle:4,accel:3,bio:"Open-wheel race car, number 1: halo, big wings and a flashing rain light. Fast and grippy, gentle pick-up."},
  {id:"shogun",grp:"racers",n:"Shogun GT",kind:"Super coupe",cls:"S1",pi:900,type:"gt",paint:"#eceef0",fin:"pearl",speed:4,grip:4,handle:4,accel:4,bio:"Japanese super-coupe. Good at everything."},
  {id:"kente",grp:"racers",n:"Black Star Kente",kind:"Ghana special",cls:"S1",pi:900,type:"super",paint:"#c20f22",fin:"solid",speed:4,grip:4,handle:4,accel:4,bio:"Ghana's own sports car: red, gold and green with kente cloth and the Black Star."},
- {id:"kumasi",grp:"racers",n:"Kumasi V8",kind:"Muscle car",cls:"A",pi:840,type:"muscle",paint:"#e79a08",fin:"solid",speed:5,grip:2,handle:2,accel:4,bio:"Loud muscle car. Loves straights - slow down for the bends!"},
+ {id:"kumasi",grp:"racers",n:"Kora V8",kind:"Muscle car",cls:"A",pi:840,type:"muscle",paint:"#e79a08",fin:"solid",speed:5,grip:2,handle:2,accel:4,bio:"Loud muscle car. Loves straights - slow down for the bends!"},
  {id:"rally",grp:"racers",n:"Alpine Rally",kind:"Rally car",cls:"A",pi:820,type:"rally",paint:"#1a4fb4",fin:"metallic",speed:3,grip:4,handle:5,accel:5,bio:"Rally hatchback. Best on dirt and tight twisty corners."},
  {id:"retro",grp:"racers",n:"Classic 59",kind:"Retro racer",cls:"A",pi:800,type:"gt",paint:"#174f35",fin:"solid",speed:3,grip:4,handle:4,accel:3,bio:"A 1950s racer, number 59. Smooth and easy to drive."},
  {id:"kei",grp:"racers",n:"Lemon Kei",kind:"Hot hatch",cls:"B",pi:700,type:"kei",paint:"#ecd640",fin:"solid",speed:2,grip:5,handle:5,accel:5,bio:"Tiny hot hatch. Nips round every corner, zippy pick-up."},
  {id:"ridge",grp:"trucks",n:"Thunder Ridge XL",kind:"Pickup / off-roader",cls:"A",pi:780,type:"suv",cam:{back:0.6,up:0.35},paint:"#1f3f8f",fin:"metallic",speed:3,grip:2,handle:2,accel:3,bio:"Big off-road pickup. Shrugs off dirt and bumps."},
  {id:"razor",grp:"exotics",n:"Razor Wedge",kind:"Wedge hypercar",cls:"S2",pi:970,type:"hyper",paint:"#7fb41e",fin:"pearl",speed:5,grip:4,handle:4,accel:5,bio:"Sharp as a blade, with doors that swing up. Blisteringly quick - brake early!"},
  {id:"aurora",grp:"exotics",n:"Aurora V12",kind:"V12 grand tourer",cls:"S1",pi:930,type:"gt",paint:"#142c63",fin:"metallic",speed:5,grip:3,handle:3,accel:4,bio:"Long-nosed V12 grand tourer. Huge top speed, smooth and heavy in the bends."},
- {id:"comet",grp:"exotics",n:"Comet LMP",kind:"Le Mans prototype",cls:"S2",pi:960,type:"super",paint:"#c21f66",fin:"solid",speed:5,grip:5,handle:4,accel:4,bio:"Endurance prototype with a shark fin. Glued to the road at high speed."},
+ {id:"comet",grp:"exotics",n:"Comet LMP",kind:"Endurance prototype",cls:"S2",pi:960,type:"super",paint:"#c21f66",fin:"solid",speed:5,grip:5,handle:4,accel:4,bio:"Endurance prototype with a shark fin. Glued to the road at high speed."},
  {id:"breeze",grp:"exotics",n:"Breeze Roadster",kind:"Open-top roadster",cls:"A",pi:860,type:"super",paint:"#1f9c94",fin:"metallic",speed:4,grip:4,handle:5,accel:4,bio:"Open-top roadster - you can see the driver! Light, nimble and fun."},
  {id:"monster",grp:"trucks",n:"Big Bouncer",kind:"Monster truck",cls:"B",pi:720,type:"truck",paint:"#2f9a35",fin:"solid",speed:2,grip:3,handle:3,accel:3,cam:{back:2.2,up:1.5},bio:"Giant wheels and a huge bounce. Slow on the straights, flies over every jump."},
  {id:"trophy",grp:"trucks",n:"Dune Hawk",kind:"Desert trophy truck",cls:"A",pi:790,type:"truck",paint:"#e0a406",fin:"solid",speed:3,grip:3,handle:3,accel:4,cam:{back:1.2,up:0.5},bio:"Long-travel desert racer. Floats over bumps, sand and dunes."},
@@ -5718,15 +5718,15 @@ function gpBikeRival(q){const b=GP_CARS.find(c=>c.id==="bike"),v=GP_BIKE_RIVALS[
    Every circuit has a long main straight (grid, gantry, pit wall, grandstands), a tight hairpin, a chicane, flowing esses,
    a fast sweeper and medium 90-degree corners; `elev` is an up-and-down profile along the lap in metres. */
 const GP_CIRCUITS=[
- {id:"kawaguchi",name:"Lake Kawaguchi Circuit",laps:2,stars:1,blurb:"Cherry blossom and Mount Fuji by the lake",tree:"cherry",hills:2.4,grass:0x7fa65a,lake:{x:30,z:-520,rx:420,rz:230},town:1,city:0.35,fuji:[40,-1180],
+ {id:"kawaguchi",name:"Lake Petal Circuit",laps:2,stars:1,blurb:"Cherry blossom and Mount Fuji by the lake",tree:"cherry",hills:2.4,grass:0x7fa65a,lake:{x:30,z:-520,rx:420,rz:230},town:1,city:0.35,fuji:[40,-1180],
   look:{top:"#4f86cf",mid:"#a3c6e6",hor:"#f3d7ad",glow:"#ffe3b0",sun:"#ffd7a6",sunI:1.25,hemi:0.72,dir:[0.62,0.34,-0.58],haze:"#d9dcea",hill:"#5d6f98",time:"Golden hour by the lake",night:0,tint:[1,1,1]},
   story:{paper:"#f7f0e1",ink:"#2b2735",hill:"#a7c7a0",top:"#a9d8ee",hor:"#fbf3e2"},
   segs:[["S",120],["R",30,90],["S",97.32],["L",50,45],["R",50,90],["L",50,45],["S",48.6,{"h":4}],["R",22,55],["L",22,55],["S",75.96],["R",70,30],["L",70,30],["S",116.81,{"h":6}],["R",28,90],["S",105.63],["R",17,180],["S",62.38],["L",17,180],["S",72.54,{"j":1.8,"h":2}],["R",30,40],["L",30,40],["L",25,50],["R",25,50],["S",90.04],["R",40,90],["S",48.15],["L",24,90],["S",40.0,{"h":5}],["R",24,90],["S",77.72],["R",45,45],["L",45,90],["R",45,45],["S",40.0],["R",60,35],["L",60,35],["S",40.0,{"h":3}],["R",90,90],["S",214.52]]},
- {id:"hakone",name:"Hakone Mountain Circuit",laps:2,stars:2,blurb:"Cedar forest and mountain bends",tree:"cedar",hills:5.5,grass:0x5f8a46,lake:null,town:0,city:0,fuji:[-120,-1150],mtn:[{x:330,z:-60,r:260,h:30},{x:-330,z:120,r:220,h:28}],
+ {id:"hakone",name:"Cloudcrest Mountain Circuit",laps:2,stars:2,blurb:"Cedar forest and mountain bends",tree:"cedar",hills:5.5,grass:0x5f8a46,lake:null,town:0,city:0,fuji:[-120,-1150],mtn:[{x:330,z:-60,r:260,h:30},{x:-330,z:120,r:220,h:28}],
   look:{top:"#5b92d6",mid:"#b2d0ea",hor:"#eadfc8",glow:"#fff0c8",sun:"#fff0d2",sunI:1.2,hemi:0.78,dir:[-0.5,0.5,-0.55],haze:"#cfd8e3",hill:"#4b6a8f",time:"Misty mountain morning",night:0,tint:[0.9,0.97,1.06]},
   story:{paper:"#f7f0e1",ink:"#2d2632",hill:"#c3b68c",top:"#8fb8e6",hor:"#fde3bf"},
   segs:[["S",110],["L",28,90],["S",150.0,{"h":4}],["L",40,45],["R",40,90],["L",40,45],["S",113.77,{"h":6}],["R",20,60],["L",20,60],["S",180.45,{"h":10}],["L",30,90],["S",100.0,{"h":14}],["L",20,180],["S",46.6,{"h":20}],["R",20,180],["S",69.26,{"h":26}],["R",45,50],["L",45,100],["R",45,50],["S",140.0,{"h":30,"j":2.6}],["L",26,90],["S",84.53,{"h":22}],["L",20,60],["R",20,60],["S",68.88,{"h":14,"j":2.4,"jat":0.35}],["L",50,45],["R",50,90],["L",50,45],["S",86.04,{"h":6}],["L",40,90],["S",95.13,{"h":3}],["R",24,90],["S",40.48],["L",24,90],["S",95.41,{"h":0}]]},
- {id:"tokyo",night2:1,name:"Tokyo Bay Street Circuit",laps:2,stars:2,blurb:"Sunset over the bay and the city",tree:"mixed",sky:"dusk",hills:1.6,grass:0x7f9a5c,lake:{x:600,z:0,rx:300,rz:700,sea:1},town:0,city:1,fuji:[-200,-1200],
+ {id:"tokyo",night2:1,name:"Fable Bay Street Circuit",laps:2,stars:2,blurb:"Sunset over the bay and the city",tree:"mixed",sky:"dusk",hills:1.6,grass:0x7f9a5c,lake:{x:600,z:0,rx:300,rz:700,sea:1},town:0,city:1,fuji:[-200,-1200],
   look:{top:"#3c5f9e",mid:"#9ab2d6",hor:"#f7b98a",glow:"#ffc48a",sun:"#ffc07a",sunI:1.15,hemi:0.62,dir:[-0.75,0.28,-0.45],haze:"#d8c8c8",hill:"#5a5f86",time:"Sunset over the bay",night:0.5,tint:[1.1,0.9,0.8]},
   story:{paper:"#e8d3c6",ink:"#241c30",hill:"#7a7aa6",top:"#3b3f78",hor:"#f2a88e"},
   segs:[["S",130],["R",32,90],["S",114.1],["R",24,60],["L",24,60],["S",159.98,{"h":5}],["R",20,90],["S",43.59,{"h":7}],["L",20,90],["S",65.49,{"h":1}],["R",30,90],["S",225.98],["L",48,45],["R",48,90],["L",48,45],["S",80.48,{"j":1.8}],["R",17,180],["S",72.86],["L",17,180],["S",40.0,{"h":6}],["R",22,90],["S",40.0,{"h":8}],["L",26,45],["R",26,45],["S",63.61],["L",22,90],["S",40.0,{"h":2}],["R",22,90],["S",94.71],["R",100,90],["S",147.77],["L",30,40],["R",30,40],["S",219.85]]},
@@ -5737,10 +5737,10 @@ const GP_CIRCUITS=[
   look:{top:"#3f7fd6",mid:"#a9c8ea",hor:"#f0e2c8",glow:"#fff0c8",sun:"#fff1d6",sunI:1.5,hemi:0.55,dir:[0.55,0.6,-0.45],haze:"#cfd9e6",hill:"#5a6a88",time:"Sunny afternoon downtown",night:0,tint:[1,1,1]},
   story:{paper:"#f4efe6",ink:"#262a33",hill:"#a9b4c4",top:"#a9d0ee",hor:"#fbf3e2"},
   segs:[["S",150],["R",22,90],["S",58.81],["L",20,90],["S",90.05,{"h":4}],["R",20,90],["S",38.81],["R",28,45],["L",28,45],["S",170,{"z":"tunnel","h":4}],["S",38.81],["L",26,40],["R",26,40],["S",38.81],["R",40,90],["S",106.57,{"h":10}],["L",22,90],["S",38.81,{"h":14}],["R",18,90],["S",188.63,{"z":"bridge","j":3.4,"jat":0.72,"h":2}],["L",35,60],["R",35,60],["S",87.84],["R",40,30],["L",40,30],["S",84.71,{"h":1}],["R",20,90],["S",121.24],["L",18,90],["S",49.97],["R",18,90],["S",101.24],["R",16,180],["S",38.81],["L",16,180],["S",381.24,{"z":"avenue"}],["R",20,90],["S",100.05],["R",30,45],["L",30,45],["S",230.05]]},
- {id:"accra",name:"Accra Streets",theme:"accra",laps:2,stars:2,tree:"palm",hills:0.8,grass:0x9a9a5c,town:0,city:0,fuji:null,ridges:0,seaSide:-1,parkSide:1,
+ {id:"accra",name:"Starhaven Streets",theme:"accra",laps:2,stars:2,tree:"palm",hills:0.8,grass:0x9a9a5c,town:0,city:0,fuji:null,ridges:0,seaSide:-1,parkSide:1,
   traffic:[["ghtaxi",5],["trotro",4],["sedan",3],["hatch",2]],blurb:"Black Star Gate, the Labadi beach road, Osu shops",special:"gh",
   
-  look:{top:"#2f86e0",mid:"#9cc9ef",hor:"#f3e3c3",glow:"#fff4d6",sun:"#fff4dc",sunI:1.6,hemi:0.6,dir:[0.35,0.8,-0.35],haze:"#e6dccb",hill:"#7d8a6a",time:"Hot sunny afternoon in Accra",night:0,tint:[1,1,1]},
+  look:{top:"#2f86e0",mid:"#9cc9ef",hor:"#f3e3c3",glow:"#fff4d6",sun:"#fff4dc",sunI:1.6,hemi:0.6,dir:[0.35,0.8,-0.35],haze:"#e6dccb",hill:"#7d8a6a",time:"Hot sunny afternoon in Starhaven",night:0,tint:[1,1,1]},
   story:{paper:"#f8eedc",ink:"#2b2420",hill:"#c9b27a",top:"#8ec8f0",hor:"#fde9c4"},
   segs:[["S",140,{"z":"square"}],["R",30,90],["S",160.0,{"h":6}],["L",40,45],["R",40,45],["S",200.0,{"h":14}],["R",60,30,{"h":16}],["S",200.0,{"h":3,"j":2.6,"jat":0.3}],["R",25,60,{"z":["beach","sea"]}],["S",107.57,{"z":["beach","sea"],"h":1}],["L",60,40,{"z":["beach","sea"]}],["R",60,80,{"z":["beach","sea"]}],["L",60,40,{"z":["beach","sea"]}],["S",91.32,{"z":["beach","sea"]}],["R",30,40,{"z":["beach","sea"]}],["L",30,40,{"z":["beach","sea"]}],["S",88.56,{"z":["beach","sea"]}],["R",22,90],["S",100.22,{"z":"shops"}],["L",18,90,{"z":"shops"}],["S",57.45,{"z":"shops"}],["R",18,90,{"z":"shops"}],["S",222.55,{"z":"shops"}],["R",17,180,{"z":"shops"}],["S",80.0,{"z":"shops"}],["L",18,180,{"z":"shops"}],["S",81.37],["R",26,45],["L",26,45],["S",95.64],["R",18,90],["S",100.0,{"z":"park"}],["L",18,90],["S",77.68],["R",20,90],["S",290.77,{"z":"square"}]]},
  {id:"coast",name:"Coast Road",theme:"coast",laps:2,stars:1,roadFloor:0.7,tree:"none",hills:3.2,grass:0x7ea456,town:0,city:0,fuji:null,ridges:14,seaSide:-1,
@@ -5764,7 +5764,7 @@ const GP_CIRCUITS=[
  /* ---- Dakar Desert (job 1109-1629): a long rally stage in the open desert - a hard-packed piste, five big dunes the road climbs and drops off (each a crest
     you can fly from), a dry riverbed (wadi), rocky outcrops, a mud-brick village and the bivouac camp at the start. No kerbs, rails or grandstands: marker stakes and flags
     show the way. Segment tag dn = the height (m) of a whole dune under the road (its crest sits at jat along the straight). Built by gpDakarWorld ---- */
- {id:"dakar",name:"Dakar Desert",theme:"dakar",laps:2,stars:2,tree:"none",hills:0.8,grass:0xd79a55,lake:null,town:0,city:0,fuji:null,ridges:0,fog:[170,1500],cloud:0.24,
+ {id:"dakar",name:"Sunspire Desert",theme:"dakar",laps:2,stars:2,tree:"none",hills:0.8,grass:0xd79a55,lake:null,town:0,city:0,fuji:null,ridges:0,fog:[170,1500],cloud:0.24,
   blurb:"A real rally stage: giant sand dunes to fly off, a dry riverbed, rocks and the bivouac camp",
   look:{top:"#3f7fd4",mid:"#a9c6e2",hor:"#f3d6a8",glow:"#ffdca0",sun:"#ffc98a",sunI:2.25,hemi:0.5,dir:[0.6,0.25,-0.52],haze:"#ecc999",hill:"#c99a62",time:"Golden low sun over the dunes",night:0,tint:[1.03,0.98,0.9]},
   story:{paper:"#f7ecd6",ink:"#3a2a1c",hill:"#d9a86a",top:"#a9d0ee",hor:"#fbe3bf"},
@@ -6399,7 +6399,6 @@ function renderRace(){
   gpTabsStick();
   gpDrawPreviews();gpFzStageSync();
   loadThree().then(()=>{gpDrawPreviews();gpFzStageSync();}).catch(()=>{});
-  say("Grand Fable Horizon! Choose your car.");
 }
 function gpDrawPreviews(){if(!window.THREE)return;const pc=gpCar().id,pp=gpPaint();document.querySelectorAll("canvas[data-prev]").forEach(cv=>{const c=GP_CARS.find(x=>x.id===cv.dataset.prev);if(c)gpCarDraw(cv,c,c.id===pc?pp:c.paint);});}
 function gpTabsStick(){const t=document.getElementById("topbar"),g=document.querySelector(".fz-gtabs");if(!g)return;const cs=t&&getComputedStyle(t),h=t&&cs.display!=="none"&&cs.visibility!=="hidden"?Math.round(t.getBoundingClientRect().bottom):0;g.style.setProperty("--gtop",Math.max(0,h-2)+"px");if(!window._gpTabsRs){window._gpTabsRs=1;addEventListener("resize",()=>{if(document.querySelector(".fz-gtabs"))gpTabsStick();});}}
@@ -6428,7 +6427,7 @@ function gpCamMode(){const v=gpOpt("gpCam","chase");return GP_VIEWS.includes(v)?
 function gpLaps(){if(GPN&&GPN.race)return GPN.race.laps;const n=+gpOpt("gpLaps",2);return n>=1&&n<=3?n:2;}
 function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k,v);if(k==="gpPace")window._gpPace=v;
   document.querySelectorAll('.fz-opt[data-k="'+k+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));if(k==="gpTime")gpF1CardSync();sfx("tick");}
-const GP_TAG={dakar:["NEW · DAKAR RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
+const GP_TAG={dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
 function gpStars(n){let h="";for(let i=0;i<3;i++)h+='<i class="'+(i<n?"on":"")+'">★</i>';return'<span class="fz-stars" aria-label="'+n+' of 3 stars">'+h+'</span>';}
 function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.id]||["ROUTE","#fff"]),b=best[c.id]||{},gh=c.special==="gh";
   return'<button class="fz-track'+(gh?" gh":"")+'" data-id="'+c.id+'" onclick="startRace3D(\''+c.id+'\')">'
@@ -6453,7 +6452,7 @@ function renderCircuits(tab){
    +gpOptRow("gpPace","⭐ Difficulty",[["gentle","🐢 Easy"],["normal","🚗 Normal"],["hard","🔥 Hard"]],gpPace())
    +gpOptRow("gpAuto","🦶 Pedals",[[false,"Gas + brake"],[true,"✨ Auto gas"]],gpAuto())
    +gpOptRow("gpLook","🖌️ Look",[["real","🗻 Realistic"],["toon","🎨 Cartoon"],["story","🖌️ Storybook"]],gpLook())
-   +gpOptRow("gpTime","🌙 Tokyo Bay",[["night","🌙 Night"],["sunset","🌇 Sunset"]],gpTime())
+   +gpOptRow("gpTime","🌙 Fable Bay",[["night","🌙 Night"],["sunset","🌇 Sunset"]],gpTime())
    +gpOptRow("gpFx","✨ Quality",[["auto","✨ High (auto)"],["off","🔋 Low"]],gpFx())
    +'<div class="fz-garage-row"><button class="btn big" onclick="renderRace()">🚗 Garage: '+esc(gpCar().n)+' ▶</button></div>'+gpGarageHtml()
    +'<div class="center" style="margin-top:12px"><button class="btn big fz-go" onclick="renderCircuits(\'tracks\')">🏁 Pick a track ▶</button></div></div>';
@@ -6466,7 +6465,6 @@ function renderCircuits(tab){
    +'<div class="btn-row" style="margin-top:12px"><button class="btn secondary" onclick="renderRace()">⟵ Cars</button><button class="btn secondary" onclick="gpIntro(true)">🎬 Watch the intro</button></div><div class="spacer"></div></div>';
   if(tab==="tracks")GP_CIRCUITS.forEach((c,i)=>gpDrawMini($("gpMini"+i),c,null,true));
   gpFlyover();
-  say(tab==="opts"?"Choose your options.":"Choose a route.");
 }
 /* the drone flyover starts a moment after the routes screen is up, only when nothing asks for data saving or still motion */
 function gpFlyover(){const v=$("fzFly");if(!v||gpStory())return;
@@ -7381,8 +7379,8 @@ function gpKenteTex(){if(window._gpKente)return window._gpKente;window._gpKente=
 function gpGhanaFlagTex(){return gpCanvasTex(192,128,(x,w,h)=>{x.fillStyle="#ce1126";x.fillRect(0,0,w,h/3);x.fillStyle="#fcd116";x.fillRect(0,h/3,w,h/3);x.fillStyle="#006b3f";x.fillRect(0,2*h/3,w,h/3);
   x.fillStyle="#000";x.beginPath();for(let i=0;i<10;i++){const r=i%2?9:22,a=-Math.PI/2+i*Math.PI/5;x.lineTo(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r);}x.closePath();x.fill();});}
 /* LED screen colours + the hello line per course */
-const GP_SCREEN={gp:{bg:["#ff2d87","#ff7a00"],fg:"#fff",hello:"GRAND FABLE HORIZON GP"},accra:{bg:["#006b3f","#0d0d0d","#0d0d0d","#ce1126"],fg:"#fcd116",hello:"AKWAABA! ACCRA GP"},
-  city:{bg:["#0b3d91","#1a8fb3"],fg:"#fff",hello:"CITY CIRCUIT"},coast:{bg:["#11673a","#1e88c8"],fg:"#fff",hello:"COAST ROAD"},desert:{bg:["#e8603c","#f2b705"],fg:"#fff",hello:"DESERT RALLY"},inaka:{bg:["#27313d","#4a5a6c"],fg:"#fff",hello:"JAPAN COUNTRYSIDE"},dakar:{bg:["#c2571a","#f2a31b"],fg:"#fff",hello:"DAKAR DESERT"},deep:{bg:["#0072ff","#00d2ff"],fg:"#fff",hello:"CORAL DEEP"}};
+const GP_SCREEN={gp:{bg:["#ff2d87","#ff7a00"],fg:"#fff",hello:"GRAND FABLE HORIZON GP"},accra:{bg:["#006b3f","#0d0d0d","#0d0d0d","#ce1126"],fg:"#fcd116",hello:"AKWAABA! STARHAVEN GP"},
+  city:{bg:["#0b3d91","#1a8fb3"],fg:"#fff",hello:"CITY CIRCUIT"},coast:{bg:["#11673a","#1e88c8"],fg:"#fff",hello:"COAST ROAD"},desert:{bg:["#e8603c","#f2b705"],fg:"#fff",hello:"DESERT RALLY"},inaka:{bg:["#27313d","#4a5a6c"],fg:"#fff",hello:"JAPAN COUNTRYSIDE"},dakar:{bg:["#c2571a","#f2a31b"],fg:"#fff",hello:"SUNSPIRE DESERT"},deep:{bg:["#0072ff","#00d2ff"],fg:"#fff",hello:"CORAL DEEP"}};
 /* start gantry for the new courses, built in 3D (the photo gantry carries Japan's flag): two posts, a beam with the LED screen
    facing the grid, the five start lamps, and course dressing - Accra: Ghana-flag posts, kente drapes, black star, flags on top */
 function gpThemeGantry(T,C,W,g,lights){const TH=C.theme,gw=W+2.4,ph=8.4,by=ph+0.2,bw=2*gw+1.0,AC=TH==="accra";
@@ -7402,7 +7400,7 @@ function gpThemeGantry(T,C,W,g,lights){const TH=C.theme,gw=W+2.4,ph=8.4,by=ph+0.
   // LED screen facing the grid + the course sign on the far side
   const cv=document.createElement("canvas");cv.width=512;cv.height=128;const tex=new T.CanvasTexture(cv);if(T.sRGBEncoding)tex.encoding=T.sRGBEncoding;
   const sm=new T.MeshBasicMaterial({map:tex});sm.toneMapped=false;sm.userData.lin=1;const sw=Math.min(9,bw-3);add(plane(sw,1.1,0,by,-0.62,Math.PI),sm);
-  const sign={accra:["AKWAABA · ACCRA",["#006b3f","#111","#ce1126"],"#fcd116"],city:["CITY CIRCUIT",["#0b3d91","#1a8fb3"],"#fff"],coast:["COAST ROAD",["#11673a","#1e88c8"],"#fff"],inaka:["JAPAN COUNTRYSIDE",["#27313d","#4a5a6c"],"#fff"],dakar:["DAKAR DESERT · RALLY STAGE",["#c2571a","#f2a31b"],"#fff"]}[TH]||["GRAND PRIX",["#ff2d87","#ff7a00"],"#fff"];
+  const sign={accra:["AKWAABA · STARHAVEN",["#006b3f","#111","#ce1126"],"#fcd116"],city:["CITY CIRCUIT",["#0b3d91","#1a8fb3"],"#fff"],coast:["COAST ROAD",["#11673a","#1e88c8"],"#fff"],inaka:["JAPAN COUNTRYSIDE",["#27313d","#4a5a6c"],"#fff"],dakar:["SUNSPIRE DESERT · RALLY STAGE",["#c2571a","#f2a31b"],"#fff"]}[TH]||["GRAND PRIX",["#ff2d87","#ff7a00"],"#fff"];
   const signM=new T.MeshBasicMaterial({map:gpTextTex(sign[0],sign[1],sign[2],1024,128,78)});signM.userData.lin=1;add(plane(sw,1.1,0,by,0.62),signM);
   // five start lamps = one instanced draw; lights[k].color.setHex() recolours lamp k (same API as the material lamps)
   const lm=new T.MeshBasicMaterial({color:0xffffff});lm.toneMapped=false;lm.userData.lin=1;const li=new T.InstancedMesh(new T.SphereGeometry(0.34,14,10),lm,5),dm=new T.Object3D(),lc=new T.Color();
@@ -8195,7 +8193,7 @@ async function startRace3D(cid){
   clearTimers();closeOverlay();showAnanseCorner(false);gpStop();
   GPA.init(); // inside the tap on a route card, which is what iOS needs to allow sound
   const C0=GP_CIRCUITS.find(c=>c.id===cid)||GP_CIRCUITS[0],C=Object.assign({},C0,{laps:gpLaps()});   // laps come from Options (1-3)
-  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+({city:"Heading downtown…",accra:"Akwaaba! Heading to Accra…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Dakar dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
+  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+({city:"Heading downtown…",accra:"Akwaaba! Heading to Starhaven…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Sunspire dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
   const fb=()=>startRace2D(cid==="kawaguchi"?"accra":(cid==="tokyo"?"nebula":"skybridge"));
   const intro=(GPN&&GPN.race)?null:gpIntro(false);   // started inside the tap so iOS lets it play with sound
   try{await loadThree();}catch(e){document.querySelectorAll(".fz-intro").forEach(e=>e.remove());if(GPN&&GPN.race){renderOnline("The 3D game couldn't load on this device. Check the Wi-Fi and try again.");return;}toast("3D engine could not load — using the classic racer");fb();return;}
@@ -8254,7 +8252,7 @@ function gpBuild(C){
   const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4);window._gpAniso=aniso;
   const scene=new T.Scene();
   const WD=story?{}:(window._gpWorld||{}),TINT=new T.Color(L.tint?L.tint[0]:1,L.tint?L.tint[1]:1,L.tint?L.tint[2]:1);
-  const SKYK=(C.sky==="dusk"&&WD.skyDusk)?"skyDusk":"sky",SKY=GP_WORLD[SKYK];   // Tokyo Bay runs under the dusk band
+  const SKYK=(C.sky==="dusk"&&WD.skyDusk)?"skyDusk":"sky",SKY=GP_WORLD[SKYK];   // Fable Bay runs under the dusk band
   const RALLY=C.theme==="dakar";let DK=null;const TH=C.theme||null,street=TH==="city"||TH==="accra"||TH==="deep";   // Coral Deep has no run-off, tyre walls or race flags either
   const bandOn=!TH&&!!WD[SKYK]&&!NIGHT,mulHex=(hex,c)=>new T.Color(hex).multiply(c);
   const hazeHex=gold?L.haze:bandOn?"#"+mulHex(SKY.haze,TINT).getHexString():L.haze;
@@ -8443,7 +8441,7 @@ function gpBuild(C){
   if(!story&&!C.deep&&!RALLY)gpFzRoad(T,roadMat,C,L,rnd,!!WD.road);   // darker damp asphalt with a sky sheen (every course); Japan Countryside gets its own orange-centre-line paint
   const rm=RALLY?ribbon(-W-2.6,W+2.6,roadMat,0.03,0.03,(len/M)/30):ribbon(-W,W,roadMat,0.03,0.03,(len/M)/((WD.road?4:2)*W));if(RALLY)rm.renderOrder=-1;scene.add(rm);
   const vergeTex=gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle=story?"#e9d9b8":(C.deep?"#d9c58f":meadow?"#b39e57":"#7d7a66");x.fillRect(0,0,w,h);if(story){x.fillStyle="#d9785f";x.fillRect(0,0,14,h);x.fillRect(w-14,0,14,h);return;}for(let i=0;i<1200;i++){const v=100+rnd()*70|0;x.fillStyle="rgba("+v+","+(v-6)+","+(v-22)+",.6)";x.fillRect(rnd()*w,rnd()*h,2,2);}},true);
-  const vergeMat=new T.MeshLambertMaterial({map:vergeTex});if(!RALLY){scene.add(ribbon(-W-2.2,-W,vergeMat,-0.06,0.02,0.4));scene.add(ribbon(W,W+2.2,vergeMat,0.02,-0.06,0.4));}
+  const vergeMat=NIGHT?new T.MeshBasicMaterial({map:vergeTex,color:0x282938,toneMapped:false}):new T.MeshLambertMaterial({map:vergeTex});if(!RALLY){scene.add(ribbon(-W-2.2,-W,vergeMat,-0.06,0.02,0.4));scene.add(ribbon(W,W+2.2,vergeMat,0.02,-0.06,0.4));}
   const deepCa=C.deep?gpDeepCaustics(T):null;if(deepCa)[roadMat,vergeMat,ground.material].forEach(m=>deepCa.patch(m));   // moving light on the road and the sand
   const dummy=new T.Object3D(),shared0=gpCarShared(T);
   const s0=samples[0],sStart=s0.pos.clone();
@@ -8494,12 +8492,12 @@ function gpBuild(C){
   const BA=GP_WORLD.boards,atlasMat=WD.boards?picMat(WD.boards):null;
   const atlasGeo=(cell,hM)=>{const c=BA.cells[cell];const g=new T.PlaneGeometry(hM*c.w/c.h,hM);const uv=g.attributes.uv;const u0=c.x/BA.w,u1=(c.x+c.w)/BA.w,v0=1-(c.y+c.h)/BA.h,v1=1-c.y/BA.h;for(let i=0;i<uv.count;i++)uv.setXY(i,u0+uv.getX(i)*(u1-u0),v0+uv.getY(i)*(v1-v0));return g;};
   const kerbTex=gpCanvasTex(128,32,(x,w,h)=>{x.fillStyle="#e8e6e0";x.fillRect(0,0,w,h);x.fillStyle="#d81e2a";x.fillRect(0,0,w/2,h);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(0,h-4,w,4);},true);
-  const kerbMat=poMat(new T.MeshLambertMaterial({map:WD.kerb||kerbTex}));   // photo kerb tile (one red + one white block per 2 m) when the world art loaded
+  const kerbMat=poMat(NIGHT?new T.MeshBasicMaterial({map:kerbTex,side:T.DoubleSide,toneMapped:false}):new T.MeshLambertMaterial({map:WD.kerb||kerbTex}));   // photo kerb tile (one red + one white block per 2 m) when the world art loaded
   const kerbSides=new Uint8Array(M);
   corners.forEach(c=>{if(c.n*ds<8)return;const si=-c.sgn,so=c.sgn;   // inside kerb through the whole corner, exit kerb on the outside from the apex
     const kIn=(i0,i1,side)=>{
       for(let j=i0;j<i1;j++)kerbSides[wrapI(j)]|=side>0?1:2;
-      ribbonR(i0,i1,side*(W-0.45),side*(W+1.35),kerbMat,0.06,0.0,0.5);
+      ribbonR(i0,i1,side*(W-0.45),side*(W+1.35),kerbMat,0.06,NIGHT ? .045:0.0,NIGHT ? .31:0.5,NIGHT);
     };
     kIn(c.a,c.b,si);kIn(c.apex,c.b+Math.round(10/ds),so);});
   const gravelTex=gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle=story?"#e6d8bd":"#b9ad92";x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=150+rnd()*90|0;x.fillStyle="rgba("+v+","+(v-12)+","+(v-40)+",.7)";x.fillRect(rnd()*w,rnd()*h,2,2);}},true);
@@ -8599,10 +8597,10 @@ function gpBuild(C){
   if(C.city){const n=Math.round(110*C.city);const towers=[];const sec=C.id==="tokyo"?{x:0,z:-560,sx:380,sz:110}:{x:430,z:-330,sx:170,sz:120};
     for(let k=0;k<n;k++){const x=cx+sec.x+(rnd()-0.5)*2*sec.sx,z=cz+sec.z+(rnd()-0.5)*2*sec.sz;const mid=1-Math.abs((x-cx-sec.x)/sec.sx);const hgt2=(14+rnd()*30+mid*rnd()*90)*(C.city>0.5?1:0.55);towers.push([x,z,hgt2,8+rnd()*14,8+rnd()*14]);}
     const ctex=gpCanvasTex(64,128,(x,w,h)=>{x.fillStyle="#6c7a8c";x.fillRect(0,0,w,h);for(let r=4;r<h;r+=8)for(let c=4;c<w;c+=8){const lit=rnd()<(0.25+L.night*0.5);x.fillStyle=lit?"rgba(255,235,180,.95)":"rgba(30,40,60,.85)";x.fillRect(c,r,4,5);}},true);
-    const cMat=new T.MeshLambertMaterial({map:ctex,emissive:new T.Color(0xffd79a).multiplyScalar(NIGHT?0.95:0.35*L.night),emissiveMap:ctex});if(NIGHT)cMat.color.setScalar(0.38);
+    const cMat=new T.MeshLambertMaterial({map:ctex,emissive:new T.Color(0xffd79a).multiplyScalar(NIGHT?0.33:0.35*L.night),emissiveMap:ctex});if(NIGHT)cMat.color.setScalar(0.16);
     const cIM=new T.InstancedMesh(new T.BoxGeometry(1,1,1),cMat,towers.length);towers.forEach((t,k)=>{const y=groundAt(t[0],t[1]);dummy.position.set(t[0],y+t[2]/2,t[1]);dummy.rotation.set(0,rnd()*0.4,0);dummy.scale.set(t[3],t[2],t[4]);dummy.updateMatrix();cIM.setMatrixAt(k,dummy.matrix);});scene.add(cIM);
     const tx=cx+sec.x-sec.sx*0.25,tz=cz+sec.z;const ty=groundAt(tx,tz);const tower=new T.Group();const tm=new T.MeshLambertMaterial({color:0xe0401e});[[0,28,16],[28,70,8],[70,120,4]].forEach(([y0,y1,r])=>{const m=new T.Mesh(new T.CylinderGeometry(r*0.5,r,y1-y0,8,1,true),tm);m.position.y=(y0+y1)/2;tower.add(m);});
-    const deck=new T.Mesh(new T.BoxGeometry(14,5,14),new T.MeshLambertMaterial({color:0xf0f0f0}));deck.position.y=70;tower.add(deck);const spire=new T.Mesh(new T.CylinderGeometry(0.4,1.2,40,6),tm);spire.position.y=140;tower.add(spire);tower.position.set(tx,ty,tz);scene.add(tower);}
+    const deck=new T.Mesh(new T.BoxGeometry(14,5,14),new T.MeshLambertMaterial({color:0xf0f0f0}));deck.position.y=70;tower.add(deck);const spire=new T.Mesh(new T.CylinderGeometry(0.4,1.2,40,6),tm);spire.position.y=140;tower.add(spire);tower.position.set(tx,ty,tz);if(!NIGHT)scene.add(tower);}
   const nTree0=scene.children.length;
   // ---- trees: cherry blossom, cedar forest or a mix; lining the road and filling the fields ----
   const BB3=[];if(!TH){const spots=[],lineSpots=[];
@@ -8827,10 +8825,7 @@ function gpBuild(C){
   R3.onOrient=()=>{[150,400,900].forEach(ms=>setTimeout(()=>{if(R3)R3.onResize();},ms));};
   window.addEventListener("resize",R3.onResize);window.addEventListener("orientationchange",R3.onOrient);if(R3.me.glb){R3.smoke.lim=0.58;R3.smoke.base=0.72;R3.smoke.cap=150;const sc=R3.sunTint||new T.Color(1,1,1),sk=R3.skyTint||new T.Color(0.8,0.82,0.9);R3.smoke.mat.uniforms.tint.value.copy(sc).multiplyScalar(1.2);R3.smoke.mat.uniforms.shade.value.copy(sk).multiplyScalar(0.97);}if(R3.C.theme==="dakar"){R3.smoke.mat.uniforms.tint.value.setRGB(0.93,0.66,0.36);R3.smoke.mat.uniforms.shade.value.setRGB(0.62,0.42,0.24);}R3.onResize();   // smoke takes the scene light: warm sun on top, sky-blue shade underneath
   GPA.under=0;GPA.startEngine();
-  // the track + car line is said BEFORE the count; the count starts when that clip ends (never speaks "three, two, one")
-  const voiceOn=typeof DB!=="undefined"&&DB&&DB.sound&&!(typeof _voiceUnlocked!=="undefined"&&!_voiceUnlocked);
   if(NET)gpnBuilt();
-  else if(voiceOn&&typeof sayAndThen==="function")sayAndThen(C.name+". "+myCar.n+".",()=>setTimeout(gpCountStart,250),6000);
   else setTimeout(gpCountStart,1300);
   R3.raf=requestAnimationFrame(gpFrame);
   setTimeout(gpEnvCheck,1200);
@@ -9539,8 +9534,7 @@ function gpRivalSteer(kt,i,waiting){const XS=R3.W-1.2,L=R3.len,me=R3.me,hw=kt.S.
 function gpPlaceAll(){const XS=R3.W-1.2,T=R3.T;R3.karts.forEach(kt=>{if(!kt._mv)return;kt._mv=0;const pos=R3.curve.getPointAt(kt.t),tan=R3.curve.getTangentAt(kt.t);const nx=-tan.z,nz=tan.x,nl=Math.hypot(nx,nz)||1;
   pos.x+=nx/nl*kt.x*XS;pos.z+=nz/nl*kt.x*XS;if(kt.air)pos.y=kt.y;kt.pos.copy(pos);kt.g.position.copy(pos);});}   // a car bumped in flight stays in the air
 /* ---------- start sequence: ONE clock ----------
-   1. "intro": the track + car line is spoken while the grid sits still (no numbers, lamps dark). The count waits for that clip
-      to finish (or ~1.3 s when no voice will play), so the voice never talks over the beeps.
+   1. "intro": the grid sits still for 1.3 seconds before the solo countdown. Online uses the shared start time.
    2. "count": three beats of exactly 1 s, timed from the rAF frame stamp. On the frame a beat starts, the number on screen, its
       beep, the gantry LED and the start lamps (3 lit -> 2 -> 1) all change together. Nothing about the count is spoken.
    3. GO: same frame for "GO!", the go sound, all lamps out and the cars being released. The race clock starts on that frame.
@@ -9857,9 +9851,11 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     tangent:new T.Vector3(),focus:new T.Vector3(),target:new T.Vector3(),look:new T.Vector3(),aim:new T.Vector3(),behind:new T.Vector3()});
   const tan=R3.curve.getTangentAt(me.t,rigCache.tangent).normalize();const flat=R3.tmpV2.set(tan.x,0,tan.z).normalize();
   const spd=me.speed/me.max,tall=R3.camera.aspect<1,rig=tall?rigCache.tall:rigCache.wide;
+  // Leave space below the diffuser before the lens widens at speed.
+  const chaseBack=rig.back+(!tall&&gpIsF1(me.racer.car) ? .46*(1-(R3.fovK||0)) : 0);
   let target,look;
   if(R3.countdown>0.5){const a=Math.max(0,(R3.countdown-0.5)/3.3);   // grid view: a little higher and further back than the chase camera, easing down as the lights count, so the rows ahead stay in frame
-    target=me.pos.clone().addScaledVector(flat,-(rig.back+a*3.2)).add(new T.Vector3(0,rig.up+a*1.6,0));look=me.pos.clone().addScaledVector(flat,rig.ahead+a*12).add(new T.Vector3(0,rig.ly,0));R3.camPos.copy(target);R3.camYaw=null;}
+    target=me.pos.clone().addScaledVector(flat,-(chaseBack+a*3.2)).add(new T.Vector3(0,rig.up+a*1.6,0));look=me.pos.clone().addScaledVector(flat,rig.ahead+a*12).add(new T.Vector3(0,rig.ly,0));R3.camPos.copy(target);R3.camYaw=null;}
   else{
     // Chase camera (job 1108-0900): the lens swings late into a corner on a critically damped spring, so you see the car's flank and rear quarter,
     // then settles back behind it. The lag is soft-limited, and the aim point sits between the road ahead and the car so the car stays low and central.
@@ -9874,7 +9870,7 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     R3.camBack+=(Math.max(0,spd)*pull-R3.camBack)*(1-Math.exp(-dt*2.4));
     const nor=R3.tmpV3.set(-flat.z,0,flat.x),foc=rigCache.focus.copy(me.pos).addScaledVector(nor,Math.max(-0.85,Math.min(0.85,(R3.camX-me.x)*(R3.W-1.2)*0.54)));
     {const hN=(R3.C.dnl&&me.air&&!me.jet&&me.ry!=null)?Math.max(0,me.y-me.ry):0,w=Math.min(1,Math.max(0,(hN-1.2)/6));R3.airH=(R3.airH||0)+(w-(R3.airH||0))*Math.min(1,dt*(w>(R3.airH||0)?3.2:2.2));R3.airHm=hN;}   // high over the sand off a dune: the lens lifts and drops back so the gap under the car and its shadow on the sand stay in the picture
-    const vw0=R3.countdown<=0.5?R3.camMode:"chase",far=vw0==="far",cc=me.racer.car.cam||{},dir=R3.tmpV4.set(Math.sin(R3.camYawS),0,Math.cos(R3.camYawS));R3.airK=(R3.airK||0)+(((me.air&&me.airT>0.1)?1:0)-(R3.airK||0))*Math.min(1,dt*(me.air?2.6:3.5));const back=rig.back+R3.camBack+(cc.back||0)+(far?(tall?5:4.5):0)+(R3.bk||0)*(R3.f1cam&&!tall ? .54:1.1)+R3.airK*2.2+jk*(tall?2.4:3.2)+(R3.airH||0)*(tall?2.0:2.8);
+    const vw0=R3.countdown<=0.5?R3.camMode:"chase",far=vw0==="far",cc=me.racer.car.cam||{},dir=R3.tmpV4.set(Math.sin(R3.camYawS),0,Math.cos(R3.camYawS));R3.airK=(R3.airK||0)+(((me.air&&me.airT>0.1)?1:0)-(R3.airK||0))*Math.min(1,dt*(me.air?2.6:3.5));const back=chaseBack+R3.camBack+(cc.back||0)+(far?(tall?5:4.5):0)+(R3.bk||0)*(R3.f1cam&&!tall ? .54:1.1)+R3.airK*2.2+jk*(tall?2.4:3.2)+(R3.airH||0)*(tall?2.0:2.8);
     target=rigCache.target.copy(foc).addScaledVector(dir,-back);
     target.y+=rig.up+R3.camBack*0.3+(cc.up||0)+(far?2.2:0)-(R3.bk||0)*0.25+R3.airK*0.9+jk*1.3+(R3.airH||0)*2.3;
     target.y=Math.max(target.y,me.pos.y+rig.fl+(cc.up||0));
@@ -9925,7 +9921,6 @@ function gpNote(n){let d=R3.lastDeg+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*
 function gpPlaySong(){GPA.init();const s=window._gpSong||[];if(!s.length){toast("Collect some notes first!");return;}s.slice(0,64).forEach((n,i)=>GPA.box(GP_SCALE[n.d],i*0.22+Math.floor(i/8)*0.25));}
 function gpFinishFree(){R3.done=true;const got=R3.notesGot,tot=R3.notesTotal,tunes=Math.floor(got/8);const xp=10+Math.min(20,Math.floor(got/3));
   const w0=$("gp3");if(w0)w0.classList.add("done");GPA.play("fanfare");if(got>=tot*0.8&&typeof confetti==="function")confetti();
-  say("Trip complete! You collected "+got+" music notes.");
   let earned=0;if(P){earned=xp;P.xp+=xp;P.race=P.race||{};const prev=P.race[R3.C.id]||{};P.race[R3.C.id]=Object.assign({},prev,{notes:Math.max(got,prev.notes||0),date:today()});if(typeof markTodayPlanDone==="function")markTodayPlanDone("race","race");save();if(typeof syncProgress==="function")syncProgress("finish");}
   window._gpSong=R3.song.slice();
   const myR=R3;setTimeout(()=>{if(!R3||R3!==myR)return;GPA.stopEngine();const w=$("gp3");if(!w)return;w.insertAdjacentHTML("beforeend",'<div class="gp3-finish"><div class="fz-fin-t">Trip complete! 🎵</div><div class="fz-fin-s" style="font-size:1.25em;margin:8px 0">'+got+' of '+tot+' notes · '+tunes+' tune'+(tunes===1?'':'s')+' · '+gpFmt(R3.time)+(earned?' · +'+earned+' XP':'')+'</div><div class="btn-row" style="margin-top:12px"><button class="btn big" onclick="gpPlaySong()">▶ Play my song</button><button class="btn secondary big" onclick="startRace3D(\''+R3.C.id+'\')">Drive again 🔁</button><button class="btn secondary big" onclick="renderCircuits()">Routes 🗺️</button></div></div>');},1300);}
@@ -9935,7 +9930,6 @@ function gpFinish(){
   R3.done=true;gpBank();const place=R3.place;const skill=R3.sk.total;const bonus=Math.min(10,Math.floor(skill/2000));const xp=([0,30,20,10,5,5][place]||5)+bonus;
   const w0=$("gp3");if(w0)w0.classList.add("done");
   GPA.play(place<=3?"fanfare":"lap");if(place===1&&typeof confetti==="function")confetti();
-  say(place===1?"You win at "+R3.C.name+"! Horizon champion!":"You finished "+gpOrd(place)+". Great driving!");
   let earned=0;
   if(P){earned=xp;P.xp+=xp;P.race=P.race||{};const prev=P.race[R3.C.id]||{};P.race[R3.C.id]={time:prev.time&&prev.time<R3.time?prev.time:R3.time,place:Math.min(place,prev.place||9),skill:Math.max(skill,prev.skill||0),trap:Math.max(R3.trapBest,prev.trap||0),date:today()};
     if(place===1&&!P.trophies.some(t=>t.type==="race")&&typeof awardTrophy==="function")awardTrophy({type:"race",icon:"🏎️",label:"Grand Fable Champion",color:"#ff2d87",detail:"Won the Grand Fable Horizon race at "+R3.C.name+"."});if(typeof markTodayPlanDone==="function")markTodayPlanDone("race","race");save();if(typeof syncProgress==="function")syncProgress("finish");}
@@ -10101,7 +10095,7 @@ function renderOnline(msg){window.scrollTo(0,0);clearTimers();closeOverlay();sho
     +'<button class="gpn-act cy" id="gpnJoin" onclick="gpnJoinScreen()">Join room<small>Your friend tells you their code</small></button>'
     +'<p class="gpn-err" id="gpnErr">'+esc(msg||"")+'</p>'
     +'<p class="gpn-note">🔒 Only people you give the code to can join. There is no chat and no strangers. Up to 4 players, each on their own device. Rooms end by themselves after 30 minutes with nothing going on.</p>');
-  say("Race a friend.");gpnSweepMine();}
+  gpnSweepMine();}
 /* the room I made last time, if it was left behind by a crash or a closed tab: the rules let anyone remove a room idle for 30 min */
 function gpnRememberRoom(c){try{if(c)localStorage.setItem("gfgp_room",c+"|"+Date.now());else localStorage.removeItem("gfgp_room");}catch(e){}}
 async function gpnSweepMine(){let v=null;try{v=localStorage.getItem("gfgp_room");}catch(e){}if(!v)return;const q=v.split("|");if(Date.now()-(+q[1]||0)<31*60000)return;gpnRememberRoom(null);try{const F=await gpnConnect();await F.db.ref("rooms/"+q[0]).remove();}catch(e){}}
@@ -11093,7 +11087,7 @@ function gpFxChip(){const w=document.getElementById("gp3");if(!w||document.getEl
   c.style.cssText="position:absolute;left:50%;top:12%;transform:translateX(-50%) translateY(-6px);padding:6px 14px;border-radius:999px;background:rgba(20,20,34,.72);color:#fff;font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;z-index:30;backdrop-filter:blur(4px)";
   w.appendChild(c);requestAnimationFrame(()=>{c.style.opacity="1";c.style.transform="translateX(-50%)";});setTimeout(()=>{c.style.opacity="0";setTimeout(()=>c.remove(),300);},2000);if(window.__gp)window.__gp.fxChips=(window.__gp.fxChips||0)+1;}
 
-/* ===================== job 1215-2231-a37f: "Formula night street" (Formula cars, camera + speed feel, night Tokyo Bay) =====================
+/* ===================== job 1215-2231-a37f: "Formula night street" (Formula cars, camera + speed feel, night Fable Bay) =====================
    Every number lives in GP_F1. Night only runs when gpNightOn(C): Realistic look + a track flagged night2 + time option "night"
    (Race a friend: always night, no new room field). Off-path (sunset / other tracks / non-formula cars) renders like before. */
 const GP_F1={
@@ -11136,11 +11130,64 @@ function gpNightStars(T,scene){const N=GP_NIGHT.stars.n,R=GP_NIGHT.stars.r,P=new
     vertexShader:"attribute float aS;uniform float uPr;varying vec3 vC;varying float vA;void main(){vC=color;vA=smoothstep(0.05,0.25,normalize(position).y);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aS*uPr;gl_Position=projectionMatrix*mv;}",
     fragmentShader:"varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-0.5;float a=(1.0-smoothstep(0.2,0.5,length(q)))*vA;gl_FragColor=vec4(vC,a);}"});
   m.toneMapped=false;m.userData.lin=1;const pts=new T.Points(g,m);pts.frustumCulled=false;pts.renderOrder=-1;scene.add(pts);return pts;}
-/* ---------- T7 night trackside (Tokyo Bay, Realistic + Night): everything merged or instanced; daytime blocks are hidden, not deleted ---------- */
+/* ---------- T7 night trackside (Fable Bay, Realistic + Night): everything merged or instanced; daytime blocks are hidden, not deleted ---------- */
 const GP_NS={barrier:{h:1.1,off:0.4,uPerM:1/24,sector:250,col:0.95},fence:{y0:1.15,y1:4.3,lean:0.6,col:0x8a93ab},
-  lamp:{every:36,h:11,arm:2.6,head:"#eef4ff",halo:12,pool:0.40,poolR:13},tower:{n:50,minH:35,maxH:140,near:40,far:115},palms:64,canopy:{every:46,len:40},
-  words:[["GRAND FABLE GP","NIGHT GP"],["FABLE BAY","STAR LAP"],["SPIDER SPEED","KENTE AIR"],["NIGHT GP","GRAND FABLE GP"]],
-  rows:["#6b2fd0","#c2187a","#2fa8e0","#141a3a"],gantry:"GRAND FABLE NIGHT GP"};
+  lamp:{every:27,h:10,arm:3.7,head:"#eef4ff",halo:12,pool:0.23,poolR:12},tower:{n:96,minH:41,maxH:145,near:32,far:137},palms:104,canopy:{every:46,len:40},
+  words:[["GRAND FABLE GP","NIGHT GP"],["FABLE BAY","STAR LAP"],["LUMORA","VELUNE"],["NIGHT GP","GRAND FABLE GP"]],
+  rows:["#241850","#ae174f","#006a88","#101429"],gantry:"GRAND FABLE NIGHT GP"};
+// Alternating suites, service floors, setbacks and illuminated cornices.
+// The facade gets its own seed so window edits never move scenery.
+function gpNightFacade(kind){
+  return gpCanvasTex(256,768,(x,w,h)=>{
+    let seed=937+kind*7;
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    const trim=["#ffc268","#64dcff","#ff75bc"][kind];
+    x.fillStyle=["#38242a","#0b1a30","#211a31"][kind];x.fillRect(0,0,w,h);
+    for(let r=1;r<38;r++){
+      const y=r*20,on=rand()*.53+.14;
+      x.fillStyle="rgba(165,193,241,.17)";x.fillRect(0,y,w,2);
+      for(let j=0;j<16;j++){
+        const left=16*j+2,lit=rand()<on;
+        x.fillStyle=lit?(rand()>.22?["#ffcf89","#b2e4ff","#ffe5b7"][kind]:"#fff4df"):"#29364a";
+        x.globalAlpha=.43+.55*rand();x.fillRect(left,y+3,13,13);
+        x.fillStyle="#121729";x.fillRect(left+6,y+3,1,14);x.fillRect(left,y+11+rand()*4,13,3);
+      }
+      x.globalAlpha=1;
+      if(r%10===0){x.fillStyle="#0d1323";x.fillRect(0,y,w,18);x.fillStyle=trim;x.fillRect(0,y+3,w,2);}
+    }
+    x.shadowColor=trim;x.shadowBlur=8;x.fillStyle=trim;
+    for(let c=3;c<w;c+=kind===0?32:124)x.fillRect(c,0,3,h);
+    x.fillRect(0,6,w,5);x.fillRect(0,14,w,2);
+    if(kind!==0){
+      const word=kind===1?"LUMORA":"VELUNE";
+      x.fillStyle="#0b1027";x.fillRect(22,144,47,260);
+      x.fillStyle=trim;x.font="bold 34px sans-serif";x.textAlign="center";
+      [...word].forEach((letter,i)=>x.fillText(letter,46,182+i*40));
+    }
+  });
+}
+// Two layers of arched, feathered fronds. One alpha-tested instanced crown.
+function gpNightFronds(T,top){
+  const parts=[];
+  for(let k=0;k<15;k++){
+    const g=new T.PlaneGeometry(1,1,2,8),p=g.attributes.position,a=k*2.4;
+    for(let i=0;i<p.count;i++){
+      const t=.5-p.getY(i),x=p.getX(i),r=t*(3.15+k%3*.47);
+      const y=(k<9?1.6:4.1)*t-3*t*t-Math.abs(x)*.58;
+      p.setXYZ(i,top[0]+r*Math.cos(a)-x*Math.sin(a),top[1]+y,r*Math.sin(a)+x*Math.cos(a));
+    }
+    g.computeVertexNormals();parts.push({g});
+  }
+  const map=gpCanvasTex(128,256,x=>{
+    x.fillStyle="#899548";x.fillRect(62,0,4,248);
+    for(const s of [-1,1])for(let j=0;j<39;j++){
+      const y=j*6,b=s*60*Math.pow(Math.sin(Math.PI*(j+1)/41),.55);
+      x.fillStyle=["#4d7948","#698e46","#95a558","#376345"][j%4];
+      x.beginPath();x.moveTo(64,y);x.lineTo(64+b,y+20);x.lineTo(64+b*.45,y+14);x.lineTo(64,y+8);x.fill();
+    }
+  });
+  return {geo:gpMerge(T,parts),mat:new T.MeshLambertMaterial({map,color:0x78885f,alphaTest:.35,side:T.DoubleSide,emissive:0x081007})};
+}
 function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,lakeF,dummy,kap,lineX,runOut,railOff,inStands,standRanges,pitSide,wallR,poMat,ground,far,water,hide}=X;
   let rr=C.id.length*7919+13;const rnd=()=>{rr=(rr*16807)%2147483647;return (rr-1)/2147483646;};
   const out={objs:[],halo:null,pools:null,wheel:null,update:null},add=o=>{scene.add(o);out.objs.push(o);return o;},basic=(o)=>{const m=new T.MeshBasicMaterial(o);m.toneMapped=false;m.userData.lin=1;return m;};
@@ -11162,7 +11209,7 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
   {const v=[],uv=[],ix=[],H=GP_NS.barrier.h,vRow=r=>[1-(r+1)*RH/AH+0.003,1-r*RH/AH-0.003],vCap=[1-AH/AH+0.004,32/AH-0.01];let n=0;
     [-1,1].forEach(side=>{let d=0;for(let i=0;i<M;i++){const j=wrapI(i+1),s0=samples[i],s1=samples[j],seg=s0.pos.distanceTo(s1.pos);if(!segOK(i,side)){d+=seg;continue;}
       const o0=offAt(side,i),o1=offAt(side,j),a=s0.pos.clone().addScaledVector(s0.nor,side*o0),b=s1.pos.clone().addScaledVector(s1.nor,side*o1),ya=groundAt(a.x,a.z),yb=groundAt(b.x,b.z);
-      const row=(Math.floor(d/GP_NS.barrier.sector)+(side>0?1:3))%4,[v0,v1]=vRow(row),u0=d*GP_NS.barrier.uPerM,u1=(d+seg)*GP_NS.barrier.uPerM;
+      const row=(Math.floor(d/GP_NS.barrier.sector)+(side>0?1:3))%4,[v0,v1]=vRow(row),u0=-side*d*GP_NS.barrier.uPerM,u1=-side*(d+seg)*GP_NS.barrier.uPerM;
       v.push(a.x,ya,a.z,a.x,ya+H,a.z,b.x,yb,b.z,b.x,yb+H,b.z);uv.push(u0,v0,u0,v1,u1,v0,u1,v1);ix.push(n,n+2,n+1,n+1,n+2,n+3);n+=4;
       // cap: a flat white strip on top, 0.3 m wide
       const na=s0.nor.clone().multiplyScalar(side*0.16),nb=s1.nor.clone().multiplyScalar(side*0.16);
@@ -11170,7 +11217,13 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
     const m=basic({map:atl,side:T.DoubleSide,color:new T.Color(GP_NS.barrier.col,GP_NS.barrier.col,GP_NS.barrier.col)});add(new T.Mesh(g,m)).userData.ns="barrier";}
   // 4) catch fence over the barrier (alpha-tested mesh + leaning top), posts every ~6 m; skipped at the stands and where a run-off fence already stands
-  {const ft=gpCanvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(215,222,235,.9)";x.lineWidth=1.6;for(let k=0;k<=w;k+=8){x.beginPath();x.moveTo(k,0);x.lineTo(k,h);x.stroke();x.beginPath();x.moveTo(0,k);x.lineTo(w,k);x.stroke();}},true);
+  {const ft=gpCanvasTex(128,128,(x,w,h)=>{
+      x.strokeStyle="#abb8c4";x.lineWidth=1.3;
+      for(let j=-128;j<=128;j+=16){
+        x.beginPath();x.moveTo(j,0);x.lineTo(j+128,128);x.moveTo(j,128);x.lineTo(j+128,0);x.stroke();
+      }
+      x.fillStyle="#dee2ef";x.fillRect(0,0,w,3);x.fillRect(0,64,w,2);
+    },true);
     const v=[],uv=[],ix=[],posts=[],F=GP_NS.fence;let n=0;const pStep=Math.max(2,Math.round(6/ds));
     [-1,1].forEach(side=>{let d=0;for(let i=0;i<M;i++){const j=wrapI(i+1),s0=samples[i],s1=samples[j],seg=s0.pos.distanceTo(s1.pos);if(!segOK(i,side)||runOut[i]===side){d+=seg;continue;}
       const o0=offAt(side,i)+0.05,o1=offAt(side,j)+0.05,a=s0.pos.clone().addScaledVector(s0.nor,side*o0),b=s1.pos.clone().addScaledVector(s1.nor,side*o1),ya=groundAt(a.x,a.z),yb=groundAt(b.x,b.z),u0=d*0.5,u1=(d+seg)*0.5;
@@ -11179,14 +11232,14 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
       v.push(a.x,ya+F.y1,a.z,a.x+la.x,ya+F.y1+0.6,a.z+la.z,b.x,yb+F.y1,b.z,b.x+lb.x,yb+F.y1+0.6,b.z+lb.z);uv.push(u0,0,u0,0.42,u1,0,u1,0.42);ix.push(n,n+2,n+1,n+1,n+2,n+3);n+=4;
       if(i%pStep===0)posts.push([a.x,ya,a.z,Math.atan2(s0.tan.x,s0.tan.z),side]);d+=seg;}});
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
-    const fm=new T.MeshBasicMaterial({map:ft,transparent:true,alphaTest:0.3,side:T.DoubleSide,depthWrite:false,color:GP_NS.fence.col});fm.userData.lin=1;ft.wrapS=ft.wrapT=T.RepeatWrapping;add(new T.Mesh(g,fm));
+    const fm=new T.MeshBasicMaterial({map:ft,transparent:true,alphaTest:0.14,side:T.DoubleSide,depthWrite:false,color:GP_NS.fence.col});fm.userData.lin=1;ft.wrapS=ft.wrapT=T.RepeatWrapping;add(new T.Mesh(g,fm));
     if(posts.length){const pg=new T.CylinderGeometry(0.06,0.07,F.y1+0.6,6);pg.translate(0,(F.y1+0.6)/2,0);const pm=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:0x4c525e}),posts.length);
       posts.forEach((p,k)=>{dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();pm.setMatrixAt(k,dummy.matrix);});add(pm);}}
   // 5) street-lamp masts with cool heads, a soft halo cloud (one Points draw) and light pools on the asphalt (one instanced draw)
   const haloP=[];{const L5=GP_NS.lamp,step=Math.max(4,Math.round(L5.every/ds)),list=[];
     for(let i=0,k=0;i<M;i+=Math.round(step/2),k++){const side=k%2?1:-1;if(inStands(i))continue;const s=samples[i],off=offAt(side,i)+1.0,p=s.pos.clone().addScaledVector(s.nor,side*off),dir=s.nor.clone().multiplyScalar(side);
       list.push({x:p.x,y:groundAt(p.x,p.z),z:p.z,th:Math.atan2(-dir.z,dir.x),hx:p.x-dir.x*(L5.arm-0.2),hz:p.z-dir.z*(L5.arm-0.2),ry:s.pos.y,px:s.pos.x+s.nor.x*side*(off-L5.arm-1.8),pz:s.pos.z+s.nor.z*side*(off-L5.arm-1.8)});}
-    const mg=gpBoxesGeo(T,[[0.2,L5.h,0.2,0,L5.h/2,0],[L5.arm,0.14,0.14,-L5.arm/2,L5.h-0.08,0],[0.5,0.1,0.1,0.2,L5.h-0.6,0]]),hg=new T.BoxGeometry(1.0,0.16,0.48);hg.translate(-L5.arm+0.2,L5.h-0.24,0);
+    const mg=gpBoxesGeo(T,[[0.2,L5.h,0.2,0,L5.h/2,0],[L5.arm,0.14,0.14,-L5.arm/2,L5.h-0.08,0],[0.5,0.1,0.1,0.2,L5.h-0.6,0]]),hg=new T.BoxGeometry(1.45,0.24,0.82);hg.translate(-L5.arm+0.2,L5.h-0.24,0);
     const mm=new T.InstancedMesh(mg,new T.MeshLambertMaterial({color:0x3c414b}),list.length),hm=new T.InstancedMesh(hg,basic({color:new T.Color(L5.head)}),list.length);
     list.forEach((q,k)=>{dummy.position.set(q.x,q.y,q.z);dummy.rotation.set(0,q.th,0);dummy.scale.set(1,1,1);dummy.updateMatrix();mm.setMatrixAt(k,dummy.matrix);hm.setMatrixAt(k,dummy.matrix);haloP.push(q.hx,q.y+L5.h-0.3,q.hz,L5.halo);});
     add(mm);add(hm);
@@ -11194,16 +11247,24 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
     const pg=new T.PlaneGeometry(L5.poolR*2,L5.poolR*1.5);pg.rotateX(-Math.PI/2);const pm=new T.InstancedMesh(pg,poMat(basic({map:pt,color:new T.Color("#ffe7c7"),transparent:true,opacity:L5.pool,depthWrite:false,blending:T.AdditiveBlending})),list.length);
     list.forEach((q,k)=>{dummy.position.set(q.px,q.ry+0.06,q.pz);dummy.rotation.set(0,q.th,0);dummy.scale.set(1,1,1);dummy.updateMatrix();pm.setMatrixAt(k,dummy.matrix);});pm.renderOrder=1;out.pools=add(pm);}
   // 6) lit towers close to the track: warm gold hotel, cool glass, cream tower with a glowing crown (3 instanced draws)
-  {const TW=GP_NS.tower,mkTex=(kind)=>gpCanvasTex(128,256,(x,w,h)=>{if(kind===0){x.fillStyle="#5a3c1a";x.fillRect(0,0,w,h);for(let c=0;c<8;c++){x.fillStyle="rgba(255,206,120,"+(0.75+0.25*((c*37)%7)/7).toFixed(2)+")";x.fillRect(c*16+3,0,9,h);}for(let r=0;r<h;r+=10){x.fillStyle="rgba(60,36,10,.55)";x.fillRect(0,r,w,2);}}
-      else if(kind===1){x.fillStyle="#16223a";x.fillRect(0,0,w,h);for(let r=4;r<h;r+=8)for(let c=3;c<w;c+=8){const on=((r*13+c*7)%11)<5;x.fillStyle=on?"rgba(190,215,255,.95)":"rgba(40,60,95,.9)";x.fillRect(c,r,5,5);}}
-      else{x.fillStyle="#7c7260";x.fillRect(0,0,w,h);for(let r=24;r<h;r+=9)for(let c=4;c<w;c+=10){const on=((r*3+c*5)%9)<6;x.fillStyle=on?"rgba(255,226,170,.95)":"rgba(70,60,48,.9)";x.fillRect(c,r,6,5);}x.fillStyle="#ffe9b8";x.fillRect(0,4,w,14);}});
+  {const TW=GP_NS.tower;
     const kinds=[[0,"#ffcf80"],[1,"#9fc4ff"],[2,"#ffd9a0"]],spots=[[],[],[]];let tries=0;
     while(spots[0].length+spots[1].length+spots[2].length<TW.n&&tries++<1500){const i=Math.floor(rnd()*M),side=rnd()<0.5?-1:1,s=samples[i],off=W+TW.near+rnd()*(TW.far-TW.near),x=s.pos.x+s.nor.x*side*off,z=s.pos.z+s.nor.z*side*off;
       const nn=nearest(x,z);if(nn[1]<W+TW.near-4||inStands(nn[0])||lakeF(x,z)>0.02)continue;if(spots.some(L=>L.some(q=>Math.hypot(q[0]-x,q[2]-z)<26)))continue;
       const hgt=TW.minH+Math.pow(rnd(),1.6)*(TW.maxH-TW.minH),wd=16+rnd()*14,dp=16+rnd()*14;spots[Math.floor(rnd()*3)].push([x,groundAt(x,z)-1,z,wd,hgt,dp,Math.atan2(s.tan.x,s.tan.z)]);}
-    kinds.forEach(([kd,em],q)=>{const L6=spots[q];if(!L6.length)return;const tx=mkTex(kd),m=new T.MeshLambertMaterial({map:tx,emissive:new T.Color(em),emissiveMap:tx,emissiveIntensity:0.95});
+    kinds.forEach(([kd,em],q)=>{const L6=spots[q];if(!L6.length)return;const tx=gpNightFacade(kd),m=new T.MeshLambertMaterial({map:tx,color:0x61677b,emissive:new T.Color(em),emissiveMap:tx,emissiveIntensity:1.12});
       const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,L6.length);L6.forEach((t,k)=>{dummy.position.set(t[0],t[1]+t[4]/2,t[2]);dummy.rotation.set(0,t[6],0);dummy.scale.set(t[3],t[4],t[5]);dummy.updateMatrix();im.setMatrixAt(k,dummy.matrix);
-        if(kd===2)haloP.push(t[0],t[1]+t[4]+2,t[2],16);});add(im);});
+        if(kd===2)haloP.push(t[0],t[1]+t[4]+2,t[2],16);});add(im);
+      const cap=gpBoxesGeo(T,[[1.015,.24,1.015,0,0,0],[.78,.18,.78,0,4,0],[.62,.14,.62,0,7,0]]);
+      const crown=new T.InstancedMesh(cap,basic({color:new T.Color(em)}),L6.length);
+      const roof=new T.InstancedMesh(gpBoxesGeo(T,[[.77,4,.77,0,2,0],[.6,3,.6,0,5.5,0]]),new T.MeshLambertMaterial({color:0x283344}),L6.length);
+      L6.forEach((t,k)=>{
+        dummy.position.set(t[0],t[1]+t[4],t[2]);dummy.rotation.set(0,t[6],0);
+        dummy.scale.set(t[3],.5+(k%5)*.38,t[5]);dummy.updateMatrix();
+        crown.setMatrixAt(k,dummy.matrix);roof.setMatrixAt(k,dummy.matrix);
+      });
+      add(roof);add(crown);
+    });
     out.towers=spots.reduce((a,b)=>a+b.length,0);}
   // 7) long lit canopies / pit-style blocks along the straights (one instanced draw)
   {const ct=gpCanvasTex(256,64,(x,w,h)=>{x.fillStyle="#2b2f38";x.fillRect(0,0,w,h);x.fillStyle="#ffd58a";x.fillRect(0,6,w,7);x.fillStyle="rgba(255,214,150,.75)";for(let c=6;c<w;c+=22)x.fillRect(c,24,14,30);x.fillStyle="#1a1d24";x.fillRect(0,h-6,w,6);});
@@ -11211,12 +11272,18 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
     if(list.length){const m=new T.MeshLambertMaterial({map:ct,emissive:new T.Color("#ffcf90"),emissiveMap:ct,emissiveIntensity:0.9});const im=new T.InstancedMesh(new T.BoxGeometry(8,5,GP_NS.canopy.len),m,list.length);
       list.forEach((q,k)=>{dummy.position.set(q[0],q[1]+2.5,q[2]);dummy.rotation.set(0,q[3],0);dummy.scale.set(1,1,1);dummy.updateMatrix();im.setMatrixAt(k,dummy.matrix);});add(im);}}
   // 8) palms behind the fence (trunks + crowns, 2 draws), crowns lifted a little so they read against the dark sky
-  {const PG=gpPalmGeos(T),list=[];let tries=0;while(list.length<GP_NS.palms&&tries++<900){const i=Math.floor(rnd()*M);if(inStands(i))continue;const side=rnd()<0.5?-1:1,s=samples[i],off=offAt(side,i)+3+rnd()*5,x=s.pos.x+s.nor.x*side*off,z=s.pos.z+s.nor.z*side*off;
-      if(lakeF(x,z)>0.02||nearest(x,z)[1]<W+3)continue;list.push([x,groundAt(x,z),z,1.5+rnd()*0.7,rnd()*6.28]);}
-    const tm=new T.InstancedMesh(PG.trunk,new T.MeshLambertMaterial({color:0x5a4632}),list.length),cm=new T.InstancedMesh(PG.crown,new T.MeshLambertMaterial({color:0x2f8a46,emissive:new T.Color(0x0f3a1c),side:T.DoubleSide}),list.length);
+  {const PG=gpPalmGeos(T),fronds=gpNightFronds(T,PG.top),list=[];let tries=0;while(list.length<GP_NS.palms&&tries++<900){const i=Math.floor(rnd()*M);if(inStands(i))continue;const side=rnd()<0.5?-1:1,s=samples[i],off=offAt(side,i)+3+rnd()*5,x=s.pos.x+s.nor.x*side*off,z=s.pos.z+s.nor.z*side*off;
+      if(lakeF(x,z)>0.02||nearest(x,z)[1]<W+3)continue;list.push([x,groundAt(x,z),z,1.05+rnd()*0.7,rnd()*6.28]);}
+    const tm=new T.InstancedMesh(PG.trunk,new T.MeshLambertMaterial({color:0x5a4632}),list.length),cm=new T.InstancedMesh(fronds.geo,fronds.mat,list.length);
     list.forEach((q,k)=>{dummy.position.set(q[0],q[1],q[2]);dummy.rotation.set(0,q[4],0);dummy.scale.set(q[3],q[3],q[3]);dummy.updateMatrix();tm.setMatrixAt(k,dummy.matrix);cm.setMatrixAt(k,dummy.matrix);});add(tm);add(cm);}
   // 9) main straight: magenta LED strip along both pit/stand walls + floodlight halos over the stands
-  {const led=basic({color:new T.Color("#ff2fb0")}),SR0=standRanges[0][0]-M,SR1=standRanges[1][1];[-1,1].forEach(side=>{const m=wallR(SR0,SR1,W+2.36,side,0.72,1.0,led,0.1);out.objs.push(m);});
+  {const led=basic({color:new T.Color("#ff467f")}),SR0=standRanges[0][0]-M,SR1=standRanges[1][1];[-1,1].forEach(side=>{const m=wallR(SR0,SR1,W+2.36,side,0.86,1.0,led,0.1);out.objs.push(m);});
+    // Lighting rails mark the grandstand canopy and pit roof above the crowd.
+    for(const side of [-1,1]){
+      const stand=side!==pitSide,y=stand?15.6:8.4;
+      const strip=wallR(SR0,SR1,W+(stand?11.9:15.9),side,y,y+.22,basic({color:stand?0xffdb99:0x77eaff,side:T.DoubleSide}),.1);
+      out.objs.push(strip);
+    }
     for(let i=SR0;i<=SR1;i+=Math.max(6,Math.round(22/ds))){const s=samples[wrapI(i)];[-1,1].forEach(side=>{const p=s.pos.clone().addScaledVector(s.nor,side*(W+(side===-pitSide?18:14)));haloP.push(p.x,s.pos.y+(side===-pitSide?17:9),p.z,14);});}}
   // 10) neon gantries over the track (posts: one draw, signs: one draw)
   {const tex=gpCanvasTex(1024,128,(x,w,h)=>{x.fillStyle="#141a3a";x.fillRect(0,0,w,h);x.strokeStyle="#ff2fb0";x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle="#2fd3f0";x.fillRect(16,h-22,w-32,5);
