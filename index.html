@@ -8877,7 +8877,7 @@ function gpBoxesGeo(T,L){const P=[],N=[];L.forEach(b=>{const[w,h,d,cx,cy,cz]=b,x
   fa(0,0,1,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,-1,1],[1,1,1],[-1,1,1]]);fa(0,0,-1,[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,-1,-1],[-1,1,-1],[1,1,-1]]);fa(1,0,0,[[1,-1,1],[1,-1,-1],[1,1,-1],[1,-1,1],[1,1,-1],[1,1,1]]);fa(-1,0,0,[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,-1,-1],[-1,1,1],[-1,1,-1]]);fa(0,1,0,[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,1],[1,1,-1],[-1,1,-1]]);});
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));return g;}
 /* chase framing (job 1108-0900): car low and centred, horizon near 40% from the top. Upright phones sit a little further back and higher. */
-function gpChaseRig(tall,car){const t=car&&car.type;if(t==="bike")return Object.assign({},GP_BIKE_CAM[tall?"tall":"wide"]);   // job 1118: the bike gets its own lower, closer lens so it is big and its lean reads against a level horizon
+function gpChaseRig(tall,car){const t=car&&car.type;if(t==="bike")return Object.assign({},GP_BIKE_CAM[tall?"tall":"wide"]);if(!tall&&gpIsF1(car))return Object.assign({},GP_F1.cam);   // job 1215-2231: low centred Formula chase rig (upright phones keep theirs)   // job 1118: the bike gets its own lower, closer lens so it is big and its lean reads against a level horizon
   const h=t==="truck"?1.9:(t==="suv"?0.9:0),r=tall?{back:7.2,up:3.7,ahead:9,ly:1.15,fl:3.4}:{back:6.32,up:2.22,ahead:12,ly:0.04,fl:1.4};r.back+=h;r.up+=h*0.3;return r;}
 const GP_BIKE_CAM={tall:{back:5.6,up:2.8,ahead:9,ly:1.0,fl:2.5,fov:68},wide:{back:4.2,up:1.9,ahead:13,ly:0.45,fl:1.2}};   // tall: a longer lens than the cars' 76 deg, so the road just in front of the camera is not stretched (it looked blurry)
 /* the cockpit: roof edge + mirror, A-pillars, a carbon dash, a wheel that turns with the steering, and a digital display
@@ -9756,7 +9756,7 @@ function gpSpeedFx(spd,drift){const cv=R3.fx;if(!cv)return;const x=cv.getContext
 }
 function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R.cenv=gpCarEnv(R.T,R.renderer,R.fzSky,R.C,R.L0,R.sunDir,R.band,sm&&sm.uniforms&&sm.uniforms.top?sm.uniforms.top.value:null);gpCarEnvApply();}   /* car reflection map: built on the first drawn frame (built during race set-up, PMREM came out black) */
 
-  const me=R3.me,T=R3.T;
+  const me=R3.me,T=R3.T;if(R3.f1cam==null)R3.f1cam=!me.bike&&(!!R3.night||gpIsF1(me.racer.car));   // job 1215-2231: Formula camera + blur (formula cars anywhere, any car on the night track)
   const rigCache=R3.rigCache||(R3.rigCache={wide:gpChaseRig(false,me.racer.car),tall:gpChaseRig(true,me.racer.car),
     tangent:new T.Vector3(),focus:new T.Vector3(),target:new T.Vector3(),look:new T.Vector3(),aim:new T.Vector3(),behind:new T.Vector3()});
   const tan=R3.curve.getTangentAt(me.t,rigCache.tangent).normalize();const flat=R3.tmpV2.set(tan.x,0,tan.z).normalize();
@@ -9772,7 +9772,7 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
     if(jt){R3.camYaw+=gpWrapAng(tgtYaw-R3.camYaw)*Math.min(1,dt*3.2);R3.camYawV=0;}else{// Trail the initial turn, then tighten the spring as the heading gap grows.
       const gap=Math.abs(gpWrapAng(R3.camYaw-tgtYaw));
       const w=(me.drift?3.8:4.2)+1.8*Math.min(1,gap/0.42),c1=gpWrapAng(R3.camYaw-tgtYaw),c2=R3.camYawV+w*c1,E=Math.exp(-w*dt);R3.camYaw=tgtYaw+(c1+c2*dt)*E;R3.camYawV=(c2-w*(c1+c2*dt))*E;}
-    R3.camYaw=gpWrapAng(R3.camYaw);{const M=0.38,L=gpWrapAng(R3.camYaw-tgtYaw),w=gpWrapAng(tgtYaw+M*Math.tanh(L/M));if(R3.camYawS==null||jt)R3.camYawS=w;else{const d=gpWrapAng(w-R3.camYawS),m=1.8*dt;R3.camYawS=gpWrapAng(R3.camYawS+Math.max(-m,Math.min(m,d)));}}   // the lens turns at a capped rate, so a knock against a wall cannot snap the view
+    R3.camYaw=gpWrapAng(R3.camYaw);{const M=R3.f1cam?GP_F1.lagM:0.38,L=gpWrapAng(R3.camYaw-tgtYaw),w=gpWrapAng(tgtYaw+M*Math.tanh(L/M));if(R3.camYawS==null||jt)R3.camYawS=w;else{const d=gpWrapAng(w-R3.camYawS),m=1.8*dt;R3.camYawS=gpWrapAng(R3.camYawS+Math.max(-m,Math.min(m,d)));}}   // the lens turns at a capped rate, so a knock against a wall cannot snap the view
     R3.camX+=(me.x-R3.camX)*(1-Math.exp(-dt*3.8));
     const pull=tall||me.bike?1.15:0.22;
     R3.camBack+=(Math.max(0,spd)*pull-R3.camBack)*(1-Math.exp(-dt*2.4));
@@ -9786,7 +9786,7 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
       if(R3.camYs==null)R3.camYs=want;R3.camYs+=(want-R3.camYs)*Math.min(1,dt*(me.jet?6:(me.air?(R3.dp?9:4.5):8)));target.y=Math.max(R3.camYs,gy+1.2);}
     look=rigCache.look.copy(foc).addScaledVector(jt?dir:rigCache.aim.set(tan.x*0.42+dir.x*0.58,tan.y,tan.z*0.42+dir.z*0.58),rig.ahead+jk*8);
     look.y+=rig.ly+(cc.up||0)*0.45-(jt&&jt.pitch?jt.pitch*5:0)*jk-(R3.airH||0)*Math.min(7,(R3.airHm||0)*0.55);
-    R3.camPos.copy(target);const cm=window.__gp.cam;cm.lagDeg=gpWrapAng(R3.camYawS-roadYaw)*57.3;cm.back=back;}
+    R3.camPos.copy(target);const cm=window.__gp.cam;cm.lagDeg=gpWrapAng(R3.camYawS-roadYaw)*57.3;cm.back=back;R3.camLag=gpWrapAng(R3.camYawS-roadYaw);}
   const vw=R3.countdown<=0.5?R3.camMode:"chase",cmode=vw==="far"?"chase":vw;if(cmode!=="chase"){me.g.updateMatrixWorld(true);   // bumper: low on the nose; hood: above the bonnet (car visible); cockpit: driver's eye. All ride the car's heading (not its body roll)
     const GD=GP_GLB[me.racer.car.id]||{},E=GD.eye||[0,1.04,-0.35],nz=GD.nose||(me.S.len/2),rY=GD.roofY||1.1;
     if(cmode==="bumper"){const by=Math.max(0.62,(GD.ride||0.1)+0.48);R3.camPos.copy(me.g.localToWorld(R3.tmpV3.set(0,by,Math.max(2.5,nz+0.1))));look=me.g.localToWorld(new T.Vector3(0,by-0.12,30));}
@@ -9801,10 +9801,10 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
   if(R3.shake>0){R3.shake=Math.max(0,R3.shake-dt*1.7);const a=cmode==="chase"?0:R3.shake*R3.shake*0.6,tt=performance.now()/1000;R3.camera.position.y+=Math.sin(tt*57)*a;R3.camera.position.x+=Math.sin(tt*43+1.3)*a*0.6;R3.camera.position.z+=Math.cos(tt*39)*a*0.6;}   // short landing shake only
   if(cmode!=="chase"&&R3.fz&&R3.countdown<=0&&!window.__gpCam){const k=Math.max(0,spd-0.84)*0.05+(R3.bk||0)*0.03+((Math.abs(me.x)>1.04&&!me.air&&!me.jet)?0.028*Math.min(1,spd*2):0);if(k>0.0005){const tt=(R3.simT!=null?R3.simT:performance.now()/1000);R3.camera.position.y+=Math.sin(tt*61)*k*0.5;R3.camera.position.x+=Math.sin(tt*47+2.1)*k*0.35;}}   // the road buzzing through the camera at top speed, on BOOST and on the rough verge - centimetres, never a wobble
   R3.karts.forEach(k=>{if(k.player)return;const fwd=(k.pos.x-R3.camPos.x)*flat.x+(k.pos.z-R3.camPos.z)*flat.z;const vis=fwd>2.4&&!k.netGone;if(k.g.visible!==vis)k.g.visible=vis;});   // a solid car until it passes the camera (an opacity fade made rivals see-through)
-  R3.camera.lookAt(look);
+  R3.camera.lookAt(look);gpF1Roll(dt,cmode,me);
   if(R3.jetK>0.01&&me.jet&&me.jet.roll)R3.camera.rotateZ(-me.jet.roll*0.22*R3.jetK);   // the chase plane leans with him
   if(cmode!=="chase"&&me.trick&&me.trick.k==="roll"&&!window.__gpCam)R3.camera.rotateZ(gpTrickAngle(me).a);   // from inside the car a barrel roll turns the whole world
-  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:53):66))+R3.fovK*(tall?8:(cmode==="chase"?11:7))+R3.bk*(tall?7:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
+  R3.fovK=(R3.fovK||0)+(Math.max(0,Math.min(1,(spd-0.23)/0.67))-(R3.fovK||0))*(1-Math.exp(-dt*4.2));R3.bk=(R3.bk||0)+((me.boostT>0?1:0)-(R3.bk||0))*Math.min(1,dt*(me.boostT>0?7:2.2));const fovT=(tall?(cmode==="chase"?(me.bike?GP_BIKE_CAM.tall.fov:76):78):(cmode==="chase"?(me.bike?58:(R3.f1cam?GP_F1.fov.base:53)):66))+R3.fovK*(tall?8:(cmode==="chase"?(R3.f1cam&&!me.bike?GP_F1.fov.gain:11):7))+R3.bk*(tall?7:9)+(R3.jetK||0)*(tall?3:5);R3.fov=fovT;if(Math.abs(R3.camera.fov-fovT)>0.01){R3.camera.fov=fovT;R3.camera.updateProjectionMatrix();}   // eases wider with speed (no jumps)
   R3.sky.position.copy(R3.camera.position);if(R3.band)R3.band.position.set(R3.camera.position.x,R3.band.userData.y,R3.camera.position.z);R3.glare.position.copy(R3.camera.position).addScaledVector(R3.sunDir,1500);
   if(gpBakeFrame(me)){}else{R3.sun.position.copy(me.pos).add(R3.sunOff);R3.sun.target.position.copy(me.pos);if(me.jet){const dh=me.pos.y-me.ry;R3.sun.position.y-=dh;R3.sun.target.position.y-=dh;}R3.sun.target.updateMatrixWorld();}
   if(R3.dp)gpDeepRender(dt);
@@ -10428,10 +10428,12 @@ function gpFzInit(T,renderer,phone){try{
 }catch(e){R3.fz=null;}}
 function gpFzRender(dt,spd,cmode){const R=R3,F=R.fz,r=R.renderer;
   if(!F||!F.on){r.render(R.scene,R.camera);return;}
-  const me=R.me,bk=R.bk||0,want=R.countdown>0?0:Math.max(0,Math.min(1,(spd-0.49)/0.51))*0.18+bk*0.23+(me.jet?0.12:0);
-  F.blur+=(want-F.blur)*Math.min(1,dt*4);const U=F.mat.uniforms;U.uBlur.value=window.__gpNoBlur?0:F.blur;U.uBoost.value=bk;U.uT.value=(R.frameN||0)%97;
+  const me=R.me,bk=R.bk||0,f1=R.f1cam&&cmode==="chase",want=(R.countdown>0||gpFx()==="off")?0:Math.max(0,Math.min(1,(spd-0.49)/0.51))*(f1?GP_F1.blur.want:0.18)+bk*0.23+(me.jet?0.12:0);   // job 1215-2231: Quality Low = no speed blur
+  F.blur+=(want-F.blur)*Math.min(1,dt*4);const U=F.mat.uniforms;U.uBlur.value=window.__gpNoBlur?0:F.blur;if(window.__gp)window.__gp.blur=+U.uBlur.value.toFixed(3);U.uBoost.value=bk;U.uT.value=(R.frameN||0)%97;
   if(me.bike&&cmode==="chase"){const v=R.tmpFz||(R.tmpFz=new R.T.Vector3());v.copy(me.pos);v.y+=0.7*GP_BIKE.sc;v.project(R.camera);   // job 1118: the blur's clear centre sits ON the bike (it drifts off-centre in bends) and the road under it streaks less
     U.uC.value.set(Math.max(0.35,Math.min(0.65,(v.x+1)/2)),Math.max(0.25,Math.min(0.5,(v.y+1)/2)));U.uFg.value=0.45;U.uIn.value=0.06;}
+  else if(f1&&R.camera.aspect>=1){const v=R.tmpFz||(R.tmpFz=new R.T.Vector3());v.copy(me.pos);v.y+=0.55;v.project(R.camera);   // Formula chase: the clear centre sits on the car, the road under it stays crisp, barriers streak
+    U.uC.value.set(Math.max(0.38,Math.min(0.62,(v.x+1)/2)),Math.max(0.28,Math.min(0.5,(v.y+1)/2)));U.uFg.value=0.5;U.uIn.value=GP_F1.blur.inR;}
   else{U.uC.value.set(0.5,cmode==="chase"?(R.camera.aspect<1?0.36:0.4):0.5);U.uFg.value=0.86;U.uIn.value=cmode==="chase"?0.078:0.035;}
   r.setRenderTarget(F.rt);r.render(R.scene,R.camera);if(R.pfx&&R.pfx.bloom&&U.uBloom.value>0){r.setRenderTarget(R.pfx.bloom.rt);r.render(R.pfx.bloom.sc,F.cam);}r.setRenderTarget(null);r.render(F.scene,F.cam);}
 /* ---------- Japan Countryside: zones village / paddy / forest / sakura (from the route tags) ---------- */
@@ -10956,6 +10958,11 @@ function gpF1RainSprite(T,SM,q,body){const m=new T.SpriteMaterial({map:SM.glowTe
 function gpF1RainTick(kt,G){const s=G.rain,R=GP_F1.rain,t=(R3&&R3.simT)||0,night=!!(R3&&R3.night);
   const flash=((t*R.hz)%1)<R.on,on=!kt.lodFar&&(kt.brakeOn||(night&&flash));s.visible=on;
   if(on)s.material.opacity=kt.brakeOn?R.opBrake:R.op;}
+/* camera roll into corners (chase/far only, never in cockpit/bumper/hood, countdown, jet, tricks or the test lens), critically damped, capped */
+function gpF1Roll(dt,cmode,me){const R=R3,on=!!R.f1cam&&cmode==="chase"&&R.countdown<=0&&!me.jet&&!me.trick&&!window.__gpCam&&!((R.jetK||0)>0.01);
+  const want=on?-Math.max(-GP_F1.roll,Math.min(GP_F1.roll,(R.camLag||0)*0.5+(me.steerVis||0)*0.025)):0;
+  R.camRoll=(R.camRoll||0)+(want-(R.camRoll||0))*(1-Math.exp(-dt*GP_F1.rollK));if(!on&&Math.abs(R.camRoll)<1e-3)R.camRoll=0;
+  if(R.camRoll)R.camera.rotateZ(R.camRoll);const c=window.__gp&&window.__gp.cam;if(c){c.roll=+(R.camRoll*57.2958).toFixed(2);c.f1=!!R.f1cam;}}
 
 </script>
 <script>
