@@ -953,7 +953,7 @@ function gpPickRacer(id){gpPickCar(GP_CARS.some(c=>c.id===id)?id:"falcon");}
    four Chase Crew cars with slow-blinking roof lights come after you. No fail state, no sirens, no police, no damage: catch the Runner (get right
    up to it, or pass it) for stars. It is a sub-mode of Race: gpMode() stays "race"; the saved flag gpChase (default on) + the track's chase tag
    switch it on, so an older build reading the same save just starts a normal race. ---- */
-const GP_CHASE={start:260,roll:0.6,win:{gentle:0.55,normal:0.72,hard:0.82},hold:{gentle:1.0,normal:1.0,hard:1.0},keep:120,k:0.004,late:{gentle:0.8,normal:1.0,hard:1.015},far:0.86,
+const GP_CHASE={start:260,roll:0.6,win:{gentle:0.55,normal:0.72,hard:0.82},hold:{gentle:1.0,normal:1.0,hard:1.0},keep:120,k:0.004,late:{gentle:0.8,normal:1.0,hard:1.0},far:0.86,
   crew:["Crew Blue","Crew Amber","Crew Teal","Crew Rose"],crewGap:[0.55,0.85,1.2,1.55],gold:"#f5c518"};
 function gpChaseOn(C){return!!(C&&C.chase)&&gpMode()==="race"&&!(typeof GPN!=="undefined"&&GPN&&GPN.race)&&String(gpOpt("gpChase",1))!=="0";}
 function gpMode3(C){return gpChaseOn(C)?"chase":gpMode();}
@@ -1005,7 +1005,7 @@ function gpChaseCss(){if(document.getElementById("gpChaseCss"))return;const s=do
 .gp-chase .gpc-ct{font-size:11.5px;color:rgba(255,255,255,.78);margin-top:4px;min-height:0}.gp-chase .gpc-ct:empty{display:none}
 .gp-chase .gpc-ban{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%) scale(.9);opacity:0;font:900 30px system-ui;letter-spacing:.06em;color:#f5c518;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:opacity .2s,transform .2s}
 .gp-chase .gpc-ban.on{opacity:1;transform:translateX(-50%) scale(1)}
-@media (orientation:landscape) and (max-height:500px){.gp-chase{top:calc(env(safe-area-inset-top,0px) + 8px)}}
+@media (orientation:landscape) and (max-height:500px){.gp-chase{top:calc(env(safe-area-inset-top,0px) + 8px)}.gp-chase .gpc-ban{top:calc(100% + 66px)}}
 @media (prefers-reduced-motion:reduce){.gp-chase .gpc-ban{transition:none}}
 .fz-chase-fin{margin:8px auto 4px;max-width:420px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(10,14,22,.58);color:#fff;text-align:center;display:flex;flex-direction:column;gap:4px}
 .fz-chase-fin b{font:800 17px system-ui}.fz-chase-fin span{font:500 13px system-ui;color:rgba(255,255,255,.8)}

@@ -181,4 +181,35 @@ Tools: `~/staging/gfgp-chase-1216-tools`. These are copies of the 1216-1322 harn
 - Save-Data means no song download until Music is tapped On.
 - The race mute button mutes everything, as before.
 
+**Sims** (`~/staging/gfgp-chase-1216-media/sims/FINAL.md`, `EASY_FINISH.md`)
+- **Easy bot finished 30/30**, with 0 spins and 0 wall hits. It caught the Runner in every race, at 60% of the lap.
+- Normal decent and Normal kid each catch 3/5 (60%). Hard good catches 4/5 (80%, target 30-70%). Hard is on a knife edge: a late pace of 1.015 gave 0/5.
+- Plain Race on City Chase, mean place: Normal decent 3.4, Normal kid 3.6, Hard good 3.2, Easy sloppy 1.4.
+- Speed: top 299-336 mph. The mall averages 260-296 mph, with a slowest moment of 220 mph. Average lap speed is about 121% of the Grand Prix Circuit's.
+- Air only at the 2 ramps. The rival guard respawned nothing.
+- Rerun: `cd ~/staging/gfgp-chase-1216-tools; ./snap.sh NAME; ./chase.sh NAME TAG; python3 sumchase.py TAG`. For a balance tweak, use `tunecell.sh` / `racetune.sh`.
+
+**Frame rate** (`fps/FPS.md`). No physical iPad was tested.
+- WebKit iPad proxy (1180x820 DPR2): Low and High both 75-76 fps median at all 8 stops (grid, park, flyover, block turn, mall corridor, atrium, car park, rooftop). That is WebKit's ceiling on this Mac.
+- Full real-time lap: slowest second 75 on Low and 74 on High. High never stepped down.
+- Headless Chrome is rAF-capped at 12-16 fps here, both Low and High.
+- Draw calls go over the plan's budget at some stops (Low peaks at 402 at the flyover), and triangles are 290-450k. Neither moved the frame rate on the proxy. FPS.md lists what to cut if a real iPad struggles.
+
+**Browser checks** (all WebKit, muted, `--mute-audio` for Chrome, speech stubbed, 0 speech calls)
+- `music_wk.js` passes on phone + desktop against the preview: title tap starts music, one m4a per song, slider/Off/On/Next work, the race song is not saved, the countdown ducks the music, the loop wraps, and the music pauses when hidden.
+- `chase_route_wk.js` passes on phone, landscape phone and desktop: picker card, 3-mode showroom, 6 cars, Runner ahead, crew behind, lights, CAUGHT!, finish stars, the cz record saved, and the Lake Petal 5-rival regression.
+- `lz_music_wk.js`: in the Learning Zone build, music starts on the first tap, stops on the LZ home, and stays off with LZ sound off.
+- `saves_wk.js`: an old app save changes only xp, race (+chase record) and gpTrack. The same save in the LIVE build still starts a showroom race with 5 rivals.
+
+**Open / honest gaps**
+- Traffic cars render almost black in headless WebKit. This is the same as live City Circuit (dark baked vertex colours × dark paint, no env map in tests). It is a pre-existing look and was not changed.
+- Hard chase catch rate is 80% (target 30-70%).
+- Draw calls and triangles are over the plan's budgets (fps fine on the proxy). No physical iPad was tested.
+- `GP_CHASE` tuning was done with sim drivers only.
+- Menu mode chips on the track picker were NOT given a third "Chase" chip. Tapping the City Chase card follows the saved `gpChase` (default Chase), and the showroom has the 3-way switch.
+- The "pillar threading" bonus was not built (plan said so). The traffic near-miss gives points only (no nitro).
+- The underpass and tunnel are flat (see Track). City Chase is excluded from online rooms (`noOnline`).
+- Gemini songs' keys and tempos are not what was asked. Starhaven Run does not loop (it fades to the next song).
+- In a brand-new test browser the Learning Zone's own boot writes an empty `plz_v1`; the guard script doesn't catch that path. This is test-harness only, and none of this job's code writes plz keys.
+
 **Status: NOT shipped.** Branch `gfgp-formula-1215` also carries the unshipped 1216-1322 cornering + Grand Prix Circuit + Speedway 500. `sw.js` is not bumped. No pushes.
