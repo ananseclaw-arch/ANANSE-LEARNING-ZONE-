@@ -70,3 +70,12 @@ Added a shared streak texture for the wing and centre lamps in race3d.js and reg
 ## Follow-up 3 · Moving sparks
 
 Night sparks now stretch along their projected velocity relative to the car. Their size is capped at 36 render pixels. Uses the same particle pool and one draw. Inspect the first kerb beside the left rear tyre in light2/ → speed2/ and speed2.jpg. High 75 / 74.9, Low 75 / 74.9. Files changed are race3d.js and its inline copy. Next 4. resolve competing braking boards and repeated tower signs.
+
+## Follow-up 4 · Night circuit and verification
+
+Three facade atlases now give 12 window layouts and six fictional signs without extra tower draws. The night course only shows braking markers for the next major bend. Compare the adjacent 100 and 300 markers on the first turn in speed2/ with city2/ and city2.jpg. High 75 / 74.9, Low 74.95 / 74.9. Files changed are race3d.js and its inline copy. The combined original-to-current sheet is comparison2.jpg and proof.jpg shows each follow-up with the references.
+
+* long2.log, 25 one-second samples per setting with the same WebKit procedure above, recorded High 75 / 72.9 and Low 75 / 72.9. Both Easy simulations finished two laps with kerb feedback, finite speed and no speech. No connected physical iPad was available. These figures measure callback pacing on desktop WebKit.
+* chrome2.log, headless Chrome on Apple M4 Metal at DPR 1, nine samples each, recorded High auto 13.1 / 10.3 and Low 11.8 / 7.1. High reduced effects. No JS errors. In a separate isolated Low diagnostic, profile.log, callbacks stayed at 12–15 fps after disabling WebGL draws and 12–14 after cancelling the race loop. This Chrome session missed 40 even idle. The cause remains unconfirmed.
+* node --check race3d.js, python3 inline_lessons.py, python3 check.py, node test_gpn_names.js and git diff --check passed. Removing the embedded racer leaves index.html identical to 6befa62. No service worker change in the worktree.
+* Test the staging copy at http://100.67.118.60:10765/ using the settings at the top. Next 1. measure sustained Low on the target iPad including the ramp, 2. retest Chrome with normal foreground frame scheduling.
