@@ -777,7 +777,7 @@ function gpStop(){
     const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);ms.forEach(m=>{if(seen.has(m))return;seen.add(m);["map","emissiveMap","alphaMap"].forEach(k=>{if(m[k]&&!seen.has(m[k])){seen.add(m[k]);m[k].dispose();}});m.dispose();});});}catch(e){}
   try{if(R3.envRT)R3.envRT.dispose();}catch(e){}
   try{if(R3.post)R3.post.dispose();}catch(e){}
-  try{if(R3.fz)R3.fz.dispose();if(R3.fzSky)R3.fzSky.dispose();if(R3.cenv)R3.cenv.dispose();}catch(e){}
+  try{if(R3.wet)R3.wet.rt.dispose();if(R3.fz)R3.fz.dispose();if(R3.fzSky)R3.fzSky.dispose();if(R3.cenv)R3.cenv.dispose();}catch(e){}
   try{if(R3.pfx&&R3.pfx.bloom){R3.pfx.bloom.rt.dispose();R3.pfx.bloom.m.dispose();}if(R3.bake&&R3.renderer.shadowMap)R3.renderer.shadowMap.autoUpdate=true;}catch(e){}
   try{R3.renderer.dispose();R3.renderer.forceContextLoss();}catch(e){}
   R3=null;
@@ -2660,9 +2660,10 @@ function gpBuild(C){
   const T=THREE,canvas=$("gp3c"),UP=new T.Vector3(0,1,0);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
   renderer.info.autoReset=false;
-  const pr0=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(pr0);
+  const pr0=Math.min(window.devicePixelRatio||1,NIGHT?(gpFx()==="off"?1.15:1.65):2);renderer.setPixelRatio(pr0);
   if(T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;
-  if(!story){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;}
+  if(!story){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=NIGHT?1.03:0.95;
+    if(NIGHT)renderer.physicallyCorrectLights=true;}
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4);window._gpAniso=aniso;
   const scene=new T.Scene();
@@ -3189,6 +3190,7 @@ function gpBuild(C){
     sun,sky,band,glare,treeLight,sunDir,sunOff:sunDir.clone().multiplyScalar(170),envRT,smoke,dust,sparks,petals,skids,skidLife,skidFade,skN:0,dummy,setLights,setScreen,screenTxt:"",fov:60,pr:pr0,fpsT:0,fpsN:0,fps:0,lowT:0,shadowsOn:true,tmpV:new T.Vector3(),tmpV2:new T.Vector3(),tmpV3:new T.Vector3(),tmpV4:new T.Vector3(),camYaw:null,teleV:new T.Vector3(),teleShadow:new T.Vector3(),teleSprite:new T.Vector3(),UP,story,
     gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
   window.__gp={fz:!!R3.fz,fps:0,pr:pr0,shadows:true,playerWheelPhase:0,wheelPhase:0,playerSpeed:0,speed:0,wheelRadius:R3.me.wheelRadius,cameraFov:60,cameraOffsetFromCar:0,cameraOffset:0,cameraOffsetVector:{x:0,y:0,z:0},playerShadowWorldY:0,shadowY:0,bodyRoll:0,spriteBottomY:R3.me.pos.y,smokeCount:0,rendererCalls:0,renderCalls:0,wheelPatchDrawCalls:0,wheelPatchState:R3.me.pic?"sharp":"3d",wheelPatchVisible:false,wheelPatchFrame:R3.me.pic?R3.me.pic.frame:null,wheelPatchKind:R3.me.pic&&R3.me.pic.wheelPatch?R3.me.pic.wheelPatch.kind:"3d",phys:{slipDeg:0,steerIn:0,sv:0,drift:0,x:0,speed:0},cam:{}};gpBakeInit();gpToonInit();gpFxInit();gpCarEnvApply();
+  if(NIGHT&&gpFx()!=="off")R3.wet=gpWetMirror(R3,roadMat);
   // keyboard
   R3.kd=e=>{if(!R3)return;const k=e.key.toLowerCase();GPA.init();if(k==="escape"){renderCircuits();return;}if(k==="m"){gpToggleMute();return;}if(k==="c"){gpCycleCam();return;}if((k==="b"||k==="shift")&&!e.repeat){gpBoost();e.preventDefault();return;}if(k==="t"&&!e.repeat){gpTrick("spin",1);e.preventDefault();return;}if(k==="l"&&!e.repeat&&R3.me&&R3.me.jet){gpTrick("flip",1);e.preventDefault();return;}
     if(!e.repeat&&R3.me&&R3.me.air&&!R3.me.jet){if(k==="arrowleft")gpTrick("roll",-1);else if(k==="arrowright")gpTrick("roll",1);else if(k==="arrowup")gpTrick("flip",1);}R3.keys[k]=true;if(["arrowleft","arrowright","arrowdown","arrowup","shift"," "].includes(k))e.preventDefault();};
@@ -4297,7 +4299,7 @@ function gpRender(dt){if(R3&&R3.cenvWant){R3.cenvWant=0;const R=R3,sm=R.skyMat;R
   if(gpBakeFrame(me)){}else{R3.sun.position.copy(me.pos).add(R3.sunOff);R3.sun.target.position.copy(me.pos);if(me.jet){const dh=me.pos.y-me.ry;R3.sun.position.y-=dh;R3.sun.target.position.y-=dh;}R3.sun.target.updateMatrixWorld();}
   if(R3.dp)gpDeepRender(dt);
   if(R3.online)gpnLabels();
-  R3.renderer.info.reset();gpFxFrame(dt,cmode);if(cmode==="cockpit")gpCockpit();
+  R3.renderer.info.reset();gpFxFrame(dt,cmode);if(R3.wet)R3.wet.update();if(cmode==="cockpit")gpCockpit();
   const pp=R3.post;if(pp){pp.mat.uniforms.t.value=performance.now()/1000;R3.renderer.setRenderTarget(pp.rt);R3.renderer.render(R3.scene,R3.camera);R3.renderer.setRenderTarget(null);R3.renderer.render(pp.scene,pp.cam);}else{gpFzRender(dt,spd,cmode);if(cmode==="cockpit")gpMirror();gpSpeedFx(R3.countdown>0?0:spd+(R3.bk||0)*0.4,me.drift);}
   if(pp&&(me.jet||R3.fxOn||(R3.online&&me.drG>0.04))){R3.fxOn=!!me.jet||(R3.online&&me.drG>0.04);gpSpeedFx(me.jet?Math.max(spd,0.95)+(R3.bk||0)*0.4:0,0);}
   const tele=window.__gp,off=R3.teleV.copy(R3.camera.position).sub(me.pos),ov=tele.cameraOffsetVector;ov.x=off.x;ov.y=off.y;ov.z=off.z;
@@ -4865,6 +4867,53 @@ function gpTreeShade(layers,atlas,trees,sun,samples,nearest,len,W,sandy,deep){
   return ctx.getImageData(0,0,16,1024).data;
 }
 /* asphalt: tone it down, let it take the sky at grazing angles (the "just rained an hour ago" sheen of the reference), keep worn dry patches */
+// Render only the illuminated scenery into a small mirror. No road, cars, particles
+// or shadow updates in this pass. Project in world space so the highlights follow the chase camera.
+function gpWetMirror(R,road){
+  const {T,scene,ns}=R,cam=new T.PerspectiveCamera(),rt=new T.WebGLRenderTarget(480,256);
+  const dir=new T.Vector3(),matrix=new T.Matrix4(),strength={value:0};
+  cam.layers.set(3);
+  ns.objs.forEach(o=>{if(o!==ns.pools)o.traverse(m=>m.layers.enable(3));});
+  scene.children.forEach(o=>{if(o.isLight)o.layers.enable(3);});
+  const compile=road.onBeforeCompile;
+  road.customProgramCacheKey=()=>"gpNightMirror";
+  road.onBeforeCompile=s=>{
+    compile(s);
+    Object.assign(s.uniforms,{wetVP:{value:matrix},wetTex:{value:rt.texture},wetK:strength});
+    s.vertexShader="uniform mat4 wetVP; varying vec4 wetCoord;\n"+s.vertexShader.replace("#include <project_vertex>",`
+      #include <project_vertex>
+      wetCoord=wetVP*modelMatrix*vec4(transformed,1.0);`);
+    s.fragmentShader="varying vec4 wetCoord; uniform sampler2D wetTex; uniform float wetK;\n"+s.fragmentShader.replace("#include <tonemapping_fragment>",`
+      if(wetK>0.0 && wetCoord.w>0.0){
+        vec2 uvWet=.5+.5*wetCoord.xy/wetCoord.w;
+        float grain=texture2D(map,vUv*vec2(2.1,5.3)).r-.43;
+        uvWet+=vec2(.013,.09)*grain;
+        vec2 smear=vec2(.001,.018+.04*abs(grain));
+        vec3 lights=texture2D(wetTex,uvWet).rgb*.4+
+          .3*(texture2D(wetTex,uvWet+smear).rgb+texture2D(wetTex,uvWet-smear).rgb);
+        vec2 edge=min(uvWet,1.-uvWet);
+        float gloss=smoothstep(.0,.075,min(edge.x,edge.y))*wetK*(.14+.86*fresnel);
+        gl_FragColor.rgb+=lights*lights*gloss*(.42+.54*patchiness+grain);
+      }
+      #include <tonemapping_fragment>`);
+  };
+  return {rt,update(){
+    const {renderer:r,camera:c,me}=R;
+    strength.value=R.pfx&&R.pfx.level>=2&&!me.jet&&!me.air ? .74 : 0;
+    if(!strength.value)return;
+    cam.projectionMatrix.copy(c.projectionMatrix);
+    cam.position.copy(c.position);
+    cam.position.y=2*(me.ry+.03)-c.position.y;
+    c.getWorldDirection(dir);dir.y*=-1;
+    cam.up.set(0,1,0).applyQuaternion(c.quaternion);cam.up.y*=-1;
+    cam.lookAt(dir.add(cam.position));cam.updateMatrixWorld();
+    matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+    const sm=r.shadowMap,auto=sm.autoUpdate,dirty=sm.needsUpdate;
+    sm.autoUpdate=sm.needsUpdate=false;
+    try{r.setRenderTarget(rt);r.render(scene,cam);}
+    finally{r.setRenderTarget(null);sm.autoUpdate=auto;sm.needsUpdate=dirty;}
+  }};
+}
 function gpFzRoad(T,mat,C,L,rnd,pic){
   if(C.theme==="inaka"){const t=gpCanvasTex(512,1024,(x,w,h)=>{x.fillStyle="#34363a";x.fillRect(0,0,w,h);
       for(let i=0;i<26000;i++){const v=34+rnd()*44|0;x.fillStyle="rgba("+v+","+v+","+(v+3)+",.55)";x.fillRect(rnd()*w,rnd()*h,2,2);}
@@ -4883,6 +4932,7 @@ function gpFzRoad(T,mat,C,L,rnd,pic){
     mat.color.setRGB(0.81,0.86,0.97);mat.roughness=0.76;mat.metalness=0.015;mat.envMapIntensity=0.36;
     mat.userData.fzWet.value*=0.54;mat.userData.sun={value:new T.Vector3(...L.dir).normalize()};
   }
+  if(L.lampsEnv){mat.color.setRGB(.45,.47,.52);mat.roughness=.45;mat.envMapIntensity=.27;}
   mat.onBeforeCompile=sh=>{
     const U=mat.userData;
     sh.uniforms.fzSheen=U.fzSheen;sh.uniforms.fzWet=U.fzWet;
@@ -4903,7 +4953,7 @@ function gpFzRoad(T,mat,C,L,rnd,pic){
   mat.customProgramCacheKey=()=>"fzroad"+gold;mat.needsUpdate=true;}
 /* the one full-screen pass */
 function gpFzInit(T,renderer,phone){try{
-  const gl2=renderer.capabilities.isWebGL2&&!!T.WebGLMultisampleRenderTarget&&!phone,o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat};
+  const gl2=renderer.capabilities.isWebGL2&&!!T.WebGLMultisampleRenderTarget&&!phone&&!R3.night,o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat};
   const rt=gl2?new T.WebGLMultisampleRenderTarget(4,4,o):new T.WebGLRenderTarget(4,4,o);rt.texture.encoding=T.sRGBEncoding;if(gl2)rt.samples=4;
   const C=R3.C,deep=!!C.deep,warm=gpSandy(C)||C.theme==="accra",gold=gpReal()&&!deep,NG=R3.night?GP_NIGHT.grade:null;
   const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tCol:{value:rt.texture},res:{value:new T.Vector2(4,4)},uBlur:{value:0},uBoost:{value:0},uT:{value:0},uSat:{value:NG?NG.sat:deep?1.0:(warm?0.94:0.9)},uCon:{value:NG?NG.con:deep?0.0:gold?0.16:0.3},uVig:{value:NG?NG.vig:0.2},uInk:{value:0},uInkC:{value:new T.Color(GP_TOON.ink)},uGrain:{value:0.014},tBloom:{value:null},uBloom:{value:0},
@@ -5413,7 +5463,7 @@ function gpFxInit(){const R=R3;if(!R||gpStory()||R.C.deep)return;const T=R.T,lv=
       fragmentShader:"uniform sampler2D uMap;uniform vec3 uCol;varying float vA;void main(){float a=texture2D(uMap,gl_PointCoord).a*vA;gl_FragColor=vec4(uCol*a,a);}"});
     m.userData.lin=1;m.toneMapped=false;const pts=new T.Points(g,m);pts.frustumCulled=false;pts.renderOrder=6;pts.userData.fx=1;R.scene.add(pts);R.pfx.motes=pts;R.pfx.objs.push(pts);}
   // glow: bright-pass + 9-tap blur at quarter resolution, added in the final full-screen pass
-  if(R.fz){const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat},rt=new T.WebGLRenderTarget(4,4,o);
+  if(R.fz&&lv>0){const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat},rt=new T.WebGLRenderTarget(4,4,o);
     const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tCol:{value:R.fz.rt.texture},px:{value:new T.Vector2(1/256,1/256)},uTh:{value:R.night?new T.Vector2(...GP_NIGHT.bloomTh):real?new T.Vector2(0.86,0.98):new T.Vector2(0.78,0.95)}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}",
       fragmentShader:"uniform sampler2D tCol;uniform vec2 px;uniform vec2 uTh;varying vec2 vUv;vec3 bp(vec2 u){vec3 c=texture2D(tCol,u).rgb;float l=dot(c,vec3(0.2126,0.7152,0.0722));return c*smoothstep(uTh.x,uTh.y,l);}void main(){vec3 a=bp(vUv)*0.25;a+=(bp(vUv+vec2(px.x,0.0))+bp(vUv-vec2(px.x,0.0))+bp(vUv+vec2(0.0,px.y))+bp(vUv-vec2(0.0,px.y)))*0.125;a+=(bp(vUv+px)+bp(vUv-px)+bp(vUv+vec2(px.x,-px.y))+bp(vUv+vec2(-px.x,px.y)))*0.0625;gl_FragColor=vec4(a,1.0);}"});
     const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);R.pfx.bloom={rt,m,sc};
@@ -5458,10 +5508,10 @@ function gpF1Roll(dt,cmode,me){const R=R3,on=!!R.f1cam&&cmode==="chase"&&R.count
   R.camRoll=(R.camRoll||0)+(want-(R.camRoll||0))*(1-Math.exp(-dt*GP_F1.rollK));if(!on&&Math.abs(R.camRoll)<1e-3)R.camRoll=0;
   if(R.camRoll)R.camera.rotateZ(R.camRoll);const c=window.__gp&&window.__gp.cam;if(c){c.roll=+(R.camRoll*57.2958).toFixed(2);c.f1=!!R.f1cam;}}
 /* ---------- T6 night lighting: numbers + the night look (a COPY of the track look; the sunset path is untouched) ---------- */
-const GP_NIGHT={fog:[90,760],hemiSky:"#6a64c8",hemiGnd:"#6b4a3a",grade:{sat:1.08,con:0.22,vig:0.24,lift:[0.03,0.018,0.06],gain:[1.0,1.0,1.0]},bloomTh:[0.62,0.9],bloomK:0.42,fill:0.85,fillCol:"#d6deff",
+const GP_NIGHT={fog:[46,530],hemiSky:"#acbff3",hemiGnd:"#ad8b77",grade:{sat:1.10,con:0.13,vig:0.29,lift:[0.013,0.019,0.031],gain:[1.0,1.0,1.0]},bloomTh:[0.57,0.91],bloomK:0.34,fill:2.3,fillCol:"#ffead9",
   stars:{n:700,r:2400}};
 function gpNight(T,C){const L=C.look,side=Math.sign(L.dir[0])||1;
-  return Object.assign({},L,{dir:[side*0.25,0.9,-0.35],sun:"#dfe8ff",sunI:1.5,hemi:0.62,top:"#0a0718",mid:"#1a1036",hor:"#3a1f5e",glow:"#9aa4ff",haze:"#1c1430",
+  return Object.assign({},L,{dir:[side*0.25,0.9,-0.35],sun:"#dfe8ff",sunI:3.8,hemi:1.85,top:"#03061a",mid:"#0c122b",hor:"#554871",glow:"#a4bbff",haze:"#343755",
     night:1,time:"Night race by the bay",tint:[0.8,0.8,0.95],cloud:0,hill:"#191326",lampsEnv:1});}
 /* ~700 stars on a dome round the camera (one Points draw, no fog, not tone mapped) */
 function gpNightStars(T,scene){const N=GP_NIGHT.stars.n,R=GP_NIGHT.stars.r,P=new Float32Array(N*3),Cc=new Float32Array(N*3),Sz=new Float32Array(N);let rr=4242;const rnd=()=>{rr=(rr*16807)%2147483647;return (rr-1)/2147483646;};
@@ -5473,7 +5523,7 @@ function gpNightStars(T,scene){const N=GP_NIGHT.stars.n,R=GP_NIGHT.stars.r,P=new
   m.toneMapped=false;m.userData.lin=1;const pts=new T.Points(g,m);pts.frustumCulled=false;pts.renderOrder=-1;scene.add(pts);return pts;}
 /* ---------- T7 night trackside (Tokyo Bay, Realistic + Night): everything merged or instanced; daytime blocks are hidden, not deleted ---------- */
 const GP_NS={barrier:{h:1.1,off:0.4,uPerM:1/24,sector:250,col:0.95},fence:{y0:1.15,y1:4.3,lean:0.6,col:0x8a93ab},
-  lamp:{every:36,h:11,arm:2.6,head:"#eef4ff",halo:9,pool:0.32,poolR:11},tower:{n:50,minH:35,maxH:140,near:40,far:115},palms:64,canopy:{every:46,len:40},
+  lamp:{every:36,h:11,arm:2.6,head:"#eef4ff",halo:12,pool:0.40,poolR:13},tower:{n:50,minH:35,maxH:140,near:40,far:115},palms:64,canopy:{every:46,len:40},
   words:[["GRAND FABLE GP","NIGHT GP"],["FABLE BAY","STAR LAP"],["SPIDER SPEED","KENTE AIR"],["NIGHT GP","GRAND FABLE GP"]],
   rows:["#6b2fd0","#c2187a","#2fa8e0","#141a3a"],gantry:"GRAND FABLE NIGHT GP"};
 function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,lakeF,dummy,kap,lineX,runOut,railOff,inStands,standRanges,pitSide,wallR,poMat,ground,far,water,hide}=X;
@@ -5526,7 +5576,7 @@ function gpNightStreet(X){const{T,scene,C,samples,M,W,ds,wrapI,nearest,groundAt,
     list.forEach((q,k)=>{dummy.position.set(q.x,q.y,q.z);dummy.rotation.set(0,q.th,0);dummy.scale.set(1,1,1);dummy.updateMatrix();mm.setMatrixAt(k,dummy.matrix);hm.setMatrixAt(k,dummy.matrix);haloP.push(q.hx,q.y+L5.h-0.3,q.hz,L5.halo);});
     add(mm);add(hm);
     const pt=gpCanvasTex(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.45,"rgba(255,255,255,.45)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,w,h);});
-    const pg=new T.PlaneGeometry(L5.poolR*2,L5.poolR*1.5);pg.rotateX(-Math.PI/2);const pm=new T.InstancedMesh(pg,poMat(basic({map:pt,color:new T.Color("#bcd3ff"),transparent:true,opacity:L5.pool,depthWrite:false,blending:T.AdditiveBlending})),list.length);
+    const pg=new T.PlaneGeometry(L5.poolR*2,L5.poolR*1.5);pg.rotateX(-Math.PI/2);const pm=new T.InstancedMesh(pg,poMat(basic({map:pt,color:new T.Color("#ffe7c7"),transparent:true,opacity:L5.pool,depthWrite:false,blending:T.AdditiveBlending})),list.length);
     list.forEach((q,k)=>{dummy.position.set(q.px,q.ry+0.06,q.pz);dummy.rotation.set(0,q.th,0);dummy.scale.set(1,1,1);dummy.updateMatrix();pm.setMatrixAt(k,dummy.matrix);});pm.renderOrder=1;out.pools=add(pm);}
   // 6) lit towers close to the track: warm gold hotel, cool glass, cream tower with a glowing crown (3 instanced draws)
   {const TW=GP_NS.tower,mkTex=(kind)=>gpCanvasTex(128,256,(x,w,h)=>{if(kind===0){x.fillStyle="#5a3c1a";x.fillRect(0,0,w,h);for(let c=0;c<8;c++){x.fillStyle="rgba(255,206,120,"+(0.75+0.25*((c*37)%7)/7).toFixed(2)+")";x.fillRect(c*16+3,0,9,h);}for(let r=0;r<h;r+=10){x.fillStyle="rgba(60,36,10,.55)";x.fillRect(0,r,w,2);}}

@@ -26,3 +26,7 @@ Kept four distinct Blender bodies including wings, halo, steering and sidepods. 
 | car2 | 75.1 / 74.9 | 74.95 / 74.1 |
 
 Next fixes in order are 2. wet lighting, 3. speed and 4. trackside.
+
+## 2. Lighting
+
+High now renders night scenery into a 480×256 planar mirror, projected and broken up by asphalt grain. Local road height approximates slopes. Reflections exclude cars and drop on flight and automatic effect reduction. Tuned physically correct lighting, ACES exposure, fog, pools, bloom and vignette with the high-intensity city environment. Low retains asphalt sheen, drops mirror, bloom and multisample target. Night pixel ratio caps are 1.65 High and 1.15 Low. WebKit High 74.95 / 74.0, Low 75 / 73.9. See car2/ to light/ and light.jpg. Subjective lighting 6 to 8. Some bright windows still clip. Next 3. motion and 4. skyline and signs, including reversed right boards.
