@@ -18,12 +18,12 @@
 let R3=null;
 let GPN=null;   // the online room (Race a friend) this device is in; null = plain single-player
 const GP_CARS=[
- {id:"falcon",grp:"racers",n:"Rosso Falcon",kind:"GT racer",cls:"S2",pi:940,type:"super",paint:"#c8101a",fin:"solid",speed:4,grip:5,handle:5,accel:4,bio:"Red GT race car, number 7. Big rear wing, glued to the road."},
+ {id:"falcon",grp:"racers",n:"Rosso Falcon",kind:"GT racer",cls:"S2",pi:940,type:"super",paint:"#c8101a",fin:"solid",speed:4,grip:5,handle:5,accel:4,show:1,top:272,bst:{burst:2.6,fill:1.1},sk:"GT racer",sgrip:4,shandle:5,saccel:4,bio:"Sharp steering, loves twisty roads."},
  {id:"arrow",grp:"exotics",n:"Silver Arrow",kind:"Electric hypercar",cls:"S2",pi:960,type:"hyper",paint:"#c4c8ce",fin:"metallic",speed:5,grip:3,handle:3,accel:5,bio:"Silent electric rocket. Fastest off the line - brake early!"},
  {id:"viper",grp:"exotics",n:"Lagoon Viper",kind:"Supercar",cls:"S2",pi:950,type:"hyper",paint:"#0f6fb0",fin:"metallic",speed:5,grip:3,handle:4,accel:4,bio:"Wedge-shaped supercar. Huge speed on the long straights."},
- {id:"formula",grp:"racers",n:"Volta Formula",kind:"Open-wheel racer",cls:"S1",pi:930,type:"super",fo:1,paint:"#4a1c8c",fin:"solid",speed:5,grip:4,handle:4,accel:3,bio:"Open-wheel race car, number 1: halo, big wings and a flashing rain light. Fast and grippy, gentle pick-up."},
- {id:"shogun",grp:"racers",n:"Shogun GT",kind:"Super coupe",cls:"S1",pi:900,type:"gt",paint:"#eceef0",fin:"pearl",speed:4,grip:4,handle:4,accel:4,bio:"Japanese super-coupe. Good at everything."},
- {id:"kente",grp:"racers",n:"Black Star Kente",kind:"Ghana special",cls:"S1",pi:900,type:"super",paint:"#c20f22",fin:"solid",speed:4,grip:4,handle:4,accel:4,bio:"Ghana's own sports car: red, gold and green with kente cloth and the Black Star."},
+ {id:"formula",grp:"racers",n:"Volta Formula",kind:"Open-wheel racer",cls:"S1",pi:930,type:"super",fo:1,paint:"#4a1c8c",fin:"solid",speed:5,grip:4,handle:4,accel:3,show:1,top:269,bst:{burst:2.0,fill:1.15},sk:"Formula",sgrip:5,shandle:4,saccel:4,bio:"Most grip. Late on the brakes."},
+ {id:"shogun",grp:"racers",n:"Shogun GT",kind:"Super coupe",cls:"S1",pi:900,type:"gt",paint:"#eceef0",fin:"pearl",speed:4,grip:4,handle:4,accel:4,show:1,top:263,bst:{burst:3.0,fill:1.0},sk:"Super coupe",sgrip:4,shandle:4,saccel:4,bio:"Calm and steady. Easiest to drive."},
+ {id:"kente",grp:"racers",n:"Black Star Kente",kind:"Ghana special",cls:"S1",pi:900,type:"super",paint:"#c20f22",fin:"solid",speed:4,grip:4,handle:4,accel:4,show:1,top:266,bst:{burst:2.2,fill:1.25},sk:"Ghana supercar",sgrip:4,shandle:4,saccel:5,bio:"Rockets off the line. Quickest boost refill."},
  {id:"kumasi",grp:"racers",n:"Kora V8",kind:"Muscle car",cls:"A",pi:840,type:"muscle",paint:"#e79a08",fin:"solid",speed:5,grip:2,handle:2,accel:4,bio:"Loud muscle car. Loves straights - slow down for the bends!"},
  {id:"rally",grp:"racers",n:"Alpine Rally",kind:"Rally car",cls:"A",pi:820,type:"rally",paint:"#1a4fb4",fin:"metallic",speed:3,grip:4,handle:5,accel:5,bio:"Rally hatchback. Best on dirt and tight twisty corners."},
  {id:"retro",grp:"racers",n:"Classic 59",kind:"Retro racer",cls:"A",pi:800,type:"gt",paint:"#174f35",fin:"solid",speed:3,grip:4,handle:4,accel:3,bio:"A 1950s racer, number 59. Smooth and easy to drive."},
@@ -38,8 +38,8 @@ const GP_CARS=[
  {id:"semi",grp:"trucks",n:"Thunder Hauler",kind:"Racing semi-truck",cls:"B",pi:700,type:"truck",paint:"#cf4f2c",fin:"solid",speed:3,grip:2,handle:2,accel:2,cam:{back:3.7,up:2.1},bio:"A big-rig cab with chrome stacks. Slow to get going, unstoppable once rolling."},
  {id:"bike",grp:"racers",n:"Lightning Bike",kind:"Superbike",cls:"S1",pi:910,type:"bike",paint:"#d21f2a",fin:"metallic",speed:4,grip:4,handle:5,accel:5,isNew:true,bio:"A fast sport motorbike with a helmeted rider. Leans right over in the corners!"},
  // job 1215-2231 Formula family (fo = formula look + camera; nf = new, kept out of the old rival grids so every track's grid stays the same). APPEND ONLY: other code uses array indexes
- {id:"ember",grp:"racers",n:"Ember GP",kind:"Open-wheel racer",cls:"S1",pi:935,type:"super",fo:1,nf:1,isNew:true,paint:"#e8421a",fin:"solid",speed:5,grip:4,handle:4,accel:4,bio:"Number 27 with a long needle nose and a shark fin. Quick off the line!"},
- {id:"tide",grp:"racers",n:"Tide GP",kind:"Open-wheel racer",cls:"S1",pi:935,type:"super",fo:1,nf:1,isNew:true,paint:"#0fa3b1",fin:"solid",speed:5,grip:5,handle:4,accel:3,bio:"Number 9: low, wide and glued to the road, with a big rounded rear wing."},
+ {id:"ember",grp:"racers",n:"Ember GP",kind:"Open-wheel racer",cls:"S1",pi:935,type:"super",fo:1,nf:1,paint:"#e8421a",fin:"solid",speed:5,grip:4,handle:4,accel:4,show:1,top:278,bst:{burst:3.2,fill:0.9},sk:"Formula",sgrip:3,shandle:4,saccel:5,bio:"Fastest in a straight line. Brake early!"},
+ {id:"tide",grp:"racers",n:"Tide GP",kind:"Open-wheel racer",cls:"S1",pi:935,type:"super",fo:1,nf:1,paint:"#0fa3b1",fin:"solid",speed:5,grip:5,handle:4,accel:3,show:1,top:275,bst:{burst:2.6,fill:1.0},sk:"Formula",sgrip:5,shandle:4,saccel:3,bio:"Glued to the road in fast corners."},
  {id:"zest",grp:"racers",n:"Zest GP",kind:"Open-wheel racer",cls:"S1",pi:935,type:"super",fo:1,nf:1,isNew:true,paint:"#f2c500",fin:"solid",speed:5,grip:4,handle:5,accel:3,bio:"Number 44: short and nimble with a tall air box and a double beam wing. Loves twisty corners."}
 ];
 /* body shapes: z runs along the car, +z is the nose; all in metres */
@@ -258,7 +258,13 @@ function gpSuf(n){return gpOrd(n).slice(String(n).length);}
 function gpFmt(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")+"."+String(Math.floor((ms%1000)/100));}
 function gpLin(c){return new THREE.Color(c).convertSRGBToLinear();}
 function gpNum(n){return Math.round(n).toLocaleString("en-US");}
-function gpCar(){const id=(P&&P.gpCar)||window._gpCar||"falcon";return GP_CARS.find(c=>c.id===id)||GP_CARS[0];}
+/* job 1216: the showroom has six cars. A saved car that is no longer shown is READ as its nearest showroom car (nothing is written until the kid taps a car);
+   unknown/empty ids -> Volta Formula. GP_CARS keeps every entry in its order (indexes are used), friends' cars online are looked up directly. Storybook keeps the old garage. */
+const GP_SHOW=["ember","tide","falcon","formula","kente","shogun"];
+const GP_CAR_MAP={arrow:"ember",viper:"ember",razor:"ember",zest:"ember",comet:"tide",aurora:"shogun",breeze:"falcon",retro:"falcon",kumasi:"shogun",rally:"shogun",kei:"shogun",ridge:"shogun",monster:"shogun",trophy:"shogun",semi:"shogun",bike:"formula"};
+function gpShowCars(){return GP_SHOW.map(id=>GP_CARS.find(c=>c.id===id)).filter(Boolean);}
+function gpCarMapId(id){const c=GP_CARS.find(x=>x.id===id);if(c&&c.show)return id;const m=GP_CAR_MAP[id];return m&&GP_SHOW.includes(m)?m:"formula";}
+function gpCar(){const id=(P&&P.gpCar)||window._gpCar||"falcon";const k=(GP_A2.show&&!gpStory())?gpCarMapId(id):id;return GP_CARS.find(c=>c.id===k)||GP_CARS[0];}
 function gpPaint(){const p=(P&&P.gpPaint)||window._gpPaint;return (p&&/^#[0-9a-f]{6}$/i.test(p))?p:gpCar().paint;}
 const GP_LOOK_DEFAULT="real";   /* Realistic by default (Eb 2026-11-12: "realistic cars, not cartoons"); Cartoon stays as an optional style. A saved Look is always respected */
 const GP_LOOKS=["toon","real","story"];
@@ -266,7 +272,7 @@ function gpLook(){if(GPN&&GPN.look)return GPN.look;const v=(P&&P.gpLook)||window
 function gpStory(){return gpLook()==="story";}
 function gpToon(){return gpLook()==="toon";}
 function gpFx(){return gpOpt("gpFx","auto")==="off"?"off":"auto";}   // ✨ Effects option: light rays, sparkle, glow (auto = on, switched off by itself if the frame rate drops)
-function gpStats(car){const g=car.grip||car.handle;return{max:(car.top?62*car.top/GP_A2.topMph:44+car.speed*3.6)*GP_A2.vk,accel:9+car.accel*2.2,steer:1.4+car.handle*0.28,offF:car.type==="truck"?0.74:(car.type==="rally"||car.type==="suv"?0.62:0.45),gripK:0.9+g*0.04,dirtK:car.type==="truck"?1.35:(car.type==="rally"||car.type==="suv"?1.25:1)};}   // v4 (job 1104-2330): ~30% more top speed; grip differs per car
+function gpStats(car){const a2=GP_A2.show&&car.show,g=a2?car.sgrip:(car.grip||car.handle),ac=a2?car.saccel:car.accel,hd=a2?car.shandle:car.handle;return{max:(a2?62*car.top/GP_A2.topMph:44+car.speed*3.6)*GP_A2.vk,accel:9+ac*2.2,steer:1.4+hd*0.28,offF:car.type==="truck"?0.74:(car.type==="rally"||car.type==="suv"?0.62:0.45),gripK:0.9+g*0.04,dirtK:car.type==="truck"?1.35:(car.type==="rally"||car.type==="suv"?1.25:1)};}   // v4 (job 1104-2330): ~30% more top speed; grip differs per car
 /* ---------- ink & wash post-process (one full-screen pass) ---------- */
 const GP_POST_FS=`
 uniform sampler2D tCol;uniform sampler2D tDep;uniform vec2 res;uniform float t;uniform float hasDep;uniform vec3 paper;uniform vec3 ink;uniform float cn;uniform float cf;uniform float night;
@@ -802,6 +808,7 @@ function renderRace(){
   if(GPN)gpnLeave();clearTimers();closeOverlay();defocus();showAnanseCorner(false);gpStop();
   if(typeof kdWebgl==="function"&&!kdWebgl()){renderRace2D();return;}
   gpCss();gpAudioUnlock();document.body.classList.add("learningworld");
+  if(GP_A2.show&&!gpStory()){gpShowroom();return;}   // job 1216: six-car showroom (Storybook keeps the garage below)
   const sel=gpCar().id,paint=gpPaint();
   // v4 garage (job 1104-2330): 11 real 3D cars; each card = in-game picture, type, and chunky 5-step Speed / Grip / Acceleration bars
   // (segmented "arcade" bars from the Gemini direction; selected card pops like the 60fps.design card/badge patterns)
@@ -829,7 +836,7 @@ function gpPickGrp(g){window._gpGrp=g;document.querySelectorAll(".fz-gtabs butto
 /* garage card order (job 1118-1540): the GP_CARS array keeps its order (other code uses its indexes); only the cards show the bike 3rd,
    among the cars, so a kid scrolling the ALL list meets it in the first screenful */
 function gpGarageOrder(){const o=GP_CARS.filter(c=>c.id!=="bike"&&!c.fo),b=GP_CARS.find(c=>c.id==="bike");if(b)o.splice(2,0,b);return GP_CARS.filter(c=>c.fo).concat(o);}   // job 1215-2231: the four Formula cars lead the garage
-function gpPickCar(id){if(P){P.gpCar=id;save();}else window._gpCar=id;document.querySelectorAll(".fz-car").forEach(b=>b.classList.toggle("on",b.dataset.car===id));const sh=$("fzShell");if(sh)sh.classList.toggle("pic",!!GP_PICS[id]);gpDrawPreviews();gpFzStageSync();sfx("tick");}
+function gpPickCar(id){if(P){P.gpCar=id;save();}else window._gpCar=id;if($("fzs2Info")){gpShowSync();sfx("tick");return;}document.querySelectorAll(".fz-car").forEach(b=>b.classList.toggle("on",b.dataset.car===id));const sh=$("fzShell");if(sh)sh.classList.toggle("pic",!!GP_PICS[id]);gpDrawPreviews();gpFzStageSync();sfx("tick");}
 function gpPickPaint(h){if(P){P.gpPaint=h;save();}else window._gpPaint=h;document.querySelectorAll(".fz-sw").forEach(b=>b.classList.toggle("on",b.dataset.paint===h));gpDrawPreviews();sfx("tick");}
 function gpPickRacer(id){gpPickCar(GP_CARS.some(c=>c.id===id)?id:"falcon");}
 function gpMode(){if(GPN&&GPN.race)return"race";return (P&&P.gpMode)||window._gpMode||"race";}   // nothing saved = Race with 4 rivals (job 1115: a fresh Learning Zone profile used to land in Free drive, "I don't see the other cars")
@@ -4611,7 +4618,7 @@ function gpnCss(){gpCss();if($("gpnCss"))return;const s=document.createElement("
 }
 `;document.head.appendChild(s);}
 function gpnShell(title,back,body){return'<div class="fadein gpn" id="gpnScr"><div class="gpn-top"><h1>'+esc(title)+'</h1><button class="gpn-x" onclick="'+back+'">⟵ Back</button></div>'+body+'</div>';}
-function gpnCarPic(id){return'assets/cars3d/thumbs/'+id+'.webp';}
+function gpnCarPic(id){return (GP_A2.show&&GP_SHOW.includes(id))?gpShowPic(id):'assets/cars3d/thumbs/'+id+'.webp';}   // job 1216: showroom cars use their studio render
 function gpnFriendErr(e){const c=String(e&&(e.code||e.message)||e);if(/network|timeout|load|unavailable/i.test(c))return"Can't reach the race server. Check the Wi-Fi and try again.";return"Something went wrong. Try again.";}
 function renderOnline(msg){window.scrollTo(0,0);clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpnCss();gpAudioUnlock();if(GPN)gpnLeave();GPA.init();
   const c=gpCar(),p=gpnMyPaint();
@@ -4722,7 +4729,7 @@ function gpnLobby(){const G=GPN;if(!G||G.scr!=="lobby"||!app)return;gpnCss();con
 function gpnSet(k,v){const G=GPN;if(!G||!G.meta||G.meta.host!==G.uid||G.meta.state!=="lobby")return;if(k==="track")window._gpnTrack=v;if(typeof sfx==="function")sfx("tick");gpnRef("meta").update({[k]:v,touched:GPN_SV()}).catch(e=>console.warn(e));}
 function gpnReady(){const G=GPN;if(!G||!G.meta)return;GPA.init();if(typeof sfx==="function")sfx("tick");const me=G.players[G.uid];if(!me)return;gpnRef("players/"+G.uid+"/ready").set(me.ready===G.meta.run?-1:G.meta.run).catch(e=>console.warn(e));gpnTouch();}
 function gpnKick(uid){const G=GPN;if(!G||G.meta.host!==G.uid||uid===G.uid)return;const p=G.players[uid];if(!p)return;Promise.all([gpnRef("meta/locked").set(true),gpnRef("kick/"+uid).set(true),gpnRef("slots/"+p.slot).remove(),gpnRef("players/"+uid).remove(),gpnRef("cars/"+uid).remove()]).catch(e=>console.warn(e));}
-function gpnCarSheet(){const sel=gpCar().id,h='<div class="gpn gpn-sheet" id="gpnSheet" style="max-width:none;min-height:0;padding:0;background:rgba(10,3,24,.86);border-radius:0"><div><div class="row"><h2>Choose your car</h2><button class="gpn-x" onclick="$(\'gpnSheet\').remove()">Close</button></div><div class="gpn-pick">'+GP_CARS.map(c=>'<button class="'+(c.id===sel?"on":"")+'" data-car="'+c.id+'" onclick="gpnPickCar(\''+c.id+'\')"><i style="--pic:url('+gpnCarPic(c.id)+')"></i>'+esc(c.n)+'</button>').join("")+'</div></div></div>';document.body.insertAdjacentHTML("beforeend",h);}
+function gpnCarSheet(){const sel=gpCar().id,h='<div class="gpn gpn-sheet" id="gpnSheet" style="max-width:none;min-height:0;padding:0;background:rgba(10,3,24,.86);border-radius:0"><div><div class="row"><h2>Choose your car</h2><button class="gpn-x" onclick="$(\'gpnSheet\').remove()">Close</button></div><div class="gpn-pick">'+(GP_A2.show?gpShowCars():GP_CARS).map(c=>'<button class="'+(c.id===sel?"on":"")+'" data-car="'+c.id+'" onclick="gpnPickCar(\''+c.id+'\')"><i style="--pic:url('+gpnCarPic(c.id)+')"></i>'+esc(c.n)+'</button>').join("")+'</div></div></div>';document.body.insertAdjacentHTML("beforeend",h);}
 function gpnPickCar(id){const sh=$("gpnSheet");if(sh)sh.remove();gpPickCar(id);const G=GPN;if(G)gpnRef("players/"+G.uid).update({car:gpCar().id,paint:gpnMyPaint()}).catch(e=>console.warn(e));}
 /* the racing name keypad: big letter keys only (no free text box), Title Case, run through the same filter the database uses */
 function gpnNameSheet(){const G=GPN;if(!G||$("gpnSheet"))return;window._gpnNm=(gpnRoster().find(r=>r.me)||{}).name||"";
@@ -5439,11 +5446,11 @@ function gpFzStageHtml(){if(gpStory())return"";gpFzMenuCss();const sel=gpCar().i
    a chip tap picks the car and only switches tab when the kid is not on ALL and the car is not in the open tab */
 function gpChipCars(){const o=GP_CARS.filter(c=>GP_MESHY.has(c.id)||c.id==="formula"),b=GP_CARS.find(c=>c.id==="bike");if(b)o.splice(1,0,b);return o;}
 function gpChipPick(id){const c=GP_CARS.find(x=>x.id===id),g=window._gpGrp||"all";if(c&&g!=="all"&&(c.grp||"racers")!==g)gpPickGrp(c.grp||"racers");gpPickCar(id);}
-function gpFzStageSync(){const e=$("fzsInfo");if(!e)return;const c=gpCar(),bar=(k,v)=>'<i>'+k+'<s>'+[1,2,3,4,5].map(q=>'<u class="'+(q<=v?"on":"")+'"></u>').join("")+'</s></i>';
+function gpFzStageSync(){if($("fzs2Info")){gpShowSync();return;}const e=$("fzsInfo");if(!e)return;const c=gpCar(),bar=(k,v)=>'<i>'+k+'<s>'+[1,2,3,4,5].map(q=>'<u class="'+(q<=v?"on":"")+'"></u>').join("")+'</s></i>';
   e.innerHTML='<div><em>'+esc(c.cls||"A")+' · '+(c.pi||800)+'</em><b>'+esc(c.n)+'</b><span class="k">'+esc(c.kind||c.type)+'</span></div><div class="fzs-bars">'+bar("Speed",c.speed)+bar("Grip",c.grip||c.handle)+bar("Accel",c.accel)+'</div>';
   document.querySelectorAll(".fzs-chip").forEach(b=>b.classList.toggle("on",b.dataset.chip===c.id));gpFzTurn();}
 /* the turntable: its own small renderer; drag to spin; stops by itself when the screen changes */
-function gpFzTurnStop(){const S=window._gpTurn;if(!S)return;window._gpTurn=null;try{cancelAnimationFrame(S.raf);S.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});if(S.env)S.env.dispose();S.r.dispose();S.r.forceContextLoss();}catch(e){}}
+function gpFzTurnStop(){const S=window._gpTurn;if(!S)return;window._gpTurn=null;try{cancelAnimationFrame(S.raf);if(S.io)S.io.disconnect();if(S.cache)S.cache.forEach(g=>{if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();});(g.userData.mats||[]).forEach(m=>m.dispose());});S.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});if(S.env)S.env.dispose();S.r.dispose();S.r.forceContextLoss();}catch(e){}}
 function gpFzTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=THREE;let S=window._gpTurn;
   if(S&&S.cv!==cv){gpFzTurnStop();S=null;}
   if(!S){try{const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));if(T.sRGBEncoding)r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=0.96;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -5470,6 +5477,128 @@ function gpFzTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=TH
   const show=()=>{if(window._gpTurn!==S||S.id!==key)return;try{if(S.cur){S.spin.remove(S.cur.g);}const src=(window._gpGlb||{})[id];const m=(GP_GLB[id]&&src)?gpBuildGlbCar(T,car,src,gpGlbPaintFor(car,true),S.shared):(car.type==="bike"?gpBuildBikeDrawn(T,car,gpPaint(),S.shared):gpBuildCar(T,car,gpPaint(),S.shared));
       m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);S.spin.add(m.g);S.cur=m;S.car=id;S.built=(GP_GLB[id]&&src)?"glb":"drawn";}catch(e){}};
   if(GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(show,show);else show();}
+/* ---------- job 1216-0927: the showroom (ASTRA pass 2) ----------
+   One screen: the selected car on a studio turntable (dark glossy floor with its mirror image, soft-box light, the race's own PBR materials),
+   name + class + mph + three honest bars, six rendered chips, the track (last one raced), Easy / Normal / Hard and one RACE button.
+   Title -> PLAY -> RACE = 2 taps. Only the selected car's 3D model loads first; the two neighbours are fetched after the first frame. */
+function gpShowTrack(){const t=gpOpt("gpTrack","tokyo");return GP_CIRCUITS.find(c=>c.id===t)||GP_CIRCUITS.find(c=>c.id==="tokyo")||GP_CIRCUITS[0];}
+function gpShowBars(c){const seg=v=>Math.max(1,Math.min(5,v)),b=c.bst||{burst:2.6,fill:1};
+  return{top:seg(3+Math.round((c.top-262)/(281-262)*2)),grip:seg(c.sgrip||c.grip||3),boost:seg(3+Math.round((b.burst*b.fill-2.3)/(3.0-2.3)*2))};}
+function gpShowPic(id){return'assets/cars3d/show/'+id+'.webp?v=1';}
+function gpShowroom(){window._gpShowT0=performance.now();gpFzTurnStop();gpShowCss();
+  const cars=gpShowCars(),sel=gpCar(),tr=gpShowTrack(),pace=gpPace(),night=gpNightOn(tr);
+  const chips=cars.map(c=>'<button class="fzs2-chip'+(c.id===sel.id?' on':'')+'" role="option" aria-selected="'+(c.id===sel.id)+'" data-chip="'+c.id+'" onclick="gpPickCar(\''+c.id+'\')"><span style="background-image:url('+gpShowPic(c.id)+')"></span><b>'+esc(c.n)+'</b></button>').join("");
+  app.innerHTML='<div class="fzs2" id="fzShell">'
+   +'<header class="fzs2-top"><button class="fzs2-ic" onclick="'+(P?'renderHome()':'renderProfiles()')+'" aria-label="Back">⟵</button><h1>Grand Fable <span>GP</span></h1><button class="fzs2-txt" onclick="renderCircuits(\'opts\')">Options</button></header>'
+   +'<section class="fzs2-stage" id="fzStage" style="--ph:url('+gpShowPic(sel.id)+')"><div class="fzs2-ph" id="fzs2Ph"></div><canvas id="fzTurn" role="img" aria-label="Your car on the turntable"></canvas>'
+   +'<div class="fzs2-info" id="fzs2Info"></div><button class="fzs2-nav prev" onclick="gpShowStep(-1)" aria-label="Previous car">‹</button><button class="fzs2-nav next" onclick="gpShowStep(1)" aria-label="Next car">›</button></section>'
+   +'<div class="fzs2-chips" role="listbox" aria-label="Cars">'+chips+'</div>'
+   +'<div class="fzs2-pair"><div class="fzs2-row fzs2-track"><img src="assets/tracks/posters/'+tr.id+'.webp?v=1" alt="" onerror="this.src=\'assets/tracks/'+tr.id+'.webp?v=1\';this.onerror=null"><div><small>Track</small><b>'+esc(tr.name)+'</b><span>'+(night?'Night · ':'')+tr.km.toFixed(1)+' km · '+gpLaps()+' lap'+(gpLaps()>1?'s':'')+'</span></div><button class="fzs2-txt" onclick="renderCircuits(\'tracks\')">Change track</button></div>'
+   +'<div class="fzs2-row fzs2-diff" data-k="gpPace" role="radiogroup" aria-label="Difficulty"><small>Difficulty</small><div>'+[["gentle","Easy"],["normal","Normal"],["hard","Hard"]].map(o=>'<button data-v="'+o[0]+'" class="'+(pace===o[0]?'on':'')+'" role="radio" aria-checked="'+(pace===o[0])+'" onclick="gpPickOpt(\'gpPace\',\''+o[0]+'\');gpShowDiff()">'+o[1]+'</button>').join("")+'</div></div></div>'
+   +'<div class="fzs2-go"><button class="fzs2-race" id="fzs2Race" onclick="gpShowGo()">Race <i>▶</i></button></div>'
+   +'<details class="fzs2-more"><summary>My upgrades</summary>'+gpGarageHtml()+'</details>'
+   +'<p class="fzs2-small">3D car shapes for Rosso Falcon, Shogun GT and Black Star Kente made with Meshy (CC BY 4.0) · <button class="fzs2-link" onclick="renderRace2D()">Classic 2D racer</button></p></div>';
+  gpShowSync();gpShowInput();
+  loadThree().then(()=>gpShowTurn()).catch(()=>{});}
+function gpShowDiff(){const v=gpPace();document.querySelectorAll('.fzs2-diff button').forEach(b=>{b.classList.toggle("on",b.dataset.v===v);b.setAttribute("aria-checked",String(b.dataset.v===v));});}
+function gpShowGo(){sfx("tick");startRace3D(gpShowTrack().id);}
+function gpShowStep(d){const L=GP_SHOW,i=L.indexOf(gpCar().id);gpPickCar(L[((i<0?0:i)+d+L.length)%L.length]);}
+function gpShowSync(){const e=$("fzs2Info");if(!e)return;const c=gpCar(),B=gpShowBars(c),bar=(k,v)=>'<div class="fzs2-bar"><span>'+k+'</span><s>'+[1,2,3,4,5].map(q=>'<u class="'+(q<=v?'on':'')+'"></u>').join("")+'</s></div>';
+  e.innerHTML='<div class="fzs2-id"><small>'+esc(c.sk||c.kind)+' · <b>'+c.top+' mph</b></small><h2>'+esc(c.n)+'</h2><p>'+esc(c.bio)+'</p></div><div class="fzs2-bars">'+bar("Top speed",B.top)+bar("Grip",B.grip)+bar("Boost",B.boost)+'</div>';
+  document.querySelectorAll(".fzs2-chip").forEach(b=>{const on=b.dataset.chip===c.id;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));if(on&&b.scrollIntoView&&b.parentNode.scrollWidth>b.parentNode.clientWidth+4)b.scrollIntoView({block:"nearest",inline:"center"});});
+  const st=$("fzStage");if(st)st.style.setProperty("--ph","url("+gpShowPic(c.id)+")");gpShowTurn();}
+function gpShowInput(){const st=$("fzStage");if(!st)return;let p0=null;
+  st.addEventListener("pointerdown",e=>{p0={x:e.clientX,y:e.clientY,t:performance.now()};});
+  st.addEventListener("pointerup",e=>{if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y,dt=performance.now()-p0.t;p0=null;if(Math.abs(dx)>40&&Math.abs(dy)<30&&dt<350){const S=window._gpTurn;if(S)S.vel=0.42;gpShowStep(dx<0?1:-1);}});   // a quick flick = next car; a slow drag spins the car
+  if(!window._gpShowKey){window._gpShowKey=1;document.addEventListener("keydown",e=>{if(!$("fzs2Info")||e.defaultPrevented)return;if(e.key==="ArrowLeft"){gpShowStep(-1);e.preventDefault();}else if(e.key==="ArrowRight"){gpShowStep(1);e.preventDefault();}});}}
+/* the studio turntable */
+function gpShowEnv(T,r){const pm=new T.PMREMGenerator(r),sc=new T.Scene(),box=new T.Mesh(new T.BoxGeometry(24,14,24),new T.MeshBasicMaterial({color:0x07080a,side:T.BackSide}));sc.add(box);
+  const strip=(w,h,x,y,z,rx,ry,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(k,k,k*1.02),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);sc.add(m);};
+  strip(10,1.6,0,6.6,0,Math.PI/2,0,3.2);strip(1.2,5,-11.5,3,0,0,Math.PI/2,1.6);strip(1.2,5,11.5,3,0,0,-Math.PI/2,1.2);strip(6,0.5,0,1.2,-11.5,0,0,0.7);   // overhead long strip, two side strips, a low back strip
+  const g=new T.Mesh(new T.PlaneGeometry(24,24),new T.MeshBasicMaterial({color:0x14161b}));g.rotation.x=-Math.PI/2;g.position.y=-0.5;sc.add(g);
+  const rt=pm.fromScene(sc,0.02);sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});pm.dispose();return rt;}
+function gpShowTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=THREE;let S=window._gpTurn;
+  if(S&&S.cv!==cv){gpFzTurnStop();S=null;}
+  if(!S){try{const phone=Math.min(innerWidth,innerHeight)<700,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,phone?1.5:2));if(T.sRGBEncoding)r.outputEncoding=T.sRGBEncoding;
+      r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.setClearColor(0x000000,0);
+      const scene=new T.Scene();let env=null;try{env=gpShowEnv(T,r);scene.environment=env.texture;}catch(e){}
+      scene.add(new T.HemisphereLight(0xcfd8e6,0x0a0b0e,0.32));
+      const key=new T.SpotLight(0xfff1dc,1.55,40,0.5,0.75,1.2);key.position.set(5.5,8,6.5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-0.0004;key.shadow.camera.near=4;key.shadow.camera.far=24;scene.add(key);scene.add(key.target);
+      const rim=new T.DirectionalLight(0x9fc4ff,0.9);rim.position.set(-5,3.5,-7);scene.add(rim);
+      const spin=new T.Group();scene.add(spin);
+      const floorM=new T.MeshStandardMaterial({color:0x08090c,roughness:0.34,metalness:0.6,transparent:true,opacity:0.8,envMapIntensity:0.45});const floor=new T.Mesh(new T.CircleGeometry(4.2,96).rotateX(-Math.PI/2),floorM);floor.receiveShadow=true;floor.renderOrder=1;scene.add(floor);
+      const fadeT=gpCanvasTex(256,256,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,w*0.18,w/2,h/2,w/2);g.addColorStop(0,"rgba(7,8,11,0)");g.addColorStop(0.62,"rgba(7,8,11,.55)");g.addColorStop(1,"rgba(7,8,11,1)");x.fillStyle=g;x.fillRect(0,0,w,h);});
+      const fade=new T.Mesh(new T.CircleGeometry(4.6,96).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:fadeT,transparent:true,depthWrite:false}));fade.position.y=0.004;fade.renderOrder=2;fade.material.toneMapped=false;scene.add(fade);   // the mirror image fades to black at the rim
+      const ringM=new T.MeshBasicMaterial({color:0xff8c00});ringM.toneMapped=false;const ring=new T.Mesh(new T.TorusGeometry(4.24,0.012,6,128),ringM);ring.rotation.x=Math.PI/2;ring.position.y=0.006;scene.add(ring);
+      const cam=new T.PerspectiveCamera(28,16/9,0.1,80);
+      S=window._gpTurn={r,scene,cam,cv,spin,env,shared:Object.assign(gpCarShared(T),{realRace:gpReal(),night:false}),cache:new Map(),cur:null,id:null,last:performance.now(),w:0,h:0,drag:null,vel:0.42,frames:0,built:null,tReady:null,vis:true,show:1};
+      if(window.IntersectionObserver){S.io=new IntersectionObserver(es=>{es.forEach(e=>{S.vis=e.isIntersecting;});});S.io.observe(cv);}
+      cv.addEventListener("pointerdown",ev=>{S.drag={x:ev.clientX};try{cv.setPointerCapture(ev.pointerId);}catch(e){}});cv.addEventListener("pointermove",ev=>{if(!S.drag)return;const dx=ev.clientX-S.drag.x;S.drag.x=ev.clientX;spin.rotation.y+=dx*0.012;S.vel=Math.max(-3,Math.min(3,dx*0.6));});
+      ["pointerup","pointercancel","lostpointercapture"].forEach(t=>cv.addEventListener(t,()=>{S.drag=null;}));
+      const loop=now=>{if(window._gpTurn!==S)return;if(!cv.isConnected){gpFzTurnStop();return;}S.raf=requestAnimationFrame(loop);const dt=Math.min(0.05,(now-S.last)/1000);S.last=now;if(document.hidden||!S.vis)return;
+        const w=cv.clientWidth,h=cv.clientHeight;
+        if(w&&h&&(w!==S.w||h!==S.h)){S.w=w;S.h=h;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const d=cam.aspect<1.1?13.8:(cam.aspect<1.6?12.4:11.2),ly=cam.aspect<1.1?1.6:0.9;cam.position.set(d*0.6,d*0.2,d*0.77);cam.lookAt(0,ly,0);key.target.position.set(0,0.4,0);}
+        if(!S.drag&&!S.freeze){S.vel+=(0.42-S.vel)*Math.min(1,dt*1.5);spin.rotation.y+=S.vel*dt;}r.render(scene,cam);S.frames++;
+        if(S.built==="glb"&&S.tReady==null){S.tReady=Math.round(performance.now()-(window._gpShowT0||0));const ph=$("fzs2Ph");if(ph)ph.classList.add("off");setTimeout(()=>gpShowPreload(),400);}};S.raf=requestAnimationFrame(loop);}catch(e){window._gpTurn=null;return;}}
+  const car=gpCar(),id=car.id,paint=gpGlbPaintFor(car,true),key=id+"|"+paint;if(S.id===key)return;S.id=key;
+  const put=m=>{if(S.cur)S.spin.remove(S.cur);S.spin.add(m);S.cur=m;S.car=id;S.built=m.userData.built;const ph=$("fzs2Ph");if(ph)ph.classList.toggle("off",S.built==="glb");};
+  const build=()=>{if(window._gpTurn!==S||S.id!==key)return;if(S.cache.has(key)){put(S.cache.get(key));return;}try{const src=(window._gpGlb||{})[id],glb=!!(GP_GLB[id]&&src);
+      const m=glb?gpBuildGlbCar(T,car,src,paint,S.shared):gpBuildCar(T,car,gpPaint(),S.shared);const grp=new T.Group();
+      m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;if(S.env)gpCarEnvMat(o.material,S.env.texture);}});m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);grp.add(m.g);
+      const mir=m.g.clone(true);mir.scale.y=-1;const mc=new Map();mir.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;const one=x=>{if(!x)return x;if(!mc.has(x)){const c=x.clone();if(c.envMapIntensity!=null)c.envMapIntensity*=0.6;if(c.emissiveIntensity!=null)c.emissiveIntensity*=0.6;mc.set(x,c);}return mc.get(x);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
+      grp.add(mir);grp.userData={built:glb?"glb":"drawn",mats:[...mc.values()]};S.cache.set(key,grp);put(grp);}catch(e){}};
+  if(GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
+function gpShowPreload(){const S=window._gpTurn;if(!S||!S.show)return;const L=GP_SHOW,i=L.indexOf(S.car);if(i<0)return;const ids=[L[(i+1)%L.length],L[(i+L.length-1)%L.length]].filter(x=>GP_GLB[x]&&!(window._gpGlb||{})[x]);if(ids.length)gpLoadGlb(ids).catch(()=>{});}
+function gpShowCss(){if(document.getElementById("gpShowCss"))return;const s=document.createElement("style");s.id="gpShowCss";s.textContent=`
+.fzs2{--bg:#0b0d12;--sf:#161b26;--ln:rgba(255,255,255,.09);--tx:#eef1f6;--mu:#8d96a6;--ac:#ff8c00;max-width:1100px;margin:0 auto;padding:10px 14px 18px;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:10px}
+body.learningworld:has(.fzs2){background:#0b0d12}
+.fzs2 button{font:inherit;color:inherit;cursor:pointer}
+.fzs2-top{display:flex;align-items:center;gap:10px;min-height:48px}
+.fzs2-top h1{flex:1;margin:0;font-size:20px;font-weight:800;letter-spacing:.01em;color:var(--tx)}.fzs2-top h1 span{color:var(--ac)}
+.fzs2-ic{width:48px;height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);font-size:20px}
+.fzs2-txt{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);font-size:15px;font-weight:600}
+.fzs2-stage{position:relative;height:clamp(250px,calc(100dvh - 470px),540px);border-radius:16px;border:1px solid var(--ln);overflow:hidden;background:linear-gradient(#07080b,#12141a 78%,#0d0f14);touch-action:pan-y}
+.fzs2-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fzs2-ph{position:absolute;left:50%;top:58%;width:min(62%,560px);aspect-ratio:16/9;transform:translate(-50%,-50%);background:var(--ph) center/contain no-repeat;filter:blur(6px);opacity:.55;transition:opacity .3s}.fzs2-ph.off{opacity:0}
+.fzs2-info{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:16px;padding:16px 18px;pointer-events:none}
+.fzs2-id small{color:var(--mu);font-size:14px}.fzs2-id small b{color:var(--tx);font-variant-numeric:tabular-nums}
+.fzs2-id h2{margin:2px 0 4px;font-size:clamp(28px,4.4vw,46px);line-height:1.02;font-weight:800;color:#fff}
+.fzs2-id p{margin:0;color:#c3c9d4;font-size:15px;max-width:34ch}
+.fzs2-bars{display:grid;gap:8px;align-content:start;padding-top:4px}
+.fzs2-bar{display:grid;grid-template-columns:84px auto;align-items:center;gap:10px;font-size:13px;color:var(--mu)}
+.fzs2-bar s{display:flex;gap:4px;text-decoration:none}.fzs2-bar u{width:22px;height:6px;border-radius:2px;background:#283143}.fzs2-bar u.on{background:var(--tx)}
+.fzs2-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border-radius:12px;border:1px solid var(--ln);background:rgba(11,14,20,.6);font-size:30px;line-height:1}
+.fzs2-nav.prev{left:10px}.fzs2-nav.next{right:10px}
+.fzs2-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fzs2-chip{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 6px 8px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);min-height:48px;text-align:center}
+.fzs2-chip span{display:block;height:58px;border-radius:8px;background:#0a0b0e center/cover no-repeat}
+.fzs2-chip b{font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzs2-chip.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.fzs2-chip.on b{color:var(--tx)}
+.fzs2-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fzs2-pair>.fzs2-row{min-width:0}
+.fzs2-row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:1px solid var(--ln);background:var(--sf)}
+.fzs2-row small{color:var(--mu);font-size:13px}
+.fzs2-track img{width:96px;height:54px;object-fit:cover;border-radius:8px}.fzs2-track div{flex:1;display:flex;flex-direction:column;min-width:0}
+.fzs2-track b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fzs2-track span{font-size:13px;color:var(--mu)}
+.fzs2-diff{justify-content:space-between}.fzs2-diff div{display:flex;gap:6px}
+.fzs2-diff button{min-height:48px;min-width:84px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:transparent;font-size:15px;font-weight:600;color:var(--mu)}
+.fzs2-diff button.on{background:var(--tx);color:#0b0e14;border-color:var(--tx)}
+.fzs2-go{display:flex}.fzs2-race{flex:1;min-height:60px;border:0;border-radius:14px;background:var(--ac);color:#140a00 !important;font-size:22px;font-weight:800}
+.fzs2-race i{font-style:normal;font-size:18px;margin-left:6px}
+.fzs2-race:active,.fzs2-chip:active,.fzs2-diff button:active,.fzs2-nav:active{transform:scale(.97)}
+.fzs2-more{border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 12px}.fzs2-more summary{min-height:40px;display:flex;align-items:center;color:var(--mu);font-size:14px;cursor:pointer}
+.fzs2-small{margin:0;color:#6c7483;font-size:12px;text-align:center}.fzs2-link{background:none;border:0;padding:4px;color:#9aa3b3 !important;text-decoration:underline;font-size:12px}
+@media (max-width:900px){.fzs2-pair{grid-template-columns:1fr}}
+@media (max-width:640px){.fzs2{padding:6px 10px calc(84px + env(safe-area-inset-bottom));gap:8px}
+ .fzs2-stage{height:min(52vh,400px)}.fzs2-chip span{height:auto;aspect-ratio:16/9}.fzs2-track b{white-space:normal}.fzs2-info{flex-direction:column;gap:6px;padding:12px 14px}.fzs2-id h2{font-size:28px}.fzs2-id p{font-size:13px}
+ .fzs2-bars{grid-template-columns:repeat(3,auto);gap:4px 12px}.fzs2-bar{grid-template-columns:auto;gap:3px;font-size:11px}.fzs2-bar u{width:14px;height:5px}
+ .fzs2-stage .fzs2-info{position:absolute}.fzs2-nav{top:auto;bottom:10px;transform:none;width:48px;height:48px}
+ .fzs2-chips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fzs2-chips::-webkit-scrollbar{display:none}
+ .fzs2-chip{flex:0 0 112px;scroll-snap-align:center}
+ .fzs2-diff{flex-direction:column;align-items:stretch;gap:6px}.fzs2-diff div{display:flex}.fzs2-diff button{flex:1;min-width:0}
+ .fzs2-track img{width:72px;height:44px}.fzs2-track .fzs2-txt{padding:0 12px;font-size:14px}
+ .fzs2-go{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,14,20,.94);border-top:1px solid var(--ln);z-index:20}}
+@media (prefers-reduced-motion:reduce){.fzs2-race:active,.fzs2-chip:active,.fzs2-diff button:active,.fzs2-nav:active{transform:none}}
+`;document.head.appendChild(s);}
 /* ---------- baked lighting (job 1112-0016-43fd, Realistic + Cartoon looks; Storybook and Coral Deep keep their own path) ----------
    The world is generated at race start, so "baking" happens once there, not in Blender:
    - the sun's shadow map is drawn ONCE for the whole track (WHOLE mode, when a 4096/2048 map still gives <= 0.55 m texels), or for long
