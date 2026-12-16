@@ -1088,7 +1088,8 @@ function gpLoadGlb(ids){
   if(!window.THREE)return Promise.resolve({});window._gpGlb=window._gpGlb||{};
   const want=[...new Set(ids||Object.keys(GP_GLB))].filter(id=>GP_GLB[id]&&!window._gpGlb[id]);if(!want.length)return Promise.resolve(window._gpGlb);
   return gpGltfLoader().then(ok=>{if(!ok)return window._gpGlb;const L=gpGltf();
-    return Promise.all(want.map(id=>new Promise(res=>L.load(GP_GLB[id].src,g=>{window._gpGlb[id]=g.scene;res();},undefined,()=>{res();})))).then(()=>window._gpGlb);});}
+    const F=window._gpGlbP=window._gpGlbP||{};
+    return Promise.all(want.map(id=>F[id]||(F[id]=new Promise(res=>L.load(GP_GLB[id].src,g=>{window._gpGlb[id]=g.scene;delete F[id];res();},undefined,()=>{delete F[id];res();}))))).then(()=>window._gpGlb);});}
 /* Realistic look (Eb 2026-11-12: "realistic cars, not cartoons"): every car material number in one place. Cartoon/Storybook keep the old numbers.
    paint finishes: [metalness, roughness, reflection strength]; vc = how much of the Blender-baked vertex light stays on clear-coat paint */
 const GP_REAL={paint:{solid:{m:0,r:0.30,env:1.3},metallic:{m:0.55,r:0.34,env:1.35},pearl:{m:0.15,r:0.25,env:1.25}},ccr:0.03,mul:0.9,vc:0.6,
@@ -5549,6 +5550,10 @@ function gpShowTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=
       const mir=m.g.clone(true);mir.scale.y=-1;const mc=new Map();mir.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;const one=x=>{if(!x)return x;if(!mc.has(x)){const c=x.clone();if(c.envMapIntensity!=null)c.envMapIntensity*=0.6;if(c.emissiveIntensity!=null)c.emissiveIntensity*=0.6;mc.set(x,c);}return mc.get(x);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
       grp.add(mir);grp.userData={built:glb?"glb":"drawn",mats:[...mc.values()]};S.cache.set(key,grp);put(grp);}catch(e){}};
   if(GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
+/* job 1216-1150: warm the showroom while the title / home screen is up - fetch three.js, the model loader and the saved car's model in idle time so PLAY shows the car at once. Idempotent, silent, never throws, skipped on data-saver. */
+function gpShowWarm(){if(window._gpWarmed||!GP_A2.show||typeof loadThree!=="function")return;window._gpWarmed=1;try{const c=navigator.connection;if(c&&c.saveData)return;}catch(e){}
+  const go=()=>{try{const id=gpCar().id;loadThree().then(()=>gpLoadGlb(GP_GLB[id]?[id]:[])).catch(()=>{});GP_SHOW.forEach(x=>{const i=new Image();i.src=gpShowPic(x);});}catch(e){}};
+  (window.requestIdleCallback||(f=>setTimeout(f,600)))(go);}
 function gpShowPreload(){const S=window._gpTurn;if(!S||!S.show)return;const L=GP_SHOW,i=L.indexOf(S.car);if(i<0)return;const ids=[L[(i+1)%L.length],L[(i+L.length-1)%L.length]].filter(x=>GP_GLB[x]&&!(window._gpGlb||{})[x]);if(ids.length)gpLoadGlb(ids).catch(()=>{});}
 function gpShowCss(){if(document.getElementById("gpShowCss"))return;const s=document.createElement("style");s.id="gpShowCss";s.textContent=`
 .fzs2{--bg:#0b0d12;--sf:#161b26;--ln:rgba(255,255,255,.09);--tx:#eef1f6;--mu:#8d96a6;--ac:#ff8c00;max-width:1100px;margin:0 auto;padding:10px 14px 18px;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:10px}
