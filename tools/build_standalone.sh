@@ -13,7 +13,7 @@ DEST="$(cd "$DEST" && pwd)"
 node --check "$SRC/race3d.js"
 mkdir -p "$DEST/assets"
 cp "$SRC/race3d.js" "$DEST/race3d.js"
-for d in cars3d world tracks video cars vendor; do
+for d in cars3d world tracks video cars vendor music; do
   rsync -a --delete --exclude '.DS_Store' "$SRC/assets/$d/" "$DEST/assets/$d/"
 done
 cp "$SRC/assets/intro_race.mp4" "$DEST/assets/intro_race.mp4"

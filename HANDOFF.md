@@ -115,3 +115,70 @@ Evidence + tables: `~/staging/gfgp-rivals-1216-media` (cause/CAUSE.md, fix/, sim
 - **Rerun:** `cd ~/staging/gfgp-rivals-1216-tools; ./snap.sh NAME; ./kidrun.sh NAME TAG` (kid driver, 10 tracks x 3 paces) / `./newtracks.sh NAME TAG 6`; `python3 kidsum.py ~/staging/gfgp-rivals-1216-media/sims/TAG_*.json`.
 - **Status at job end:** hotfix SHIPPED (LZ 14b6b5f merge + f86889d sw v121; app 2f0fc63). Cornering + both tracks NOT shipped (staging, branch gfgp-corner-1216 = gfgp-formula-1215 tip). Final numbers `~/staging/gfgp-rivals-1216-media/sims/FINAL.md`: kid spins/lap Easy 1.65->0, Normal 2.65->0.55, Hard 2.35->0.50; walls/lap 1.85->0.55, 5.80->2.80, 4.35->3.35 (Hard misses the -50 % target); lap times -1.6..+1.9 %; Normal+decent mean 3.2 (20 % wins), Hard+good 50 % wins, Easy+sloppy 90 % podium, Easy+nobrake 10/10. New tracks: 0 air seconds in every sim, all finish, Speedway 22-34 lead changes. GP_RIVK gpcircuit [1.00,0.99,0.96], speedway [0.97,1.0,1.02] (speedway never re-steered). WebKit 1180x820 DPR2 proxy: gpcircuit/speedway 75-76 fps Low and High, 194-251 calls (kawaguchi 308-310). Physical iPad untested.
 - **Open:** Hard wall-riding still cheap (kid wins Hard 9/10); road surface not tilted on the banking (camera roll only); oval rivals have no special two-wide lane logic (pack racing came from draft + equal pace); racing-line hint NOT built; gantry art has flags.
+
+## Job 1216-1515 · City Chase track + Chase mode + Afrobeats soundtrack (STAGING, NOT shipped)
+Evidence: `~/staging/gfgp-chase-1216-media`. It holds `shots/evidence` (phone + desktop zone frames, `portals/`), `chase/`, `shots/music`, `track/map.png`, `sims/FINAL.md` + `EASY_FINISH.md`, `fps/FPS.md`, `saves/`, `design/SOURCES.md`, `music/` and `RESULT.md`.
+Tools: `~/staging/gfgp-chase-1216-tools`. These are copies of the 1216-1322 harness, plus:
+- the patches: `patches/k1_track k1b_flat k2_world m1_music k4_chase k3_props k5_minimap k6_posters k7_showroom3`. `replay.sh` re-applies them on `pre-chase-1216` byte-identically.
+- `zoneshot.js` (STOPS=…, phone/desk/iPad)
+- `chase_route_wk.js` (picker → showroom → Chase ▶ → catch → finish → Lake Petal regression)
+- `music_wk.js`, `lz_music_wk.js`, `saves_wk.js`
+- `fps_stops.js`, `fps_chrome.py`
+- `chase.sh` / `tunecell.sh` / `racetune.sh` + `sumchase.py`
+- `gem_music.py` + `gem_music_fetch.py` (Gemini "Create music" through the Flow Chrome on CDP 9333: a muted tab, the mp4 from the player's src; that Chrome is NOT launched muted, so the fetch tab injects mute.js before load)
+
+**Track `chase` "City Chase"**
+- 7.18 km and 22 turns. The smallest radius is R70 (most are R120 or more). Road half-width `W:9.5`.
+- `lapK:0.5` rounds to one long lap (Options 1/2/3 give 1/1/2 laps). The rule is `gpLapsFor(C)`, which is used for the race and the showroom card. Speedway still gives 2/4/6.
+- `noJet` (no jet pickup) and `noKick` (no automatic hill kickers). The only air is the two tagged ramps: the canal bridge and the roof ramp.
+- Lap story: square, avenue, park sweep, flyover, two city blocks, **Starhaven Galleria mall** (588 m indoors: corridor, a 140 m atrium with fountain + 2 escalators + glass roof), 630 m boulevard, bridge jump, tunnel, esses, shops, **Sunspire Centre car park** (480 m climbing to +7.5 m: pillars, parked cars, strip lights, arrows, ROOF signs), **rooftop** deck, roof-ramp jump back to the street.
+- The route is in `tools/tracks/routes.json` (designer: closest pass 108 m, no crossing).
+- The underpass and tunnel were planned as dips (−3.5 / −2 m). They are at street level now, because a road below the terrain put the camera under the grass. The "underpass" is a flyover deck over the road.
+- Engine levers:
+  - `GP_INDOOR` (no kickers, the jet flies low)
+  - `R.roofH` per sample, which drives the roof-aware camera clamp in `gpRender` (`R3.camRoof`)
+  - `gpIndoor()` light blend: sun ×0.2 indoors (atrium ×0.45), sky fill warm in the mall and cool in the car park, fog 650 m. It restores the stored values exactly at 0. Shadows stay on, because toggling them recompiles every shader.
+  - `gpChaseCity()` builds the buildings. Each one is a Group, hidden when it is more than 450 m away.
+  - The `inIndoor` helper stops street furniture inside the buildings. It only uses zones no older track has.
+  - The traffic lane width follows `C.W` (identical on 7.6 m tracks).
+- Shop names, all made up and checked against big real chains: Papaya Mart, Kente Corner, Star Scoop, Zuzu Toys, Sunspire Books, Fable Kicks, Blip Arcade, Cloudberry Sweets, Wavecrest Surf, Ember Grill, Moonbeam Music, Baobab Bakery, Comet Cycles, Lantern Lane Gifts.
+- Street boards: Kora Avenue, Lake Petal Street, Cloudcrest Road, Fable Bay Boulevard. Billboard: "GRAND FABLE GP · CITY CHASE".
+
+**Chase mode**
+- `gpChaseOn(C)` = the track's `chase` tag + `gpMode()==="race"` + not online + `gpChase` ≠ 0. **`gpMode()` is unchanged.** `gpChase` is a new optional profile field, default on, and is written only from the showroom switch.
+- The showroom shows Chase / Race / Free drive on City Chase and the usual two buttons elsewhere (`gpModeBtns`, `gpModeLabel`, `gpPickMode3`). On a phone the switch takes its own row.
+- Grid: you on the front row; the "Golden Runner" (gold, `racer.runner`) 260 m up the road, rolling at 60% at GO; four "Chase Crew" (`racer.chaser`) two rows behind.
+- `gpChaseBand`:
+  - the Runner holds about 120 m ahead (`GP_CHASE.hold/keep/k`) until its catch window (`GP_CHASE.win` Easy .55 / Normal .72 / Hard .82), then runs at `GP_CHASE.late`.
+  - the crew keep 0.55-1.55 s behind you.
+- Catch: within 7 m and 2.6 m across for 0.25 s, or passing the Runner. This gives the CAUGHT! banner, +BOOST charges, the Runner's hazard lamp, and +10 XP.
+- Roof lights: amber/teal at 1.5 Hz with 150 ms fades, steady under reduced motion. No sirens, no police wording, no fail state.
+- Finish: stars (1 finished / 2 caught / 3 caught + 15 smashes or 3 near misses), "Chase again". It saves only `P.race.chase.cz={stars,caught}`.
+- Props (`GP_PROPS`, `gpPropPlan`): about 70 soft boxes, cones, foam barrels, crates, ribbon banners and balloon arches. At least 55% of the road is always clear, with none in the first 150 m or near the ramps.
+  - Hitting one is a Smash!: +120 points, −1.5% speed on Normal/Hard, none on Easy, and pooled debris.
+  - Props respawn 400 m behind you.
+- Traffic near misses: a gap under 1.1 m with no touch gives +350.
+- Chase mode forces traffic on at 60%. `GP_RIVK.chase` sets the rivals' pace in plain Race (see the sims).
+
+**Soundtrack (`GPM`, `GP_SONGS`, `GPA.sfx/mus` buses)**
+
+| # | title | made by | BPM | key | length | file | loop | how it was made |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Kente Sunrise | **Claude** | 104 | A major | 1:55 | 1.18 MB | in-file loop (decoded seam corr 0.996) | `tools/music/song_kente_sunrise.py` (numpy synth `synth.py`) |
+| 2 | Log Drum Lane | **Claude** | 114 | E minor | 1:54 | 1.16 MB | in-file loop (0.995) | `tools/music/song_log_drum_lane.py` |
+| 3 | Starhaven Run | **Gemini** | ~110 | Bb major | 2:01 | 1.23 MB | no clean loop (0.73): plays through, fades, next song | Gemini web "Create music", https://gemini.google.com/app/6ba5a0ce1a4e7131 |
+| 4 | Midnight Mall Dash | **Gemini** | ~121 | F minor | 1:41 | 1.03 MB | 40-bar loop (rhythm match 0.905, decoded 0.926) | Gemini web "Create music", https://gemini.google.com/app/fccc5f21e89971ca |
+
+- Each song is AAC-LC 80 kbps at −16 LUFS. All four total 4.6 MB in `assets/music/`.
+- 30-s previews (.m4a + .mp3) and a README are in `~/staging/gfgp-formula-1215-media/music/`.
+- Rebuild: `bash tools/music/render.sh && bash tools/music/encode.sh && python3 tools/music/loop_check.py && python3 tools/music/manifest.py`.
+- Gemini picked its own keys and tempos. I asked for G major / 108 and D minor / 115.
+- Settings: optional fields `gpMusicOn` (1), `gpMusicVol` (60) and `gpSong` (0). They are read with defaults and saved only on a tap. Options gets 🎵 Music on/off, a volume slider (live while dragging, saved on release), and ◀ song (n of 4) Next ▶.
+- Each race starts the next song for that session only (not saved).
+- Music is ducked under the countdown, bumps, boosts, laps, fanfares and smashes. It sits low under any video playing with sound, pauses when the page is hidden, and stops within 2 s of leaving the game (DOM watchdog).
+- In the Learning Zone, `DB.sound===false` means no music.
+- Title music starts on the first tap anywhere (browser autoplay rule). The app shell calls `GPM.want("menu")` from `renderHome()`.
+- Save-Data means no song download until Music is tapped On.
+- The race mute button mutes everything, as before.
+
+**Status: NOT shipped.** Branch `gfgp-formula-1215` also carries the unshipped 1216-1322 cornering + Grand Prix Circuit + Speedway 500. `sw.js` is not bumped. No pushes.
