@@ -5440,7 +5440,7 @@ function gpDakarWorld(D){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
   window.__gp_dakar={trucks:trucks.length,marquees:marq.length,tents:domes.length,stakes:stakes.length,flags:fth.length,houses:houses.length,palms:palms.length,crags:crags.length,boulders:boulders.length,mesas:mesas.length,scrub:scrub.length,acacia:acacia.length,ridges:(C.dnl||[]).length};
 }
 /* ---------- festival menus (Realistic look): the car turns on a lit stage, the six festival cars sit in a strip under it, tracks are big posters ---------- */
-const GP_POSTERS={dakar:1,inaka:1,kawaguchi:1,hakone:1,tokyo:1,city:1,accra:1,coast:1,desert:1,deep:1};
+const GP_POSTERS={gpcircuit:1,speedway:1,dakar:1,inaka:1,kawaguchi:1,hakone:1,tokyo:1,city:1,accra:1,coast:1,desert:1,deep:1};
 function gpFzMenuCss(){if(document.getElementById("gpFzMenuCss"))return;const s=document.createElement("style");s.id="gpFzMenuCss";s.textContent=`
 .fz-shell.fzm{background:linear-gradient(175deg,#1a1d29,#111219 55%,#1d1712);border-color:rgba(255,255,255,.1)}
 .fz-shell.fzm .fz-head{padding:16px 8px 10px}
