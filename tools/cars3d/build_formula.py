@@ -307,7 +307,7 @@ def build_floor(b, C):
     for sd in (-1, 1):
         plate_zy(b, [(zA, 0.05), (zB, 0.05), (zB, yB + 0.03), (zA, yA + 0.03)], sd * hx - 0.012, sd * hx + 0.012, "carbon")
     for xs in (-0.36, -0.22, -0.08, 0.08, 0.22, 0.36):
-        plate_zy(b, [(zA + 0.12, yA), (zB, 0.06), (zB, yB), (zA + 0.12, yA + 0.05)], xs - 0.007, xs + 0.007, "carbon")
+        plate_zy(b, [(zA + 0.12, yA - 0.01), (zB, yB - 0.13), (zB, yB), (zA + 0.12, yA + 0.03)], xs - 0.007, xs + 0.007, "carbon")   # strakes hang under the ramp only
 
 def build_rear(b, C):
     S = C.S; W = dict(S["RW"]); zT = S["ZT"]
