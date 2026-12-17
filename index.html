@@ -6636,7 +6636,7 @@ const GP_TAG={river:["NEW · BOATS","#2fd3c3"],chase:["NEW · CITY CHASE","#2fd3
 function gpStars(n){let h="";for(let i=0;i<3;i++)h+='<i class="'+(i<n?"on":"")+'">★</i>';return'<span class="fz-stars" aria-label="'+n+' of 3 stars">'+h+'</span>';}
 function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.id]||["ROUTE","#fff"]),b=best[c.id]||{},gh=c.special==="gh";
   return'<button class="fz-track'+(gh?" gh":"")+'" data-id="'+c.id+'" onclick="startRace3D(\''+c.id+'\')">'
-   +'<span class="fz-tpic"><img src="assets/tracks/'+((!gpStory()&&GP_POSTERS[c.id])?'posters/':'')+c.id+'.webp?v=1" alt="" loading="lazy" decoding="async" onerror="if(this.src.indexOf(\'posters/\')>0)this.src=this.src.replace(\'posters/\',\'\');else this.remove()"><canvas id="gpMini'+i+'" width="160" height="110"></canvas>'
+   +'<span class="fz-tpic"><img src="assets/tracks/'+((!gpStory()&&GP_POSTERS[c.id])?'posters/':'')+c.id+'.webp?v='+(c.id==="river"?2:1)+'" alt="" loading="lazy" decoding="async" onerror="if(this.src.indexOf(\'posters/\')>0)this.src=this.src.replace(\'posters/\',\'\');else this.remove()"><canvas id="gpMini'+i+'" width="160" height="110"></canvas>'
    +'<em class="fz-tag" style="--tg:'+tg[1]+'">'+tg[0]+'</em>'+(gh?'<em class="fz-gh"><i class="fz-flag"></i>🚐 trotro + taxis</em>':(c.traffic&&c.traffic.length?'<em class="fz-gh">🚕 traffic</em>':''))+'</span>'
    +(gh?'<span class="fz-kente"></span>':'')
    +'<b>'+esc(c.name)+'</b><span class="fz-trow">'+gpStars(c.stars||1)+'<span class="fz-km">'+c.km.toFixed(1)+' km</span></span>'
@@ -12006,7 +12006,7 @@ function gpShowBars(c){const seg=v=>Math.max(1,Math.min(5,v)),b=c.bst||{burst:2.
   return{top:seg(3+Math.round((c.top-262)/(281-262)*2)),grip:seg(c.sgrip||c.grip||3),boost:seg(3+Math.round((b.burst*b.fill-2.3)/(3.0-2.3)*2))};}
 function gpShowPic(id){return'assets/cars3d/show/'+id+'.webp?v=1';}
 function gpShowBoat(){const t=gpShowTrack();return !!(t&&t.boat&&!gpStory());}   // job 1216-1532: river selected -> the showroom shows boats
-function gpShowPicB(id){return gpShowBoat()?'assets/cars3d/show/boat_'+id+'.webp?v=1':gpShowPic(id);}
+function gpShowPicB(id){return gpShowBoat()?'assets/cars3d/show/boat_'+id+'.webp?v=2':gpShowPic(id);}   // job 1216-2102: v2 = the Blender boat models
 function gpShowroom(){window._gpShowT0=performance.now();GPM.want("menu");gpFzTurnStop();gpShowCss();
   const cars=gpShowCars(),sel=gpCar(),tr=gpShowTrack(),pace=gpPace(),night=gpNightOn(tr);
   const BT=gpShowBoat(),chips=cars.map(c=>'<button class="fzs2-chip'+(c.id===sel.id?' on':'')+'" role="option" aria-selected="'+(c.id===sel.id)+'" data-chip="'+c.id+'" onclick="gpPickCar(\''+c.id+'\')"><span style="background-image:url('+gpShowPicB(c.id)+')"></span><b>'+esc(BT?gpBoatFor(c).n:c.n)+'</b></button>').join("");
@@ -12015,7 +12015,7 @@ function gpShowroom(){window._gpShowT0=performance.now();GPM.want("menu");gpFzTu
    +(BT?'<p class="fzs2-pick" id="fzs2Pick">Pick your boat</p>':'')+'<section class="fzs2-stage" id="fzStage" style="--ph:url('+gpShowPicB(sel.id)+')"><div class="fzs2-ph" id="fzs2Ph"></div><canvas id="fzTurn" role="img" aria-label="'+(BT?'Your boat':'Your car')+' on the turntable"></canvas>'
    +'<div class="fzs2-info" id="fzs2Info"></div><button class="fzs2-nav prev" onclick="gpShowStep(-1)" aria-label="Previous car">‹</button><button class="fzs2-nav next" onclick="gpShowStep(1)" aria-label="Next car">›</button></section>'
    +'<div class="fzs2-chips" role="listbox" aria-label="'+(BT?'Boats':'Cars')+'">'+chips+'</div>'
-   +'<div class="fzs2-pair"><div class="fzs2-row fzs2-track"><img src="assets/tracks/posters/'+tr.id+'.webp?v=1" alt="" onerror="this.src=\'assets/tracks/'+tr.id+'.webp?v=1\';this.onerror=null"><div><small>Track</small><b>'+esc(tr.name)+'</b><span>'+(night?'Night · ':'')+tr.km.toFixed(1)+' km · '+gpLapsFor(tr)+' lap'+(gpLapsFor(tr)>1?'s':'')+'</span></div><button class="fzs2-txt" onclick="renderCircuits(\'tracks\')">Change track</button></div>'
+   +'<div class="fzs2-pair"><div class="fzs2-row fzs2-track"><img src="assets/tracks/posters/'+tr.id+'.webp?v='+(tr.id==="river"?2:1)+'" alt="" onerror="this.src=\'assets/tracks/'+tr.id+'.webp?v='+(tr.id==="river"?2:1)+'\';this.onerror=null"><div><small>Track</small><b>'+esc(tr.name)+'</b><span>'+(night?'Night · ':'')+tr.km.toFixed(1)+' km · '+gpLapsFor(tr)+' lap'+(gpLapsFor(tr)>1?'s':'')+'</span></div><button class="fzs2-txt" onclick="renderCircuits(\'tracks\')">Change track</button></div>'
    +'<div class="fzs2-row fzs2-diff" data-k="gpPace" role="radiogroup" aria-label="Difficulty"><small>Difficulty</small><div>'+[["gentle","Easy"],["normal","Normal"],["hard","Hard"]].map(o=>'<button data-v="'+o[0]+'" class="'+(pace===o[0]?'on':'')+'" role="radio" aria-checked="'+(pace===o[0])+'" onclick="gpPickOpt(\'gpPace\',\''+o[0]+'\');gpShowDiff()">'+o[1]+'</button>').join("")+'</div></div></div>'
    +'<div class="fzs2-go'+(gpShowTrack().chase?' m3':'')+'"><div class="fzs2-mode" role="radiogroup" aria-label="Mode">'+gpModeBtns(gpShowTrack())+'</div><button class="fzs2-race" id="fzs2Race" onclick="gpShowGo()">'+gpModeLabel(gpShowTrack())+' <i>▶</i></button></div>'
    +'<details class="fzs2-more"><summary>My upgrades</summary>'+gpGarageHtml()+'</details>'
