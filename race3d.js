@@ -286,7 +286,7 @@ const GP_C3={on:true,tight:{r0:45,k:0.35},grip:{gentle:1.0,normal:1.06,hard:1.03
    resp = steering response (the hull carries sideways a moment), drift = outward push x, spin = no spin-outs on Easy/Normal, follow = corner help,
    pitchM = grid row spacing (m), hop = visual wave hops in the lagoon + rapids (never air), gears = engine note steps (mph) */
 const GP_BOAT={vk:0.72,topMph:150,accK:0.85,brk:0.75,grip:0.92,resp:2.8,drift:1.35,offF:0.75,spin:{gentle:99,normal:99,hard:2.2},follow:{gentle:0.7,normal:0.55,hard:0.35},
-  assistCue:"AUTO SLOW",roll:0.2,pitch:0.05,yaw:0.3,cam:{back:1.6,up:0.5,tallBack:4.2,tallUp:1.6},pitchM:11,hop:{h:0.42,t:0.45,scrub:0.008,every:60},gears:[0,45,85,120]};
+  assistCue:"AUTO SLOW",roll:0.2,pitch:0.05,yaw:0.3,cam:{back:3.4,up:1.0,tallBack:6.4,tallUp:2.3},pitchM:13,hop:{h:0.42,t:0.45,scrub:0.008,every:60},gears:[0,45,85,120]};
 function gpBrk(){return GP_A2.brk*(typeof R3!=="undefined"&&R3&&R3.boat?GP_BOAT.brk:1);}
 function gpC3(){if(!(GP_C3.on&&typeof R3!=="undefined"&&R3&&!R3.online))return null;if(!R3.boat)return GP_C3;
   return R3.c3b||(R3.c3b=Object.assign({},GP_C3,{spin:GP_BOAT.spin,follow:GP_BOAT.follow,assist:Object.assign({},GP_C3.assist,{gentle:Object.assign({},GP_C3.assist.gentle,{cue:GP_BOAT.assistCue})})}));}
@@ -2286,7 +2286,7 @@ const GP_BOATS={ember:{hull:"vee",n:"Ember Wave",no:1,paint2:"#f5f1e8",bio:"Deep
   formula:{hull:"cat",n:"Volta Cat",no:4,paint2:"#f2a900",bio:"Racing catamaran with a capsule cockpit"},
   kente:{hull:"jet",n:"Kente Star",no:5,paint2:"#f2c230",kente:1,bio:"Jet boat in kente colours, turns on a coin"},
   shogun:{hull:"jet",n:"Shogun Jet",no:6,paint2:"#1d2430",bio:"Jet boat with a big radar arch"}};
-const GP_BOAT_HULL={vee:{kind:"Offshore racer",S:{len:6.4,w:2.3,rad:0.3,radR:0.3,xf:1.9,xr:-2.6}},cat:{kind:"Catamaran",S:{len:5.8,w:2.5,rad:0.3,radR:0.3,xf:1.7,xr:-2.4}},jet:{kind:"Jet boat",S:{len:6.0,w:2.3,rad:0.3,radR:0.3,xf:1.8,xr:-2.4}}};
+const GP_BOAT_HULL={vee:{kind:"Offshore racer",S:{len:8.2,w:2.4,rad:0.3,radR:0.3,xf:2.4,xr:-3.8}},cat:{kind:"Race catamaran",S:{len:7.6,w:2.6,rad:0.3,radR:0.3,xf:2.2,xr:-3.5}},jet:{kind:"Sport jet boat",S:{len:7.0,w:2.5,rad:0.3,radR:0.3,xf:2.0,xr:-3.2}}};   // job 1216-2102: model sizes (hull without the engines)
 function gpBoatFor(car){const id=car&&car.id?car.id:car;return GP_BOATS[id]||GP_BOATS[gpCarMapId(id)]||GP_BOATS.formula;}
 /* rings -> one surface (quads between consecutive rings); flip = face the other way */
 function gpBoatLoft(T,rings,flip){const pos=[],idx=[],n=rings[0].length;rings.forEach(r=>r.forEach(p=>pos.push(p[0],p[1],p[2])));
@@ -2306,7 +2306,7 @@ function gpBoatHull(T,L,B,ox,o){o=o||{};const NZ=22,full=o.full||0.55,rise=o.ris
   const deck=gpBoatLoft(T,ring(s=>[[ox-s.b,s.ys,s.z],[ox,s.ys+0.07+0.06*(s.z/L+0.5),s.z],[ox+s.b,s.ys,s.z]]),true);
   const s0=S[0],transom=gpBoatFan(T,[[ox-s0.b,s0.ys,s0.z],[ox-0.91*s0.b,s0.ym,s0.z],[ox-0.82*s0.b,s0.yc,s0.z],[ox,s0.yk,s0.z],[ox+0.82*s0.b,s0.yc,s0.z],[ox+0.91*s0.b,s0.ym,s0.z],[ox+s0.b,s0.ys,s0.z]],false);
   return{bottom,sideLo:[sideLoL,sideLoR],sideHi:[sideHiL,sideHiR],deck,transom,sec,S};}
-function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),H=GP_BOAT_HULL[bt.hull]||GP_BOAT_HULL.vee,S=Object.assign({},H.S),L=S.len,B=S.w,story=gpStory();
+function gpBuildBoatDrawn(T,car,paint,shared,player){const bt=gpBoatFor(car),H=GP_BOAT_HULL[bt.hull]||GP_BOAT_HULL.vee,S=Object.assign({},H.S),L=S.len,B=S.w,story=gpStory();
   const g=new T.Group(),b=new T.Group();g.add(b);const C=h=>new T.Color(h).convertSRGBToLinear(),cP=C(paint||car.paint||"#e8421a"),c2=C(bt.paint2),cDeck=C("#f1eee6"),cBot=C("#20242c"),cDark=C("#15171c"),cSeat=C("#2a2e36"),cMetal=C("#c9ced6");
   const parts=[],put=(geo,c,x,y,z,rx,ry,rz,sx,sy,sz)=>{const m=new T.Matrix4().compose(new T.Vector3(x||0,y||0,z||0),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(sx||1,sy||1,sz||1));const q=geo.index?geo.toNonIndexed():geo.clone();q.applyMatrix4(m);parts.push({g:q,c});};
   const hullParts=(h,kenteBand)=>{parts.push({g:h.bottom,c:cBot});h.sideLo.forEach(q=>{if(!kenteBand)parts.push({g:q,c:c2});});h.sideHi.forEach(q=>parts.push({g:q,c:cP}));parts.push({g:h.deck,c:cP});parts.push({g:h.transom,c:c2});return h;};
@@ -2342,6 +2342,66 @@ function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),H=GP_BOA
   const tail=new T.MeshStandardMaterial({color:0xff2020,emissive:0xff0a0a,emissiveIntensity:0.9,roughness:0.3});const tl=new T.Mesh(new T.BoxGeometry(0.5,0.06,0.04),tail);tl.position.set(0,0.62,-L/2-0.02);b.add(tl);
   const fm=new T.MeshBasicMaterial({map:shared.blob,color:0xffffff,transparent:true,opacity:0.0,depthWrite:false});fm.userData.lin=1;const foam=new T.Mesh(new T.PlaneGeometry(B*1.5,L*1.3),fm);foam.rotation.x=-Math.PI/2;foam.position.y=0.05;foam.userData.foam=1;g.add(foam);
   return{g,body:b,wheels:[],steers:[],shadows:[foam],foam,tailMat:tail,bodyMat:mat,S,xr:S.xr,hw:z=>B/2,boat:true,boatInfo:bt,tyreX:B/2-0.3};}
+/* ---- job 1216-2102 (Eb: "the boats are too cartoonish, make it more realistic"): the six race boats are real 3D models built headless in Blender
+   (tools/cars3d/build_boats.py + make_boats.sh: lofted deep-V / tunnel-cat / jet hulls with chines, strakes and steps, cockpit, screen or canopy,
+   crew helmets, outboards with gearcase + prop or a jet nozzle, chrome rub rail and rails, baked light in COLOR_0, meshopt). Loaded like the car
+   models; materials are mapped by name (paint = the car's colour, paint2 = the boat's second colour, band = kente / stripe graphics, decal = the race
+   number drawn here - no words or logos on any boat). The code-drawn boats (gpBuildBoatDrawn) stay for the Storybook look and when a model can't load.
+   Numbers below are pasted from assets/cars3d/boats.json (props = rooster-tail points, bow = bow-wave point [z,y], len = with the engines). ---- */
+const GP_BOAT_GLB={ember:{src:"assets/cars3d/boat_ember.glb?v=1",len:9.48,hullLen:8.2,beam:2.4,top:1.46,props:[[-0.48,-0.11,-5.06],[0.48,-0.11,-5.06]],bow:[3.28,0.66],lean:0.26},
+  tide:{src:"assets/cars3d/boat_tide.glb?v=1",len:9.48,hullLen:8.2,beam:2.36,top:1.6,props:[[-0.48,-0.11,-5.06],[0.48,-0.11,-5.06]],bow:[3.28,0.66],lean:0.26},
+  falcon:{src:"assets/cars3d/boat_falcon.glb?v=1",len:8.88,hullLen:7.6,beam:2.6,top:1.58,props:[[-0.5,-0.11,-4.76],[0.5,-0.11,-4.76]],bow:[3.04,0.66],lean:0.1},
+  formula:{src:"assets/cars3d/boat_formula.glb?v=1",len:9.07,hullLen:7.6,beam:2.6,top:2.16,props:[[0,-0.31,-4.93]],bow:[3.04,0.66],lean:0.1},
+  kente:{src:"assets/cars3d/boat_kente.glb?v=1",len:7.88,hullLen:7.0,beam:2.5,top:1.84,props:[[0,-0.05,-3.95]],bow:[2.8,0.63],lean:0.22,jet:1},
+  shogun:{src:"assets/cars3d/boat_shogun.glb?v=1",len:7.88,hullLen:7.0,beam:2.5,top:2.62,props:[[0,-0.05,-3.95]],bow:[2.8,0.63],lean:0.22,jet:1}};
+function gpBoatGlbId(car){const id=car&&car.id?car.id:car;return GP_BOAT_GLB[id]?id:(GP_BOAT_GLB[gpCarMapId(id)]?gpCarMapId(id):"formula");}
+function gpLoadBoats(ids){if(!window.THREE)return Promise.resolve({});window._gpBoatGlb=window._gpBoatGlb||{};
+  const want=[...new Set(ids||Object.keys(GP_BOAT_GLB))].filter(id=>GP_BOAT_GLB[id]&&!window._gpBoatGlb[id]);if(!want.length)return Promise.resolve(window._gpBoatGlb);
+  return gpGltfLoader().then(ok=>{if(!ok)return window._gpBoatGlb;const L=gpGltf(),F=window._gpBoatP=window._gpBoatP||{};
+    return Promise.all(want.map(id=>F[id]||(F[id]=new Promise(res=>L.load(GP_BOAT_GLB[id].src,g=>{window._gpBoatGlb[id]=g.scene;delete F[id];res();},undefined,()=>{delete F[id];res();}))))).then(()=>window._gpBoatGlb);});}
+/* number panel (both bow sides + foredeck): white rounded square, thin dark outline, the number - nothing else */
+function gpBoatNumTex(no){const c=gpBoatNumTex.c=gpBoatNumTex.c||{};if(c[no])return c[no];
+  return c[no]=gpCanvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);const r=22;x.fillStyle="#f7f6f2";x.beginPath();x.moveTo(10+r,10);x.arcTo(118,10,118,118,r);x.arcTo(118,118,10,118,r);x.arcTo(10,118,10,10,r);x.arcTo(10,10,118,10,r);x.fill();
+    x.lineWidth=5;x.strokeStyle="#16181d";x.stroke();x.fillStyle="#16181d";x.font="900 86px system-ui,-apple-system,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(no),64,70);});}
+/* side graphics on the band strip: two swept stripes in the boat's second colour + a thin white pin line over the paint (kente boats: kente cloth) */
+function gpBoatBandTex(paint,c2){const c=gpBoatBandTex.c=gpBoatBandTex.c||{},k=paint+c2;if(c[k])return c[k];
+  return c[k]=gpCanvasTex(512,64,(x,w,h)=>{x.fillStyle=paint;x.fillRect(0,0,w,h);const sw=(x0,x1,col,a,b)=>{x.fillStyle=col;x.beginPath();x.moveTo(x0,h*a);x.lineTo(x1,h*a);x.lineTo(x1+30,h*b);x.lineTo(x0+30,h*b);x.closePath();x.fill();};
+    x.fillStyle=c2;x.beginPath();x.moveTo(0,h*0.15);x.lineTo(w*0.62,h*0.15);x.lineTo(w*0.7,h*0.85);x.lineTo(0,h*0.85);x.closePath();x.fill();
+    x.fillStyle="#f7f6f2";x.beginPath();x.moveTo(w*0.64,h*0.15);x.lineTo(w*0.665,h*0.15);x.lineTo(w*0.745,h*0.85);x.lineTo(w*0.72,h*0.85);x.closePath();x.fill();
+    x.fillStyle=c2;x.beginPath();x.moveTo(w*0.69,h*0.15);x.lineTo(w*0.73,h*0.15);x.lineTo(w*0.81,h*0.85);x.lineTo(w*0.77,h*0.85);x.closePath();x.fill();});}
+function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),gid=gpBoatGlbId(car),D=GP_BOAT_GLB[gid],src=(window._gpBoatGlb||{})[gid];
+  if(gpStory()||!D||!src)return gpBuildBoatDrawn(T,car,paint,shared,player);
+  const H=GP_BOAT_HULL[bt.hull]||GP_BOAT_HULL.vee,S=Object.assign({},H.S),g=new T.Group(),b=new T.Group();g.add(b);const root=src.clone(true);b.add(root);
+  const SM=gpGlbShared(T,shared),pcol=paint||car.paint||"#e8421a",std=o=>{const m=new T.MeshStandardMaterial(o);m.userData.lin=1;return m;};
+  const cache=shared.boatMats=shared.boatMats||{},once=(k,f)=>cache[k]||(cache[k]=f());
+  const paintM=gpGlbPaint(pcol,"solid"),p2M=gpGlbPaint(bt.paint2,"solid");
+  const tail=std({color:gpLin("#b0000a"),emissive:gpLin("#ff0a06"),emissiveIntensity:0.9,roughness:0.3});
+  const bandM=bt.kente?once("band|kente|"+D.hullLen,()=>{const t=gpKenteTex().clone();t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(D.hullLen/1.4,1);t.needsUpdate=true;return std({map:t,roughness:0.42});})
+    :std({map:(()=>{const t=gpBoatBandTex(pcol,bt.paint2).clone();t.flipY=false;t.needsUpdate=true;return t;})(),roughness:0.3,metalness:0.02});
+  const decM=once("dec|"+bt.no,()=>{const nt=gpBoatNumTex(bt.no).clone();nt.flipY=false;nt.needsUpdate=true;const m=new T.MeshStandardMaterial({map:nt,transparent:true,alphaTest:0.3,roughness:0.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.userData.lin=1;return m;});
+  const MAP={paint:paintM,paint2:p2M,band:bandM,decal:decM,tail,
+    bottom:once("bottom",()=>std({color:gpLin("#262a31"),roughness:0.42,metalness:0.05,envMapIntensity:0.5})),
+    deck:once("deck",()=>std({color:gpLin("#5b5e64"),roughness:0.86,metalness:0,envMapIntensity:0.2})),
+    carbon:SM.carbon,
+    chrome:once("chrome",()=>std({color:gpLin("#dfe2e7"),roughness:0.14,metalness:1,envMapIntensity:0.7})),
+    glass:once("glass",()=>{const m=new T.MeshPhysicalMaterial({color:gpLin("#1c2e3c"),roughness:0.04,metalness:0.1,clearcoat:1,clearcoatRoughness:0.02,envMapIntensity:1.8,transparent:true,opacity:0.5,depthWrite:false,side:T.DoubleSide});m.userData.lin=1;return m;}),
+    seat:once("seat",()=>std({color:gpLin("#2a2d33"),roughness:0.7,metalness:0,envMapIntensity:0.3})),
+    engine:once("engine",()=>{const m=new T.MeshPhysicalMaterial({color:gpLin("#121316"),roughness:0.22,metalness:0.2,clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:0.9});m.userData.lin=1;return m;}),
+    prop:once("prop",()=>std({color:gpLin("#b9bdc4"),roughness:0.25,metalness:1,envMapIntensity:0.7})),
+    helmet:once("helmet|"+bt.paint2,()=>std({color:gpLin(bt.paint2==="#1d2430"?"#f4f4f2":bt.paint2),roughness:0.2,metalness:0.05,envMapIntensity:1.0})),
+    suit:once("suit",()=>std({color:gpLin("#1b1c22"),roughness:0.7,metalness:0}))};
+  MAP.carbon=once("carbon",()=>SM.carbon.clone());
+  // both sides: a few hull patches come out of Blender facing inwards (normal recalculation next to zero-width cockpit faces); three.js flips the normal
+  // of a back face, so the lighting stays right from outside. Cheap: the boats are ~6-10k triangles.
+  Object.keys(MAP).forEach(k=>{if(k!=="glass"&&k!=="decal"&&k!=="tail"&&MAP[k].side!==T.DoubleSide){MAP[k].side=T.DoubleSide;MAP[k].needsUpdate=true;}});
+  const VC={paint:1,paint2:1,bottom:1,deck:1,carbon:1,seat:1,engine:1,helmet:1,suit:1};
+  root.traverse(o=>{if(!o.isMesh)return;const nm=o.material&&o.material.name,m=MAP[nm];if(!m)return;o.material=VC[nm]?gpVcMat(m,nm!=="paint"&&nm!=="paint2"&&nm!=="band"&&nm!=="tail"):m;
+    o.castShadow=nm!=="glass"&&nm!=="decal";o.receiveShadow=nm!=="glass";if(nm==="glass")o.renderOrder=2;});
+  b.position.y=0;   // the hull's waterline is y = 0 at rest; gpBoatPose lifts it onto the plane with speed
+  // soft contact shadow ON the water (the hull sits in the water, not on it) + the old foam patch under the hull (scales with speed)
+  const sh=new T.MeshBasicMaterial({map:shared.blob,color:0x000000,transparent:true,opacity:0.22,depthWrite:false});sh.userData.lin=1;const sm=new T.Mesh(new T.PlaneGeometry(D.beam*1.35,D.hullLen*1.05),sh);sm.rotation.x=-Math.PI/2;sm.position.y=0.03;sm.renderOrder=1;g.add(sm);
+  const fm=new T.MeshBasicMaterial({map:shared.blob,color:0xffffff,transparent:true,opacity:0.0,depthWrite:false});fm.userData.lin=1;const foam=new T.Mesh(new T.PlaneGeometry(D.beam*1.5,D.hullLen*1.2),fm);foam.rotation.x=-Math.PI/2;foam.position.y=0.05;foam.userData.foam=1;g.add(foam);
+  return{g,body:b,wheels:[],steers:[],shadows:[foam,sm],foam,tailMat:tail,bodyMat:paintM,S,xr:S.xr,hw:z=>S.w/2,boat:true,boatInfo:bt,tyreX:S.w/2-0.3,glbBoat:gid,boatLen:D.len,boatProps:D.props,boatBow:D.bow,boatLean:D.lean};}
 /* ---- job 1216-1532: Palm River Rush world. The "road" is the river channel: boats race on water between two banks. Nothing solid ever stands
    inside the channel (the player's limit is 1.22 x (W-1.2) from the centre line; the bank's waterline sits just outside it). Zones (route tags):
    rtown = start/finish market town (quays, jetties, painted canoes, stalls, houses, flags), jungle = palms + broadleaf groves, mangrove = stilt-root
@@ -3491,7 +3551,7 @@ async function startRace3D(cid){
   const intro=(GPN&&GPN.race)?null:gpIntro(false);   // started inside the tap so iOS lets it play with sound
   try{await loadThree();}catch(e){document.querySelectorAll(".fz-intro").forEach(e=>e.remove());if(GPN&&GPN.race){renderOnline("The 3D game couldn't load on this device. Check the Wi-Fi and try again.");return;}toast("3D engine could not load — using the classic racer");fb();return;}
   // car pictures load lazily here (a slow network never holds the race more than a few seconds: cars without a picture use the 3D model)
-  if(!gpStory()){try{await Promise.race([Promise.all([gpLoadPics(C.boat?[]:gpRacePicIds(C.id).filter(id=>!GP_GLB[id])),gpLoadGlb(C.boat?[]:gpRacePicIds(C.id)),gpLoadWorld(),C.traffic&&C.theme&&(gpTrafficOn()||C.theme==="accra")?gpLoadTraffic():null]),new Promise(r=>setTimeout(r,7000))]);}catch(e){}}
+  if(!gpStory()){try{await Promise.race([Promise.all([gpLoadPics(C.boat?[]:gpRacePicIds(C.id).filter(id=>!GP_GLB[id])),gpLoadGlb(C.boat?[]:gpRacePicIds(C.id)),C.boat?gpLoadBoats():null,gpLoadWorld(),C.traffic&&C.theme&&(gpTrafficOn()||C.theme==="accra")?gpLoadTraffic():null]),new Promise(r=>setTimeout(r,7000))]);}catch(e){}}
   await intro;
   if(!app.querySelector("h2")||(GPN&&GPN.race&&!$("gpnLoad")))return;   // the player left while the intro was playing
   try{gpBuild(C);}catch(e){console.error(e);gpStop();if(GPN&&GPN.race){renderOnline("The 3D game hit a problem on this device.");return;}toast("3D racer hit a problem — using the classic racer");fb();}
@@ -6373,11 +6433,11 @@ function gpShowTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=
   const car=gpCar(),id=car.id,paint=gpGlbPaintFor(car,true),BT=gpShowBoat(),key=(BT?"boat|":"")+id+"|"+paint;if(S.id===key)return;S.id=key;
   const put=m=>{if(S.cur)S.spin.remove(S.cur);S.spin.add(m);S.cur=m;S.car=id;S.built=m.userData.built;const ph=$("fzs2Ph");if(ph)ph.classList.toggle("off",S.built==="glb");};
   const build=()=>{if(window._gpTurn!==S||S.id!==key)return;if(S.cache.has(key)){put(S.cache.get(key));return;}try{const src=(window._gpGlb||{})[id],glb=!!(GP_GLB[id]&&src);
-      const m=BT?gpBuildBoat(T,car,paint,S.shared,true):glb?gpBuildGlbCar(T,car,src,paint,S.shared):gpBuildCar(T,car,gpPaint(),S.shared);const grp=new T.Group();if(BT){m.foam.visible=false;m.g.scale.setScalar(0.78);m.g.position.y=0.3;}
+      const m=BT?gpBuildBoat(T,car,paint,S.shared,true):glb?gpBuildGlbCar(T,car,src,paint,S.shared):gpBuildCar(T,car,gpPaint(),S.shared);const grp=new T.Group();if(BT){m.foam.visible=false;m.shadows.forEach(o=>o.visible=false);m.g.scale.setScalar(m.glbBoat?0.78*7.4/m.boatLen:0.78);m.g.position.y=m.glbBoat?0.42:0.3;}
       m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;if(S.env)gpCarEnvMat(o.material,S.env.texture);}});m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);grp.add(m.g);
       const mir=m.g.clone(true);mir.scale.y=-1;const mc=new Map();mir.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;const one=x=>{if(!x)return x;if(!mc.has(x)){const c=x.clone();if(c.envMapIntensity!=null)c.envMapIntensity*=0.6;if(c.emissiveIntensity!=null)c.emissiveIntensity*=0.6;mc.set(x,c);}return mc.get(x);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
-      grp.add(mir);grp.userData={built:(glb||BT)?"glb":"drawn",mats:[...mc.values()]};if(BT){mir.scale.y=-0.78;mir.position.y=-0.3;}S.cache.set(key,grp);put(grp);}catch(e){}};
-  if(!BT&&GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
+      grp.add(mir);grp.userData={built:(glb||BT)?"glb":"drawn",mats:[...mc.values()]};if(BT){const k=m.glbBoat?0.78*7.4/m.boatLen:0.78;mir.scale.set(k,-k,k);mir.position.y=m.glbBoat?-0.42:-0.3;}S.cache.set(key,grp);put(grp);}catch(e){}};
+  if(BT&&!gpStory()&&GP_BOAT_GLB[gpBoatGlbId(id)]&&!(window._gpBoatGlb||{})[gpBoatGlbId(id)])gpLoadBoats([gpBoatGlbId(id)]).then(build,build);else if(!BT&&GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
 /* job 1216-1150: warm the showroom while the title / home screen is up - fetch three.js, the model loader and the saved car's model in idle time so PLAY shows the car at once. Idempotent, silent, never throws, skipped on data-saver. */
 function gpShowWarm(){if(window._gpWarmed||!GP_A2.show||typeof loadThree!=="function")return;window._gpWarmed=1;try{const c=navigator.connection;if(c&&c.saveData)return;}catch(e){}
   const go=()=>{try{const id=gpCar().id;loadThree().then(()=>gpLoadGlb(GP_GLB[id]?[id]:[])).catch(()=>{});GP_SHOW.forEach(x=>{const i=new Image();i.src=gpShowPic(x);});}catch(e){}};
