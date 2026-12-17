@@ -257,3 +257,65 @@ Evidence: `~/staging/gfgp-river-1216-media` (RESULT.md index: cause/CAUSE.md, co
 - A bug existed in commits e9d260a..e627921 (no race could build) - fixed in f5cc5ab; ship the branch tip only.
 
 **Status: NOT shipped.** Branch `gfgp-formula-1215` also carries the unshipped 1216-1322 (cornering, GP Circuit, Speedway) and 1216-1515 (City Chase, soundtrack) work. `sw.js` not bumped. No pushes. LZ and app must ship together (old-track shapes changed; online rooms sync by lap fraction).
+
+## Job 1216-2102 · Palm River Rush: realistic boats + longer race (STAGING, NOT shipped)
+Eb (2026-12-16 ~19:10, verbatim): "The boats are too cartoonish make it more realistic and the race is too short".
+Evidence: `~/staging/gfgp-river2-1216-media` (RESULT.md index). Tools: `~/staging/gfgp-river2-1216-tools` (patches/ r1_route r2_bridges r3_zones r4_boats r5_motion r6_water r7_ui r8_tune = every race3d.js edit, `order.txt`; `replay_r.sh` rebuilds race3d.js byte-identically from local tag `pre-river2-1216` = 9626d20). Blender work dir, sim snapshots and the test Chrome profile live on `/Volumes/Crucial X9/archive/staging/gfgp-river2-1216-work` (internal disk was 95 % full).
+
+### Before -> after
+| | before (9626d20) | after |
+|---|---|---|
+| river lap | 4.11 km, 18 bends, 2 bridges | **8.44 km**, 29 bends (R70-R220), 5 bridges, one long lap (Options 1/2/3 = 1/1/2 laps) |
+| Normal decent race | 86.2 s | **175.5 s (2.9 min)** |
+| Normal kid race | 87.8 s | **178.8 s** |
+| Easy kid race | 97.2 s | **200.0 s** |
+| boats | drawn in code (loft + boxes + spheres) | Blender models, 5.2-10.1k triangles, 101-157 KB each (meshopt) |
+| blind "toy 1 - realistic 10" (fresh reviewer, images only) | 2/10 | 6/10 |
+
+### Boats (`GP_BOAT_GLB`, `gpLoadBoats`, `gpBuildBoat`; fallback `gpBuildBoatDrawn` = the old drawn boats, Storybook look + model not loaded)
+- Built by `tools/cars3d/build_boats.py` (Blender 4.2, reuses build_fleet.py helpers via exec, game coords x left / y up / z bow, y=0 = waterline). End to end: `~/staging/gfgp-river2-1216-tools/make_boats.sh [ids]` (build -> `bake_light.py` vertex light -> `pack_all.sh` with node dir `~/staging/gfgp-formula-1215-tools/node` -> `check_glb.mjs` -> renders to media/boats/blender). Blender: `/Volumes/Crucial X9/archive/staging/tools-blender/Blender.app/Contents/MacOS/Blender` (the old `~/staging/tools-blender` path is gone).
+- Families (details in media/design/BOAT_REF.md): **vee** Ember Wave / Tide Skimmer 8.2 x 2.4 m deep-V (chines, strakes, 2 steps, cockpit, wrap screen / canopy, 2 crew, twin outboards with gearcase + 3-blade prop, rails, tabs); **cat** Falcon Cat / Volta Cat 7.6 x 2.6 m tunnel catamaran (stepped sponsons, pod with fighter canopy; twin outboards / one big outboard + rear wing); **jet** Kente Star / Shogun Jet 7.0 x 2.5 m sport jet boat (framed wrap screen, 4 seats, radar / sport arch, swim platform, jet nozzle + bucket).
+- Materials mapped by name in the game: paint (car colour, clear-coat), paint2, bottom, deck, carbon, chrome, glass, seat, engine, prop, helmet, suit, tail (stern light = brake light), band (swept stripes in paint2 + white pin line, kente cloth on Kente Star), decal (number roundel drawn in the game; glTF textures need `flipY=false`). All opaque boat materials are double-sided: a few hull patches come out of Blender facing inward (normal recalc next to zero-width cockpit faces) - three.js flips back-face normals so lighting is right. **No words or logos on any boat.**
+- Contact sizes `GP_BOAT_HULL.*.S` = the model hulls (vee 8.2/2.4, cat 7.6/2.6, jet 7.0/2.5), grid `GP_BOAT.pitchM` 13, chase camera `GP_BOAT.cam` back 3.4 / up 1.0 (phone tall 6.4 / 2.3). Showroom turntable scales the model to ~5.8 m.
+- Info line shows the real hull kind ("Offshore racer", "Race catamaran", "Sport jet boat"). Chips `assets/cars3d/show/boat_<id>.webp?v=2` re-rendered from the models (`boat_thumbs.js`, ROT=-0.5), poster `assets/tracks/posters/river.webp` + card `assets/tracks/river.webp` (?v=2 for the river only) = boats racing at the red truss bridge.
+
+### Motion, wake, water (drawing only)
+- `gpBoatPose`: model boats sit 0.1 m low at rest and lift ~0.3 m onto the plane, ride bow-up ~3.7 deg, bow hump while getting on the plane, per-hull lean (`boatLean` vee .26 / jet .22 / cat .10 rad), chine walk on the vee hulls at the top end.
+- Wake: `GP_WAKE` + `gpWakeV` (stern sample every 2.5 m, 44 per boat, 24 on Low) + `gpWakeVDraw` = ONE dynamic mesh for all boats: two foam arms spreading ~11 deg each side, fading over 5 s, churned prop wash down the middle (2.4 s). Replaces the tyre-skid foam stripes on the river (drawn boats still use `gpWakeTrail`).
+- Bow wave: `gpBoatBow` two curved spray sheets at the bow (player + rivals; rivals off on Low), flaring on the outside of a turn. Rooster tail from the model's prop points, carried along with the boat (`cf .86`). River spray pool `gpRiverSpray` (320 High / 140 Low) fades droplets within ~12 m of the camera (no big blurry dots).
+- Boat effects use their own random stream `gpFxR` (not Math.random).
+- Water (`gpRiverWater`, High): roughness .19, env .58, three ripple layers with distance fade, per-zone colour + chop (vertex colour + `aChop`: mangrove darker, gorge deep green, lake blue-green + calmer, rapids/falls pale + rougher). The planar mirror reflection from the plan was CUT (iPad cost + time) - reflections stay the sky env map + Fresnel of the standard material.
+
+### Longer river (`routes.json` `river`; old 4.1 km route kept as `river_v1` in routes_src.json)
+- 8,443 m, 29 bends R70-R220, designer closest pass 110 m, lake/lagoon >= 458 m from any other part of the river. Lap story: rtown start -> jungle -> **bridge 1** rope -> mangrove -> stilt (Nsuo Landing) -> lagoon -> **bridge 2** stone -> **gorge** (rock walls 12-22 m, boulders) -> **falls** (three falls on a 26 m wall, plunge pool foam, drifting foam, mist) -> **lake** (+45 m wide, buoys, islets with palms, canoes, 2 anchored boats, lighthouse) -> **bridge 3** steel truss -> **harbour "Ananse Wharf"** (quays 6 m further out, warehouses, timber crane, crates/barrels, moored boats, market stalls) -> mangrove -> **bridge 4** concrete beam -> jungle -> rapids + **bridge 5** iron railway viaduct -> rtown finish.
+- Ground under the river is sized to the loop (`gpRiverGS`: 2*max extent + 700 m; every other track keeps 1700/170 exactly). `ridgeR` 1750, fog 170-1500.
+- **Bridges** (`gpRiverBridgeSpec(kind,bw)` = the numbers the builder and `test_gp_river.js` share): every support below the deck at >= 16.05 m from the centre line (limit 14.4 + 1.2), 1 (rope, stone) or 2 (truss, beam, rail) supports each side standing in the water + more on the banks, cutwaters / foam rings at the waterline, deck clearance >= 6.6 m over the whole channel, camera roof `roofH` = `under`. Bank pushed out by `GP_RIVER.spanW` 5 m at every span. Driven proof `bridges_wk.js` (drives from the start line through the real gpUpdate, no teleport): all 5 bridges pass on phone + desktop (camera under the deck, boat inside the channel, race clock 34-167 s).
+
+### Sims (muted headless Chrome, one race at a time per browser, max 2 browsers)
+Full table: media `sims/FINAL.md` (+ `BEFORE.md`, `EASY_FINISH.md`). Final balance `GP_RIVK.river = [1.0, 0.995, 1.014]` (was 1.0/1.0/1.01; r8_tune).
+- Easy: 30/30 finish, 0 spins, 0 bank hits, 0 air, ~195-201 s; kid + sloppy podium 85 %.
+- Normal decent (0.995): mean place 2.62, wins 1/8, lead changes median 18; at 1.0 it was 0/8 wins. Normal kid: 0 spins, 0 bank hits, mean place 4.75 (4.0 on the short river).
+- Hard good (1.014): wins 1/10, podium 80 %, mean 2.9 (before 3/10, 90 %, 1.9 = a bit harder now). 1.01 = 4/10 wins, 1.012 = 3/10 wins + 100 % podium.
+- Pack very close: 1st-6th within ~0.5-1.0 s at the line. Rival mistakes ~10 a race on Normal (target 2-8: a little high). 0 rival respawns.
+- Visual-only check: `sims/T6_VISUAL_ONLY.md` - identical-result proof not possible (repeat runs of ONE build differ); effects now use their own random stream `gpFxR`.
+
+### Frame cost / fps
+`fps/FPS.md` (`framecost.js`: capped fps + uncapped frame cost at the same kind of place, old vs new build). WebKit iPad proxy (1180x820 DPR2): 69-75 fps at every place after the start (start second 45-49 on both builds); frame cost 5.7-8.0 ms -> 6.4-8.6 ms (Low max 1.31x = MISS of the 1.25x budget, High max 1.23x PASS). Headless Chrome (DPR1): 2.6-4.8 -> 4.7-5.7 ms (max 1.79x vs budget 1.6 = MISS). Calls/triangles (incl. shadow pass) went up ~1.5x. **No physical iPad tested.**
+
+### Checks
+- Node: test_gp_river (route 8.3-8.6 km, 11 zones, 5 bridges >= 200 m, pier rule per kind, six models exist <= 350 KB, L:B 2.8-4.2, drawn fallback kept), test_gp_mode, carmap, gpn_names, music, chase, tracks; check.py green.
+- Browser (WebKit, muted, speech stubbed): on the preview (39d4c82): `river_route_wk.js` phone / desktop / landscape 17/17 each (card "8.4 km" + NEW · BOATS + v2 poster, 6 boat chips, model boat on the turntable, race with 6 boats, V-wake running, no air, finish "Change boat", Lake Petal still 5 rivals); `bridges_wk.js` phone + desktop 5/5 bridges each; `alltracks_wk.js` all tracks start; `saves_river_wk.js` 12/12 (old save untouched on load, river adds race.river only, gpCar kept, same save starts with rivals in the app worktree build a10431a); `lz_river_wk.js` 5/5 (only page errors = the LZ greeting's own voice fetch blocked by CORS, nothing played); `music_wk.js` OK; `show_boat.js` phone + desktop (hull kinds, back to cars on a car track). 0 racer page errors, speech stubbed.
+
+### Harnesses (all in `~/staging/gfgp-river2-1216-tools`, base URL = a server for `app/` e.g. `python3 -m http.server 10767 --bind 127.0.0.1 --directory app`)
+`snap.sh NAME` (frozen copy for sims), `cell.sh` / `river2.sh SNAP TAG` / `river_md.py TAG` (sims -> FINAL.md + EASY_FINISH.md; env RIVK / PREJS hooks), `before.sh`, `bridges_wk.js base out dev`, `motion_wk.js base out dev`, `at_river.js base prefix fracs dev`, `framecost.js base off|auto out.json [chrome]`, `boat_thumbs.js` (ROT env), `poster.js`, `galleries.js`, `probe_wake.js`, `probe_mats.js`, `make_boats.sh`.
+
+### Open / honest gaps
+- Cut (plan cut order): planar mirror reflection on High (reflections = sky env map + Fresnel); concept pictures (Gemini image quota off, Codex usage limit until Dec 19); old-track Hard nudge T10 (not attempted).
+- Frame cost over budget on Low (1.31x) and headless Chrome (1.79x); draw calls/triangles up ~1.5x. Next lever if a real iPad struggles: rival bow sheets off, wake 24 samples on High, fewer harbour/gorge props, rival LOD for crew/chrome.
+- Blind realism score 6/10 (from 2/10): hulls still read smooth at phone size; boats are a bit shorter than real offshore racers (fit 6 abreast).
+- Normal kid finishes 4.75 on average (4.0 before); rival mistakes ~10 a race on Normal.
+- Same-seed "identical race" proof not possible (sim not repeatable run to run); see sims/T6_VISUAL_ONLY.md.
+- No centre piers (would need new collision + rival avoidance). The river stays hidden from online rooms. Upgrade picker after a river podium still says "car".
+- No physical iPad tested.
+
+**Status: NOT shipped.** `sw.js` not bumped, no pushes. This branch also carries the unshipped 1216-1322, 1216-1515 and 1216-1532 work; they ship together.
