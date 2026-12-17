@@ -2429,15 +2429,15 @@ function gpRiverNormalTex(T,n,seed){const c=document.createElement("canvas");c.w
 function gpRiverWater(T,lo,story,rnd){const u={uT:{value:0}};
   if(story){const tx=gpCanvasTex(256,256,(x,w,h)=>{x.fillStyle="#5fb8b0";x.fillRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=3;for(let k=0;k<26;k++){const px=rnd()*w,py=rnd()*h;x.beginPath();x.arc(px,py,10+rnd()*14,Math.PI*1.1,Math.PI*1.9);x.stroke();}},true);
     const m=new T.MeshLambertMaterial({map:tx});m.userData.scroll=tx;return{mat:m,u};}
-  const nm=gpRiverNormalTex(T,256,1.3),m=new T.MeshStandardMaterial({color:0x2c5a3c,roughness:0.26,metalness:0.04,normalMap:nm,normalScale:new T.Vector2(0.5,0.5),envMapIntensity:0.6});
+  const nm=gpRiverNormalTex(T,256,1.3),m=new T.MeshStandardMaterial({color:0x1b4633,roughness:lo?0.24:0.19,metalness:0.04,normalMap:nm,normalScale:new T.Vector2(0.42,0.42),envMapIntensity:lo?0.5:0.58,vertexColors:true});
   m.userData.scroll=nm;
   if(!lo){m.onBeforeCompile=sh=>{sh.uniforms.uT=u.uT;
-      sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float aAcross;varying float vAcross;").replace("#include <uv_vertex>","#include <uv_vertex>\nvAcross=aAcross;");
-      sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform float uT;varying float vAcross;")
+      sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float aAcross;varying float vAcross;attribute float aChop;varying float vChop;").replace("#include <uv_vertex>","#include <uv_vertex>\nvAcross=aAcross;vChop=aChop;");
+      sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform float uT;varying float vAcross;varying float vChop;")
         .replace("#include <color_fragment>","#include <color_fragment>\nfloat bk=smoothstep(0.55,0.98,vAcross);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.36,0.33,0.2),bk*0.55);diffuseColor.rgb*=1.0-0.35*smoothstep(0.82,1.0,vAcross);")
-        .replace("vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;","vec3 mapN=normalize((texture2D(normalMap,vUv+vec2(0.0,-uT*0.045)).xyz*2.0-1.0)+(texture2D(normalMap,vUv*2.7+vec2(uT*0.021,-uT*0.083)).xyz*2.0-1.0)*0.7);")
+        .replace("vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;","vec3 mapN=normalize((texture2D(normalMap,vUv+vec2(0.0,-uT*0.045)).xyz*2.0-1.0)+(texture2D(normalMap,vUv*2.7+vec2(uT*0.021,-uT*0.083)).xyz*2.0-1.0)*0.7+(texture2D(normalMap,vUv*0.43+vec2(-uT*0.012,-uT*0.019)).xyz*2.0-1.0)*0.9);mapN.xy*=mix(1.0,0.3,smoothstep(45.0,280.0,length(vViewPosition)))*vChop;")
         .replace("#include <dithering_fragment>","#include <dithering_fragment>\nfloat fo=smoothstep(0.93,1.0,vAcross)*(0.55+0.45*sin(vUv.y*9.0+uT*2.0+vUv.x*3.0));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.92,0.94,0.9),fo*0.6);");};
-    m.customProgramCacheKey=()=>"gpRiverWater";}
+    m.customProgramCacheKey=()=>"gpRiverWater2";}
   return{mat:m,u};}
 function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,rnd,kap,shared,RB,story}=X;const lo=gpFx()==="off",wrapI=i=>((i%M)+M)%M;
   const out={update:null,traffic:null,zoneAt:null,splash:[],dirt:[],parked:[],roofH:new Float32Array(M)};
@@ -2461,8 +2461,12 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     const m=new T.Mesh(g,mat);m.receiveShadow=true;scene.add(m);return m;};
   // ---------- water ----------
   const WA=gpRiverWater(T,lo,story,rnd);out.water=WA;
-  {const wprof=i=>{const b=RB[i]+1.6;return[[-b,0,null,1],[-b*0.5,0,null,0.5],[0,0,null,0],[b*0.5,0,null,0.5],[b,0,null,1]];};
-    const wm=ribbonP(wprof,WA.mat,story?1/40:1/26,1,{uvx:story?1/40:1/26,across:true});wm.renderOrder=-1;out.waterMesh=wm;}
+  {const ZC={river:[1,1,1,1],mangrove:[0.78,0.84,0.72,0.9],gorge:[0.62,0.86,0.8,1.1],falls:[1.3,1.36,1.32,1.6],lake:[0.86,1.06,1.22,0.7],lagoon:[0.92,1.1,1.1,0.85],rapids:[1.3,1.34,1.28,1.7],harbour:[0.9,0.95,0.98,0.9]},zc=new Float32Array(M*4);
+    for(let i=0;i<M;i++){let z="river";for(const k of ["falls","rapids","gorge","lake","lagoon","mangrove","harbour"])if(inZ(i,k)){z=k;break;}zc.set(ZC[z],i*4);}
+    const r=Math.max(2,Math.round(30/ds));for(let pass=0;pass<2;pass++){const q=Float32Array.from(zc);for(let i=0;i<M;i++)for(let c=0;c<4;c++){let v=0;for(let k=-r;k<=r;k+=2)v+=zc[(((i+k)%M+M)%M)*4+c];q[i*4+c]=v/(r+1);}zc.set(q);}
+    const zcol=i=>({r:zc[i*4],g:zc[i*4+1],b:zc[i*4+2]});out.waterChop=zc;
+    const wprof=i=>{const b=RB[i]+1.6,c=zcol(i);return[[-b,0,c,1],[-b*0.5,0,c,0.5],[0,0,c,0],[b*0.5,0,c,0.5],[b,0,c,1]];};
+    const wm=ribbonP(wprof,WA.mat,story?1/40:1/26,1,{uvx:story?1/40:1/26,across:true});{const g=wm.geometry,n=g.attributes.position.count,K=5,ch=new Float32Array(n);for(let v=0;v<n;v++)ch[v]=zc[(Math.floor(v/K)%M)*4+3];g.setAttribute("aChop",new T.BufferAttribute(ch,1));}wm.renderOrder=-1;out.waterMesh=wm;}
   // ---------- banks: wet mud at the waterline -> sand -> grass; quays of stone in the town ----------
   const cMud=lin("#4f4030"),cSand=lin("#b39a6c"),cGrass=lin("#4f8a3c"),cDark=lin("#3c6a2e"),cStone=lin("#a69d8b"),cStoneD=lin("#7c7466");
   const bankTex=story?null:gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle="#ffffff";x.fillRect(0,0,w,h);for(let i=0;i<1800;i++){const v=rnd();x.fillStyle=v<0.5?"rgba(0,0,0,.09)":"rgba(255,255,230,.08)";x.fillRect(rnd()*w,rnd()*h,2,2+rnd()*3);}},true);
