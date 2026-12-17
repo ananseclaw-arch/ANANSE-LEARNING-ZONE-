@@ -7987,7 +7987,8 @@ function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),gid=gpBo
   // soft contact shadow ON the water (the hull sits in the water, not on it) + the old foam patch under the hull (scales with speed)
   const sh=new T.MeshBasicMaterial({map:shared.blob,color:0x000000,transparent:true,opacity:0.22,depthWrite:false});sh.userData.lin=1;const sm=new T.Mesh(new T.PlaneGeometry(D.beam*1.35,D.hullLen*1.05),sh);sm.rotation.x=-Math.PI/2;sm.position.y=0.03;sm.renderOrder=1;g.add(sm);
   const fm=new T.MeshBasicMaterial({map:shared.blob,color:0xffffff,transparent:true,opacity:0.0,depthWrite:false});fm.userData.lin=1;const foam=new T.Mesh(new T.PlaneGeometry(D.beam*1.5,D.hullLen*1.2),fm);foam.rotation.x=-Math.PI/2;foam.position.y=0.05;foam.userData.foam=1;g.add(foam);
-  return{g,body:b,wheels:[],steers:[],shadows:[foam,sm],foam,tailMat:tail,bodyMat:paintM,S,xr:S.xr,hw:z=>S.w/2,boat:true,boatInfo:bt,tyreX:S.w/2-0.3,glbBoat:gid,boatLen:D.len,boatProps:D.props,boatBow:D.bow,boatLean:D.lean};}
+  const bowFx=gpFx()==="off"&&!player?null:gpBoatBow(T,b,D,D.beam);
+  return{g,body:b,wheels:[],steers:[],shadows:[foam,sm],foam,bowFx,tailMat:tail,bodyMat:paintM,S,xr:S.xr,hw:z=>S.w/2,boat:true,boatInfo:bt,tyreX:S.w/2-0.3,glbBoat:gid,boatLen:D.len,boatProps:D.props,boatBow:D.bow,boatLean:D.lean};}
 /* ---- job 1216-1532: Palm River Rush world. The "road" is the river channel: boats race on water between two banks. Nothing solid ever stands
    inside the channel (the player's limit is 1.22 x (W-1.2) from the centre line; the bank's waterline sits just outside it). Zones (route tags):
    rtown = start/finish market town (quays, jetties, painted canoes, stalls, houses, flags), jungle = palms + broadleaf groves, mangrove = stilt-root
@@ -8265,14 +8266,55 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     const cm=new T.MeshLambertMaterial({map:ct,side:T.DoubleSide});IM(new T.PlaneGeometry(2.6,1.3).translate(0,2.0,0),cm,cv,(c,k,m)=>{dummy.position.set(c[0],c[1],c[2]);dummy.rotation.set(0,c[3]+(c[4]>0?Math.PI:0),0);dummy.scale.set(c[4]>0?-1:1,1,1);dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);});
     IM(new T.CylinderGeometry(0.06,0.06,1.6,5).translate(0,0.8,0),L(0x9aa0a6),cv,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1],c[2],0));});}
   // ---------- per frame: water flow, buoy bob, rapids streaks ----------
-  let tt=0,cullT=0;const FAR2=650*650;out.update=(dt,me,cam,waiting)=>{tt+=dt;cullT-=dt;if(cullT<=0&&cam){cullT=0.25;for(const c of cells){const dx=c.x-cam.x,dz=c.z-cam.z;c.m.visible=dx*dx+dz*dz<FAR2;}}WA.u.uT.value=tt;const sc=WA.mat.userData.scroll;if(sc&&(lo||story)){sc.offset.y=-tt*0.045;}
+  let tt=0,cullT=0;const FAR2=650*650;out.update=(dt,me,cam,waiting)=>{tt+=dt;gpWakeVDraw(dt);cullT-=dt;if(cullT<=0&&cam){cullT=0.25;for(const c of cells){const dx=c.x-cam.x,dz=c.z-cam.z;c.m.visible=dx*dx+dz*dz<FAR2;}}WA.u.uT.value=tt;const sc=WA.mat.userData.scroll;if(sc&&(lo||story)){sc.offset.y=-tt*0.045;}
     if(out.rapidsTex)out.rapidsTex.offset.y=-tt*0.9;if(out.fallsTex)out.fallsTex.offset.y=tt*1.3;
-    if(out.mist&&!lo&&R3.splash&&cam&&!waiting){for(const [p,y] of out.mist){const dx=p.x-cam.x,dz=p.z-cam.z;if(dx*dx+dz*dz<250*250&&Math.random()<0.6)R3.splash.emit(p.x+(Math.random()-0.5)*5,y+0.3,p.z+(Math.random()-0.5)*5,(Math.random()-0.5)*2,1.5+Math.random()*3,(Math.random()-0.5)*2,0.93,0.96,0.98,1.2+Math.random()*0.8);}}
+    if(out.mist&&!lo&&R3.splash&&cam&&!waiting){for(const [p,y] of out.mist){const dx=p.x-cam.x,dz=p.z-cam.z;if(dx*dx+dz*dz<250*250&&gpFxR()<0.6)R3.splash.emit(p.x+(gpFxR()-0.5)*5,y+0.3,p.z+(gpFxR()-0.5)*5,(gpFxR()-0.5)*2,1.5+gpFxR()*3,(gpFxR()-0.5)*2,0.93,0.96,0.98,1.2+gpFxR()*0.8);}}
     if(buoyM&&!lo&&((tt*30)|0)%2===0){for(let k=0;k<buoys.length;k++){const b=buoys[k];dummy.position.set(b[0],b[1]+Math.sin(tt*1.7+b[4])*0.08,b[2]);dummy.rotation.set(Math.sin(tt*1.3+b[4])*0.08,0,Math.cos(tt*1.1+b[4])*0.08);dummy.scale.set(1,1,1);dummy.updateMatrix();buoyM.setMatrixAt(k,dummy.matrix);}buoyM.instanceMatrix.needsUpdate=true;}};
   return out;}
 /* ---- job 1216-1532: boat motion + water effects. Wake = the skid-quad pool drawn as white foam (longer, wider segments, fades in 5 s); spray =
    the river splash particles (rooster tail, a sheet off the outside of a turn, a burst at every wave hop, a scrape at the bank). Wave hops (lagoon
    + rapids) are a visual heave of the hull: kt.air is never set, so nothing ever flies. ---- */
+/* ---- job 1216-2102: water wake for the model boats (replaces the tyre-skid foam stripes on the river). Every boat keeps a ring of stern samples
+   (one every GP_WAKE.step m); one shared dynamic mesh (one draw call for all boats) draws two foam arms that spread out at ~11 degrees each side
+   and fade over GP_WAKE.life s, plus churned prop wash down the middle that fades sooner. Width and brightness follow the speed. Drawing only:
+   nothing here touches speed, x or air, so the sims are unchanged. ---- */
+const GP_WAKE={step:2.5,n:44,nLo:24,life:5,washLife:2.4,spread:0.19,arm0:0.95,armK:0.12};
+function gpWakeTex(){if(gpWakeTex.t)return gpWakeTex.t;let sd=11;const rr=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  return gpWakeTex.t=gpCanvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<420;k++){const px=rr()*w,py=rr()*h,r=1.5+rr()*5.5,a=0.18+rr()*0.5;for(const [ox,oy] of [[0,0],[w,0],[-w,0],[0,h],[0,-h]]){x.fillStyle="rgba(255,255,255,"+a.toFixed(2)+")";x.beginPath();x.ellipse(px+ox,py+oy,r*1.6,r,0,0,7);x.fill();}}},true);}
+function gpWakeVInit(R){if(R.wv)return R.wv;const T=R.T,lo=gpFx()==="off",N=lo?GP_WAKE.nLo:GP_WAKE.n,K=R.karts.length,per=N*6,pos=new Float32Array(K*per*3),uv=new Float32Array(K*per*2),al=new Float32Array(K*per),idx=[];
+  for(let k=0;k<K;k++)for(let s=0;s<3;s++)for(let j=0;j<N-1;j++){const a=k*per+s*N*2+j*2,b=a+1,c=a+2,d=a+3;idx.push(a,c,b,b,c,d);}
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setAttribute("uv",new T.BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage));g.setAttribute("aA",new T.BufferAttribute(al,1).setUsage(T.DynamicDrawUsage));g.setIndex(idx);
+  const tex=gpWakeTex();tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{map:{value:tex},uT:{value:0},fogColor:{value:new T.Color()},fogNear:{value:1},fogFar:{value:2000}},fog:true,
+    vertexShader:"attribute float aA;varying float vA;varying vec2 vUv;\n#include <fog_pars_vertex>\nvoid main(){vA=aA;vUv=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}",
+    fragmentShader:"uniform sampler2D map;uniform float uT;varying float vA;varying vec2 vUv;\n#include <fog_pars_fragment>\nvoid main(){float edge=smoothstep(0.0,0.35,vUv.x)*(1.0-smoothstep(0.65,1.0,vUv.x));vec4 t=texture2D(map,vec2(vUv.x*0.9,vUv.y*0.11-uT*0.03));vec4 t2=texture2D(map,vec2(vUv.x*0.5+0.37,vUv.y*0.05+uT*0.017));float f=clamp(0.28+t.a*1.1+t2.a*0.6,0.0,1.0);gl_FragColor=vec4(vec3(0.94,0.97,0.97),f*edge*vA);\n#include <fog_fragment>\n}"});
+  m.userData.lin=1;const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=1;R.scene.add(mesh);
+  return R.wv={mesh,g,pos,uv,al,N,per,K,now:0,ring:R.karts.map(()=>({s:[],h:0})),m};}
+/* called from gpBoatFx: push a stern sample when the boat has moved GP_WAKE.step m */
+function gpWakeV(kt,spd,on){const R=R3,W=gpWakeVInit(R),ki=R.karts.indexOf(kt);if(ki<0)return;const r=W.ring[ki],V=R.tmpV,y=R.curve.getPointAt(kt.t,R.tmpV5||(R.tmpV5=new R.T.Vector3())).y+0.08;
+  if(!on){r.cut=1;return;}V.set(0,0,kt.S.xr+0.4);kt.g.localToWorld(V);const hx=kt.g.matrixWorld.elements[0],hz=kt.g.matrixWorld.elements[2],hl=Math.hypot(hx,hz)||1;
+  const last=r.s[r.s.length-1];if(last&&!r.cut&&Math.hypot(V.x-last.x,V.z-last.z)<GP_WAKE.step){last.k=Math.max(last.k,spd);return;}
+  r.s.push({x:V.x,y,z:V.z,rx:hx/hl,rz:hz/hl,t:W.now,k:spd,w:kt.S.w/2,brk:!!r.cut});r.cut=0;if(r.s.length>W.N)r.s.shift();}
+function gpWakeVDraw(dt){const W=R3.wv;if(!W)return;W.now+=dt;W.m.uniforms.uT.value=W.now;const {pos,uv,al,N,per}=W,L=GP_WAKE;
+  for(let ki=0;ki<W.K;ki++){const S=W.ring[ki].s,base=ki*per;
+    for(let s=0;s<3;s++){for(let j=0;j<N;j++){const smp=S[S.length-1-j],o=(base+s*N*2+j*2);if(!smp){al[o]=al[o+1]=0;pos.fill(0,o*3,o*3+6);continue;}
+        const age=W.now-smp.t,dist=j*L.step,life=s===2?L.washLife:L.life,f=Math.max(0,1-age/life),k=Math.min(1,smp.k*1.15);
+        let off,hw;if(s===2){off=0;hw=smp.w*0.55+0.03*dist;}else{off=(s?1:-1)*(smp.w*0.85+L.spread*dist);hw=L.arm0+L.armK*dist;}
+        const a=(s===2?0.95:0.9)*f*Math.sqrt(f)*k*(j===0?0:1)*(smp.brk?0:1);const cx=smp.x+smp.rx*off,cz=smp.z+smp.rz*off;
+        pos[o*3]=cx-smp.rx*hw;pos[o*3+1]=smp.y;pos[o*3+2]=cz-smp.rz*hw;pos[o*3+3]=cx+smp.rx*hw;pos[o*3+4]=smp.y;pos[o*3+5]=cz+smp.rz*hw;
+        uv[o*2]=0;uv[o*2+1]=dist+(s*13);uv[o*2+2]=1;uv[o*2+3]=dist+(s*13);al[o]=al[o+1]=a;}}}
+  W.g.attributes.position.needsUpdate=W.g.attributes.uv.needsUpdate=W.g.attributes.aA.needsUpdate=true;}
+/* bow wave: two curved spray sheets at the bow waterline, flaring out and back, + a foam "moustache"; scaled by speed in gpBoatFx */
+function gpBowTex(){if(gpBowTex.t)return gpBowTex.t;let sd=5;const rr=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  return gpBowTex.t=gpCanvasTex(128,64,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<260;k++){const u=rr(),px=u*w,py=h*(1-Math.pow(rr(),0.7)*(0.25+0.75*Math.sin(Math.PI*u))),a=(0.15+rr()*0.5)*Math.sin(Math.PI*u);x.fillStyle="rgba(255,255,255,"+a.toFixed(2)+")";x.beginPath();x.ellipse(px,py,2+rr()*4,1+rr()*2.5,-0.5,0,7);x.fill();}
+    const g=x.createLinearGradient(0,h,0,h*0.6);g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,h*0.6,w,h*0.4);},true);}
+function gpBoatBow(T,b,D,beam){const m=new T.MeshBasicMaterial({map:gpBowTex(),transparent:true,depthWrite:false,side:T.DoubleSide,opacity:0});m.userData.lin=1;const out=[];
+  [-1,1].forEach(sd=>{const geo=new T.PlaneGeometry(3.2,1.0,8,1);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=(p.getX(i)+1.6)/3.2,v=p.getY(i)+0.5;p.setXYZ(i,sd*(0.12+u*1.35+v*0.25*u),v*(0.35+0.55*Math.sin(Math.PI*Math.min(1,u*1.3))),-u*2.9);}geo.computeVertexNormals();
+    const q=new T.Mesh(geo,m);q.position.set(0,-0.05,D.bow[0]-0.3);q.renderOrder=3;q.castShadow=false;b.add(q);out.push(q);});return{m,q:out};}
+function gpRiverSpray(T,scene){const P=gpParticles(T,scene,gpFx()==="off"?140:320,0.75,false,0.62),m=P.pts.material,f0=m.onBeforeCompile;
+  m.onBeforeCompile=sh=>{if(f0)f0(sh);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying float vNear;").replace("#include <project_vertex>","#include <project_vertex>\nvNear=smoothstep(5.0,13.0,-mvPosition.z);");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vNear;").replace("#include <premultiplied_alpha_fragment>","gl_FragColor.a*=vNear;\n#include <premultiplied_alpha_fragment>");};m.customProgramCacheKey=()=>"gpRiverSpray";return P;}
+function gpFxR(){gpFxR.s=(gpFxR.s*16807)%2147483647;return(gpFxR.s-1)/2147483646;}gpFxR.s=90731;
 function gpWakeTrail(k,point,side,wd){const last=k.skidLast[side<0?0:1],R=R3;point.y=R.curve.getPointAt(k.t,R.tmpV5||(R.tmpV5=new R.T.Vector3())).y+0.035;
   if(k.wkOn){const dx=point.x-last.x,dz=point.z-last.z,dist=Math.hypot(dx,dz);if(dist<2.6)return;
     if(dist<9){const D=R.dummy,i=R.skN;D.position.addVectors(point,last).multiplyScalar(0.5);D.position.y=point.y;D.rotation.set(0,Math.atan2(dx,dz),0,"YXZ");D.scale.set(wd/0.265,1,dist*1.25+0.4);D.updateMatrix();
@@ -8284,26 +8326,28 @@ function gpBoatHops(R){const C=R.C,M=R.M,ds=R.len/M,H=new Uint8Array(M),ev=Math.
 function gpBoatHop(kt,i,dt){const R=R3;if(!R.hops)R.hops=gpBoatHops(R);if(kt.whT>0)kt.whT=Math.max(0,kt.whT-dt);
   const j0=kt._whI==null?i:kt._whI;kt._whI=i;if(i===j0||kt.speed<8)return;const n=((i-j0)%R.M+R.M)%R.M;if(n>40)return;
   for(let q=1;q<=n;q++)if(R.hops[(j0+q)%R.M]){kt.whT=GP_BOAT.hop.t;kt.whK=Math.min(1,kt.speed/(kt.max||1));kt.whN=(kt.whN||0)+1;if(gpPace()!=="gentle")kt.speed*=1-GP_BOAT.hop.scrub;kt._whFx=1;if(kt.player)R.hopLog=(R.hopLog||0)+1;break;}}
-function gpBoatPose(kt,dt,waiting,yawRate,vx,spd,acc){const B=GP_BOAT,G=kt;if(G.bobPh==null)G.bobPh=Math.random()*6.28;
-  const rollT=(waiting||kt.air)?0:Math.max(-B.roll,Math.min(B.roll,-yawRate*0.42*spd-(kt.player?kt.sv*0.55:vx*0.03)));kt.roll+=(rollT-kt.roll)*Math.min(1,dt*3.2);
-  const pitchT=waiting?0:Math.max(-0.09,Math.min(0.03,-B.pitch*Math.min(1,spd*1.5)-acc*0.0018+(kt.brakeOn&&spd>0.2?0.025:0)));kt.pitch+=(pitchT-kt.pitch)*Math.min(1,dt*3.5);
-  const rm=R3.reduced||(typeof gpReducedMotion==="function"&&gpReducedMotion()),t=(R3.simT||0)+G.bobPh,amp=rm?0.02:0.045;let y=Math.sin(t*4.4)*amp*(1-0.6*spd)+0.14*Math.min(1,spd*1.3);
+function gpBoatPose(kt,dt,waiting,yawRate,vx,spd,acc){const B=GP_BOAT,G=kt;if(G.bobPh==null)G.bobPh=gpFxR()*6.28;
+  const LN=kt.boatLean||B.roll,rollT=(waiting||kt.air)?0:Math.max(-LN,Math.min(LN,-yawRate*0.42*spd-(kt.player?kt.sv*0.55:vx*0.03)));kt.roll+=(rollT-kt.roll)*Math.min(1,dt*3.2);
+  const pitchT=waiting?0:Math.max(-0.09,Math.min(0.03,-(kt.glbBoat?0.065:B.pitch)*Math.min(1,spd*1.5)-acc*0.0018+(kt.brakeOn&&spd>0.2?0.025:0)));kt.pitch+=(pitchT-kt.pitch)*Math.min(1,dt*3.5);
+  const rm=R3.reduced||(typeof gpReducedMotion==="function"&&gpReducedMotion()),t=(R3.simT||0)+G.bobPh,amp=rm?0.02:0.045;let y=Math.sin(t*4.4)*amp*(1-0.6*spd)+(kt.glbBoat?-0.1+0.3*Math.min(1,spd*1.6):0.14*Math.min(1,spd*1.3));
+  if(kt.glbBoat){const hump=acc>0.5&&spd>0.2&&spd<0.7?Math.sin(Math.PI*(spd-0.2)/0.5):0;kt.pitch+=(-0.06*hump*(rm?0.5:1)-kt.pitch)*Math.min(1,dt*1.5)*(hump>0?1:0);if(kt.boatLean>0.2&&spd>0.9&&!rm)kt.roll+=Math.sin(t*9.5)*0.012*(spd-0.9)*10;}
   let hp=0;if(kt.whT>0){const u=1-kt.whT/B.hop.t,h=B.hop.h*(0.5+0.5*(kt.whK||1))*(rm?0.6:1);y+=h*Math.sin(Math.PI*u);hp=-0.07*Math.sin(Math.PI*Math.min(1,u*1.2))*(rm?0.5:1);}
   kt.body.position.y+=y;kt.body.rotation.z=kt.roll;kt.body.rotation.x=kt.pitch+hp;kt._hp=hp;}
-function gpBoatFx(kt,dt,near,spd,tan,waiting){const R=R3,V=R.tmpV,sp=R.splash;if(!near||waiting||kt.air){kt.wkOn=0;return;}const lo=gpFx()==="off";
+function gpBoatFx(kt,dt,near,spd,tan,waiting){const R=R3,V=R.tmpV,sp=R.splash;if(!near||waiting||kt.air){kt.wkOn=0;if(kt.glbBoat){gpWakeV(kt,spd,false);if(kt.bowFx)kt.bowFx.m.opacity=0;}return;}const lo=gpFx()==="off";
+  if(kt.bowFx){const a=Math.max(0,Math.min(0.8,(spd-0.12)*1.25)),rl=kt.roll||0;kt.bowFx.m.opacity=a;kt.bowFx.q.forEach((q,j)=>{const sd=j?1:-1,out=1+Math.max(0,sd*rl*-5);q.scale.set(out,0.55+0.7*spd*out,0.6+0.6*spd);});}
   if(kt.foam){const f=kt.foam;f.material.opacity=Math.min(0.55,0.12+0.5*spd);f.scale.set(1+0.35*spd,1+0.9*spd,1);f.position.z=-0.6*spd;}
-  if(spd<0.12){kt.wkOn=0;return;}
+  if(spd<0.12){kt.wkOn=0;if(kt.glbBoat)gpWakeV(kt,spd,false);return;}
   kt.g.updateMatrixWorld(true);const hw=kt.S.w/2,wd=0.7+1.6*spd;
-  [-1,1].forEach(sd=>{V.set(sd*(hw-0.25),0.05,kt.S.xr+0.2);kt.g.localToWorld(V);gpWakeTrail(kt,V,sd,wd);});
+  if(kt.glbBoat)gpWakeV(kt,spd,true);else [-1,1].forEach(sd=>{V.set(sd*(hw-0.25),0.05,kt.S.xr+0.2);kt.g.localToWorld(V);gpWakeTrail(kt,V,sd,wd);});
   if(!sp)return;const vs=kt.speed,up=1+0.6*(kt.boostT>0?1:0);
   // rooster tail behind the stern
-  kt._rt=(kt._rt||0)+dt*(kt.player?(lo?40:80):(lo?8:16))*spd*spd;while(kt._rt>=1){kt._rt-=1;V.set((Math.random()-0.5)*0.6,0.2,kt.S.xr-0.4);kt.g.localToWorld(V);
-    sp.emit(V.x,V.y,V.z,-tan.x*vs*0.22+(Math.random()-0.5)*2.2,(2.6+Math.random()*3.4)*up,-tan.z*vs*0.22+(Math.random()-0.5)*2.2,0.9,0.95,0.97,0.7+Math.random()*0.4);}
+  kt._rt=(kt._rt||0)+dt*(kt.player?(lo?40:80):(lo?8:16))*spd*spd;while(kt._rt>=1){kt._rt-=1;const pp=kt.boatProps&&kt.boatProps[(gpFxR()*kt.boatProps.length)|0];if(pp)V.set(pp[0]+(gpFxR()-0.5)*0.3,0.12,pp[2]-0.15);else V.set((gpFxR()-0.5)*0.6,0.2,kt.S.xr-0.4);kt.g.localToWorld(V);
+    const cf=kt.glbBoat?0.86:-0.22;sp.emit(V.x,V.y,V.z,tan.x*vs*cf+(gpFxR()-0.5)*2.2,(2.6+gpFxR()*3.4)*up,tan.z*vs*cf+(gpFxR()-0.5)*2.2,0.9,0.95,0.97,kt.glbBoat?0.45+gpFxR()*0.35:0.7+gpFxR()*0.4);}
   // side sheet off the outside of a turn / a slide
   const side=kt.player?kt.sv*3+kt.steerIn*0.4*spd:(kt.yawRel||0)*2;if(Math.abs(side)>0.18&&spd>0.35){kt._ss=(kt._ss||0)+dt*(kt.player?(lo?18:34):6)*Math.min(1,Math.abs(side));const so=side>0?-1:1;
-    while(kt._ss>=1){kt._ss-=1;V.set(so*(hw+0.1),0.15,0.6+Math.random()*1.4);kt.g.localToWorld(V);const nx=-tan.z*so,nz=tan.x*so;sp.emit(V.x,V.y,V.z,nx*(3+Math.random()*3)*-1+tan.x*vs*0.3,1.6+Math.random()*2.2,nz*(3+Math.random()*3)*-1+tan.z*vs*0.3,0.92,0.96,0.98,0.6);}}
+    while(kt._ss>=1){kt._ss-=1;V.set(so*(hw+0.1),0.15,0.6+gpFxR()*1.4);kt.g.localToWorld(V);const nx=-tan.z*so,nz=tan.x*so;sp.emit(V.x,V.y,V.z,nx*(3+gpFxR()*3)*-1+tan.x*vs*0.3,1.6+gpFxR()*2.2,nz*(3+gpFxR()*3)*-1+tan.z*vs*0.3,0.92,0.96,0.98,0.6);}}
   // a burst at a wave hop
-  if(kt._whFx){kt._whFx=0;for(let q=0;q<(kt.player?(lo?10:22):6);q++){V.set((Math.random()-0.5)*kt.S.w,0.1,kt.S.len*0.35);kt.g.localToWorld(V);sp.emit(V.x,V.y,V.z,tan.x*vs*0.5+(Math.random()-0.5)*5,2.5+Math.random()*3.5,tan.z*vs*0.5+(Math.random()-0.5)*5,0.94,0.97,1,0.8);}}}
+  if(kt._whFx){kt._whFx=0;for(let q=0;q<(kt.player?(lo?10:22):6);q++){V.set((gpFxR()-0.5)*kt.S.w,0.1,kt.S.len*0.35);kt.g.localToWorld(V);sp.emit(V.x,V.y,V.z,tan.x*vs*0.5+(gpFxR()-0.5)*5,2.5+gpFxR()*3.5,tan.z*vs*0.5+(gpFxR()-0.5)*5,0.94,0.97,1,0.8);}}}
 function gpThemeWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,rnd,kap,ribbonR,wallR,wallS,inStands,poMat,shared}=X;const SEA=C.seaSide||0;const TH=C.theme,wrapI=i=>((i%M)+M)%M,out={update:null,traffic:null,zoneAt:null,splash:[],dirt:[]};
   const fr=(a,b)=>[Math.round(a*M),Math.round(b*M)];const Z=C.zones||{};const inZ=(i,name)=>(Z[name]||[]).some(([a,b])=>{const ia=Math.round(a*M),ib=Math.round(b*M);i=wrapI(i);return ia<=ib?(i>=ia&&i<=ib):(i>=ia||i<=ib);});
   out.zoneAt=inZ;
@@ -9728,7 +9772,7 @@ function gpBuild(C){
     if(m.color&&!(o.isInstancedMesh&&o.instanceColor)&&!m.map)m.color.convertSRGBToLinear();if(m.emissive&&!m.emissiveMap)m.emissive.convertSRGBToLinear();});});
   R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,bankF,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],boat:!!C.boat,t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
     sun,sky,band,glare,treeLight,sunDir,sunOff:sunDir.clone().multiplyScalar(170),envRT,smoke,dust,sparks,petals,skids,skidLife,skidFade,skN:0,dummy,setLights,setScreen,screenTxt:"",fov:60,pr:pr0,fpsT:0,fpsN:0,fps:0,lowT:0,shadowsOn:true,tmpV:new T.Vector3(),tmpV2:new T.Vector3(),tmpV3:new T.Vector3(),tmpV4:new T.Vector3(),camYaw:null,teleV:new T.Vector3(),teleShadow:new T.Vector3(),teleSprite:new T.Vector3(),UP,story,
-    gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),chase:CH?gpChaseNew():null,cz:C.chase?{smash:0,near:0}:null,notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,roofH:(TW&&TW.roofH)||null,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):RIVER?gpParticles(T,scene,gpFx()==="off"?140:240,0.9,false,0.62):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);if(C.chase&&!story)R3.props=gpPropsBuild(T,scene,C,W,len,M,samples,curve,gpFx()==="off");if(R3.chase){try{R3.reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}gpChaseLights(T,karts,gpFx()!=="off");}R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
+    gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),chase:CH?gpChaseNew():null,cz:C.chase?{smash:0,near:0}:null,notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,roofH:(TW&&TW.roofH)||null,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):RIVER?gpRiverSpray(T,scene):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);if(C.chase&&!story)R3.props=gpPropsBuild(T,scene,C,W,len,M,samples,curve,gpFx()==="off");if(R3.chase){try{R3.reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}gpChaseLights(T,karts,gpFx()!=="off");}R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
   window.__gp={fz:!!R3.fz,fps:0,pr:pr0,shadows:true,playerWheelPhase:0,wheelPhase:0,playerSpeed:0,speed:0,wheelRadius:R3.me.wheelRadius,cameraFov:60,cameraOffsetFromCar:0,cameraOffset:0,cameraOffsetVector:{x:0,y:0,z:0},playerShadowWorldY:0,shadowY:0,bodyRoll:0,spriteBottomY:R3.me.pos.y,smokeCount:0,rendererCalls:0,renderCalls:0,wheelPatchDrawCalls:0,wheelPatchState:R3.me.pic?"sharp":"3d",wheelPatchVisible:false,wheelPatchFrame:R3.me.pic?R3.me.pic.frame:null,wheelPatchKind:R3.me.pic&&R3.me.pic.wheelPatch?R3.me.pic.wheelPatch.kind:"3d",phys:{slipDeg:0,steerIn:0,sv:0,drift:0,x:0,speed:0},cam:{}};gpBakeInit();gpToonInit();gpFxInit();gpCarEnvApply();
   if(NIGHT&&gpFx()!=="off")R3.wet=gpWetMirror(R3,roadMat);
   // keyboard
