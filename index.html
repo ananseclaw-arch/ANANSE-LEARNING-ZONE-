@@ -7942,7 +7942,7 @@ function gpRiverBridgeSpec(kind,bw){const K={rope:{deck:8.8,sag:1.0,under:7.4,pi
   truss:{deck:8.2,under:8.0,piers:[[16.05,18.15],[19.1,20.3]],wd:9},beam:{deck:8.0,under:7.5,piers:[[16.35,17.25],[19.35,20.25]],wd:11},rail:{deck:9.2,under:8.8,piers:[[16.44,17.46],[19.44,20.46]],wd:5}}[kind];
   const o=Object.assign({kind,bw},K);o.minClear=kind==="rope"?K.deck-K.sag-0.07:kind==="stone"?K.spring+(K.deck-K.spring)*Math.sqrt(Math.max(0,1-Math.pow(14.4/K.piers[0][0],2))):kind==="beam"?K.deck-0.2:K.deck-0.1;return o;}
 const GP_RIVER={bankK:2.8,lagoonW:26,spanW:5,lakeW:45,bed:-1.7,top:1.25,deck1:7.5,deck2:7.2,far:620,buoyEvery:40};
-function gpRiverBank(C,M,ds,W,inZ){const o=new Float32Array(M),base=W+GP_RIVER.bankK;for(let i=0;i<M;i++)o[i]=base+(inZ(i,"lagoon")?GP_RIVER.lagoonW:0)+(inZ(i,"lake")?GP_RIVER.lakeW:0)+(inZ(i,"span")?GP_RIVER.spanW:0);
+function gpRiverBank(C,M,ds,W,inZ){const o=new Float32Array(M),base=W+GP_RIVER.bankK;for(let i=0;i<M;i++)o[i]=base+(inZ(i,"lagoon")?GP_RIVER.lagoonW:0)+(inZ(i,"lake")?GP_RIVER.lakeW:0)+(inZ(i,"span")?GP_RIVER.spanW:0)+(inZ(i,"harbour")?6:0);
   const r=Math.max(2,Math.round(20/ds));for(let p=0;p<3;p++){const q=Float32Array.from(o);for(let i=0;i<M;i++){let v=0;for(let k=-r;k<=r;k++)v+=o[((i+k)%M+M)%M];q[i]=Math.max(base,v/(2*r+1));}o.set(q);}return o;}
 function gpRiverRoll(x,z){return 1.0+0.55*Math.sin(x*0.013+1.7)*Math.cos(z*0.011-0.4)+0.35*Math.sin((x+z)*0.021)+0.2*Math.cos((x-z)*0.047);}
 /* water: one ribbon, standard material with a tileable normal map; not Low: a second normal layer, flow, bank tint + foam (onBeforeCompile) */
@@ -7992,7 +7992,7 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
   const cMud=lin("#4f4030"),cSand=lin("#b39a6c"),cGrass=lin("#4f8a3c"),cDark=lin("#3c6a2e"),cStone=lin("#a69d8b"),cStoneD=lin("#7c7466");
   const bankTex=story?null:gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle="#ffffff";x.fillRect(0,0,w,h);for(let i=0;i<1800;i++){const v=rnd();x.fillStyle=v<0.5?"rgba(0,0,0,.09)":"rgba(255,255,230,.08)";x.fillRect(rnd()*w,rnd()*h,2,2+rnd()*3);}},true);
   const bankMat=new T.MeshLambertMaterial({vertexColors:true,map:bankTex});
-  [-1,1].forEach(sd=>ribbonP(i=>{const b=RB[i],s=samples[i],town=inZ(i,"rtown");const far=s.pos.clone().addScaledVector(s.nor,sd*(b+13)),gy=groundAt(far.x,far.z)-s.pos.y;
+  [-1,1].forEach(sd=>ribbonP(i=>{const b=RB[i],s=samples[i],town=inZ(i,"rtown")||inZ(i,"harbour");const far=s.pos.clone().addScaledVector(s.nor,sd*(b+13)),gy=groundAt(far.x,far.z)-s.pos.y;
       if(town)return[[b-0.6,-0.9,cStoneD],[b-0.25,GP_RIVER.top,cStone],[b+0.6,GP_RIVER.top+0.05,cStone],[b+6,GP_RIVER.top+0.05,cStone],[b+13,gy,cGrass]];
       return[[b-0.9,-0.75,cMud],[b+0.3,-0.12,cMud],[b+1.8,0.45,cSand],[b+5,Math.min(gy,1.1),cDark],[b+13,gy,cGrass]];},bankMat,1/8,sd));
   // ---------- channel buoys (lagoon + rapids): red on the left, green on the right, just outside the limit ----------
@@ -8003,11 +8003,11 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
   const PG=gpPalmGeos(T),trunkM=L(0x8a6a48),crownM=new T.MeshLambertMaterial({color:0x3f8a34,side:T.DoubleSide});
   const palms=[],leaners=[],broad=[],mang=[];
   const every=Math.round((lo?13:8)/ds);
-  for(let i=0;i<M;i+=every){const jungle=inZ(i,"jungle"),town=inZ(i,"rtown"),mg=inZ(i,"mangrove"),lag=inZ(i,"lagoon"),st=inZ(i,"stilt"),rp=inZ(i,"rapids"),span=inZ(i,"span");
+  for(let i=0;i<M;i+=every){if(inZ(i,"gorge"))continue;const jungle=inZ(i,"jungle"),town=inZ(i,"rtown"),mg=inZ(i,"mangrove"),lag=inZ(i,"lagoon"),st=inZ(i,"stilt"),rp=inZ(i,"rapids"),span=inZ(i,"span");
     [-1,1].forEach(sd=>{const b=RB[i];
       if(mg&&!span){for(let q=0;q<(lo?1:2);q++){const p=sidePt(i+Math.round(rnd()*4/ds),sd*(b-0.4+rnd()*4));mang.push([p.x,RY(i),p.z,0.8+rnd()*0.5,rnd()*6.28]);}}
       if(town&&rnd()<0.5)return;
-      const n=jungle||mg?(lo?2:3):(lag||rp||st?(lo?1:2):1);
+      const n=jungle||mg?(lo?2:3):(lag||rp||st||inZ(i,"lake")?(lo?1:2):1);
       for(let q=0;q<n;q++){if(span&&q<n)continue;const off=b+(q===0?4+rnd()*6:10+q*9+rnd()*14),p=sidePt(i+Math.round((rnd()-0.5)*6/ds),sd*off);if(nearest(p.x,p.z)[1]<b+3)continue;const y=groundAt(p.x,p.z);
         if(rnd()<(jungle||mg?0.45:0.7))palms.push([p.x,y,p.z,0.8+rnd()*0.55,rnd()*6.28]);else broad.push([p.x,y,p.z,0.9+rnd()*0.8,rnd()*6.28]);}
       if((jungle||lag)&&!span&&rnd()<(lo?0.08:0.16)){const p=sidePt(i,sd*(b+1.2));leaners.push([p.x,groundAt(p.x,p.z),p.z,0.9+rnd()*0.3,yawAt(i)+(sd>0?Math.PI/2:-Math.PI/2),sd]);}});}
@@ -8020,13 +8020,13 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     const mgG=gpMerge(T,[...[0,1,2,3,4].map(k=>{const a=k/5*Math.PI*2;return{g:new T.CylinderGeometry(0.05,0.09,1.6,4).rotateZ(0.5).rotateY(a).translate(Math.cos(a)*0.5,0.4,-Math.sin(a)*0.5),c:lin("#5a4a36")};}),{g:new T.CylinderGeometry(0.14,0.18,2.2,5).translate(0,1.9,0),c:lin("#5e4b35")},crown(0,3.6,0,2.4,1.4,2.4,"#2c5e2a"),crown(0.9,3.2,0.4,1.5,1.0,1.5,"#356b2c")]);
     IMg(mgG,new T.MeshLambertMaterial({vertexColors:true}),mang,(p,k,m)=>{m.setMatrixAt(k,put(p[0],p[1]-0.5,p[2],p[4],p[3],p[3],p[3]));},{shadow:!lo});}
   // reeds at the water's edge (instanced alpha cards)
-  if(!story){const rd=[];for(let i=0;i<M;i+=Math.round((lo?9:4.5)/ds)){if(inZ(i,"rtown")||inZ(i,"span"))continue;[-1,1].forEach(sd=>{if(rnd()<0.45)return;const p=sidePt(i,sd*(RB[i]-0.2+rnd()*1.6));rd.push([p.x,RY(i),p.z,yawAt(i)+rnd()*1.5,0.8+rnd()*0.7]);});}
+  if(!story){const rd=[];for(let i=0;i<M;i+=Math.round((lo?9:4.5)/ds)){if(inZ(i,"rtown")||inZ(i,"span")||inZ(i,"gorge")||inZ(i,"harbour"))continue;[-1,1].forEach(sd=>{if(rnd()<0.45)return;const p=sidePt(i,sd*(RB[i]-0.2+rnd()*1.6));rd.push([p.x,RY(i),p.z,yawAt(i)+rnd()*1.5,0.8+rnd()*0.7]);});}
     const rt=gpCanvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<22;k++){const bx=4+rnd()*56;x.strokeStyle=["#6f8f3a","#86a447","#5a7a30"][k%3];x.lineWidth=2;x.beginPath();x.moveTo(bx,h);x.quadraticCurveTo(bx+(rnd()-0.5)*14,h*0.5,bx+(rnd()-0.5)*18,h*(0.05+rnd()*0.3));x.stroke();}});
     IMg(new T.PlaneGeometry(2.2,1.6).translate(0,0.6,0),new T.MeshLambertMaterial({map:rt,transparent:true,alphaTest:0.35,side:T.DoubleSide,emissive:0x2c4a16}),rd,(p,k,m)=>{m.setMatrixAt(k,put(p[0],p[1],p[2],p[3],p[4],p[4],p[4]));},{noRecv:true});}
   // ---------- the market town (start/finish, both banks) ----------
   const canoeG=(()=>{const h=new T.CylinderGeometry(0.55,0.55,7,10,1,false,0,Math.PI);h.rotateZ(Math.PI);h.rotateX(Math.PI/2);h.scale(1,0.75,1);h.translate(0,0.35,0);return h;})();
   const canoes=[],stalls=[],houses=[],flags=[],jetty=[],umbr=[];
-  fr("rtown").forEach(([a,b])=>{for(let i=a;i<=b;i+=Math.round(9/ds)){const k=wrapI(i);[-1,1].forEach(sd=>{const B0=RB[k];
+  fr("rtown").concat(fr("harbour")).forEach(([a,b])=>{for(let i=a;i<=b;i+=Math.round(9/ds)){const k=wrapI(i);[-1,1].forEach(sd=>{const B0=RB[k];
       if(rnd()<0.55){const p=sidePt(k,sd*(B0-1.3));canoes.push([p.x,RY(k)-0.15,p.z,yawAt(k)+(rnd()-0.5)*0.3]);}
       if((i-a)%Math.round(36/ds)<Math.round(9/ds)){const p=sidePt(k,sd*(B0+2.8));jetty.push([p.x,RY(k),p.z,yawAt(k)+Math.PI/2]);}
       if(rnd()<0.62){const p=sidePt(k,sd*(B0+3.6+rnd()*1.2));stalls.push([p.x,RY(k)+GP_RIVER.top,p.z,yawAt(k)+(sd>0?-Math.PI/2:Math.PI/2),stalls.length]);}
@@ -8148,6 +8148,57 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     Object.entries(bk).forEach(([mk,parts])=>{const m=new T.Mesh(gpMerge(T,parts),BM[mk]);m.castShadow=mk!=="lamp";m.receiveShadow=true;g.add(m);});
     if(foamAt.length){const fp=foamAt.map(([x,z])=>({g:new T.PlaneGeometry(4.2,4.2).rotateX(-Math.PI/2).translate(x,0.06,z)}));const fm=new T.Mesh(gpMerge(T,fp),foamM);fm.renderOrder=1;g.add(fm);out.pierFoam=(out.pierFoam||[]).concat([fm]);}
     const n=Math.round((SP.wd/2+4)/ds);for(let k=-n;k<=n;k++)RH[wrapI(i+k)]=SP.under;out.bridges.push({kind,i,t:i/M,under:SP.under,deck:SP.deck,bw});});
+  // ---------- job 1216-2102: new river sections (gorge, falls, lake, harbour). Nothing solid inside the channel; Low halves the clutter. ----------
+  {const LIM=1.22*(W-1.2),rockTex=story?null:gpCanvasTex(128,128,(x,w,h)=>{x.fillStyle="#ffffff";x.fillRect(0,0,w,h);for(let k=0;k<26;k++){const y=rnd()*h;x.fillStyle="rgba(60,45,30,"+(0.05+rnd()*0.12).toFixed(2)+")";x.fillRect(0,y,w,2+rnd()*6);}for(let k=0;k<1400;k++){x.fillStyle=rnd()<0.5?"rgba(0,0,0,.12)":"rgba(255,250,235,.1)";x.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2);}},true);
+    const rockM=new T.MeshLambertMaterial({vertexColors:true,map:rockTex});const cR=lin("#8b7a64"),cR2=lin("#a5937a"),cR3=lin("#6e604f"),cTop=lin("#4b7a36");
+    // gorge: rock walls 12-22 m high on both banks (26 m at the falls), a plateau on top, then down to the land
+    const gz=fr("gorge");gz.forEach(([a,b])=>{[-1,1].forEach(sd=>{const g=new T.BufferGeometry(),v=[],col=[],uv=[],idx=[];const K=7;let d=0,n=0;
+      for(let i=a-Math.round(30/ds);i<=b+Math.round(30/ds);i++){const k=wrapI(i),s=samples[k];if(i>a-Math.round(30/ds))d+=ds;const e=Math.min(1,Math.min(i-(a-Math.round(30/ds)),b+Math.round(30/ds)-i)/(40/ds)),fall=inZ(k,"falls")?1:0;
+        const H=(12+6*Math.sin(d*0.021+sd)+4*Math.sin(d*0.067+2*sd)+fall*(sd>0?10:2))*e,B0=RB[k],far=s.pos.clone().addScaledVector(s.nor,sd*(B0+48)),gy=groundAt(far.x,far.z)-s.pos.y;
+        const pr=[[B0+0.4,-0.6,cR3],[B0+1.2,H*0.35,cR],[B0+1.9,H*0.7,cR2],[B0+2.4+0.6*Math.sin(d*0.11),H,cR],[B0+4,H+0.8,cTop],[B0+26,H+0.5,cTop],[B0+48,Math.max(gy,0)+0.2,cTop]];
+        for(let q=0;q<K;q++){const o=pr[q][0];v.push(s.pos.x+s.nor.x*o*sd,s.pos.y+pr[q][1],s.pos.z+s.nor.z*o*sd);const c=pr[q][2],sh=0.85+0.3*Math.sin(d*0.3+q*1.7);col.push(c.r*sh,c.g*sh,c.b*sh);uv.push(o/6,(pr[q][1]+d*0.4)/7);}
+        if(n>0)for(let q=0;q<K-1;q++){const A=(n-1)*K+q,B=A+1,C=n*K+q,D=C+1;if(sd>0)idx.push(A,B,C,B,D,C);else idx.push(A,C,B,B,C,D);}n++;}
+      g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,rockM);m.castShadow=!lo;m.receiveShadow=true;scene.add(m);});});
+    // boulders at the foot of the walls + fallen-rock islets (outside the limit)
+    const bo=[];gz.forEach(([a,b])=>{for(let i=a;i<=b;i+=Math.round((lo?9:5)/ds)){const k=wrapI(i);[-1,1].forEach(sd=>{if(rnd()<0.35)return;const sz=0.6+rnd()*1.0,p=sidePt(k,sd*(RB[k]+0.4+sz*1.25+rnd()*1.2));bo.push([p.x,RY(k)-0.4,p.z,sz,rnd()*6]);});}});
+    IM(new T.DodecahedronGeometry(1,1),new T.MeshLambertMaterial({color:lin("#7d7264"),map:rockTex}),bo,(r,k,m)=>{m.setMatrixAt(k,put(r[0],r[1],r[2],r[4],r[3]*1.25,r[3]*0.75,r[3]));},{shadow:true});
+    // falls: three white falls down the tall wall on the outside bank, a plunge pool of foam, drifting foam across the water, mist (not Low)
+    out.fallsTex=null;fr("falls").forEach(([a,b])=>{const ft=gpCanvasTex(64,256,(x,w,h)=>{x.clearRect(0,0,w,h);const g2=x.createLinearGradient(0,0,w,0);g2.addColorStop(0,"rgba(255,255,255,0)");g2.addColorStop(0.2,"rgba(240,248,250,.75)");g2.addColorStop(0.8,"rgba(240,248,250,.75)");g2.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g2;x.fillRect(0,0,w,h);for(let k=0;k<90;k++){x.fillStyle="rgba(255,255,255,"+(0.3+rnd()*0.6).toFixed(2)+")";x.fillRect(6+rnd()*(w-12),rnd()*h,1+rnd()*3,10+rnd()*40);}},true);
+      ft.wrapT=T.RepeatWrapping;out.fallsTex=ft;const fm=new T.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,side:T.DoubleSide});fm.userData.lin=1;
+      const pool=[];[0.25,0.5,0.74].forEach((f,q)=>{const k=wrapI(Math.round(a+(b-a)*f)),s=samples[k],B0=RB[k],H=22+q*2,w=5+q*2.2;const p=sidePt(k,B0+1.0);const geo=new T.PlaneGeometry(w,H+0.6,1,8);const pp=geo.attributes.position;for(let j=0;j<pp.count;j++){const y=pp.getY(j),t=(H/2-y)/H;pp.setZ(j,0.9*Math.sin(Math.PI*Math.min(1,t*1.4))+0.4*t);}
+        const m=new T.Mesh(geo,fm);m.position.set(p.x,RY(k)+H/2-0.3,p.z);m.rotation.y=yawAt(k)+Math.PI/2;m.renderOrder=2;scene.add(m);pool.push([sidePt(k,B0-1.6),RY(k)]);});
+      const pm=new T.MeshBasicMaterial({map:foamRing,transparent:true,depthWrite:false,opacity:0.9});pm.userData.lin=1;const pg=gpMerge(T,pool.map(([p,y])=>({g:new T.PlaneGeometry(11,11).rotateX(-Math.PI/2).translate(p.x,y+0.07,p.z)})));const pmm=new T.Mesh(pg,pm);pmm.renderOrder=1;scene.add(pmm);
+      out.mist=pool;
+      // drifting foam over the whole falls straight (+60 m after): a scrolling decal across the channel
+      const g=new T.BufferGeometry(),v=[],uv=[],idx=[];let d=0,n=0;for(let i=a;i<=b+Math.round(60/ds);i++){const k=wrapI(i),s=samples[k];if(i>a)d+=ds;const o=RB[k]-0.6;v.push(s.pos.x-s.nor.x*o,s.pos.y+0.05,s.pos.z-s.nor.z*o,s.pos.x+s.nor.x*o,s.pos.y+0.05,s.pos.z+s.nor.z*o);const fd=Math.min(1,(b+Math.round(60/ds)-i)/(60/ds));uv.push(0,d/22,2.5,d/22);if(i<b+Math.round(60/ds))idx.push(n*2,n*2+2,n*2+1,n*2+1,n*2+2,n*2+3);n++;}
+      g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(idx);const dtx=gpCanvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<380;k++){const px=rnd()*w,py=rnd()*h,r=1.5+rnd()*5;x.fillStyle="rgba(255,255,255,"+(0.15+rnd()*0.5).toFixed(2)+")";x.beginPath();x.ellipse(px,py,r*1.6,r,0,0,7);x.fill();}},true);dtx.wrapS=dtx.wrapT=T.RepeatWrapping;const dm=new T.MeshBasicMaterial({map:dtx,transparent:true,depthWrite:false,opacity:0.55});dm.userData.lin=1;const dmm=new T.Mesh(g,dm);dmm.renderOrder=1;scene.add(dmm);out.driftTex=dm;});
+    // lake: sandbar islets with palms, moored canoes, two anchored wooden boats, a white lighthouse on a rock at the lake mouth (made up, no text)
+    const lk=fr("lake");if(lk.length){const isl=[],ip=[],cn=[],wb=[];lk.forEach(([a,b])=>{const nI=lo?3:6;for(let q=0;q<nI;q++){const i=wrapI(a+Math.round((0.08+0.84*q/(nI-1))*(b-a))),sd=q%2?1:-1,o=LIM+10+rnd()*Math.max(1,RB[i]-LIM-24);if(RB[i]-o<8)continue;const p=sidePt(i,sd*o);isl.push([p.x,RY(i),p.z,5+rnd()*4]);ip.push([p.x,RY(i)+0.3,p.z,0.85+rnd()*0.3,rnd()*6]);if(rnd()<0.7){const p2=sidePt(i,sd*(o+3));ip.push([p2.x+2,RY(i)+0.2,p2.z,0.7,rnd()*6]);}}
+        for(let i=a;i<=b;i+=Math.round(55/ds)){const k=wrapI(i);[-1,1].forEach(sd=>{if(rnd()<0.45)return;const p=sidePt(k,sd*(RB[k]-2.2));cn.push([p.x,RY(k)-0.15,p.z,yawAt(k)+(rnd()-0.5)*0.6]);});}
+        [0.3,0.7].forEach((f,q)=>{const k=wrapI(Math.round(a+(b-a)*f)),sd=q?1:-1,p=sidePt(k,sd*(LIM+14+rnd()*6));wb.push([p.x,RY(k),p.z,yawAt(k)+0.6*(q?1:-1)]);});
+        {const k=wrapI(a+Math.round(25/ds)),sd=1,p=sidePt(k,sd*(RB[k]-4)),y=RY(k);const lg=gpMerge(T,[{g:new T.DodecahedronGeometry(4.5,1).scale(1.3,0.6,1.2).translate(0,0.6,0),c:lin("#7a7064")},{g:new T.CylinderGeometry(1.1,1.6,13,16).translate(0,8.5,0),c:lin("#f3f1ea")},{g:new T.CylinderGeometry(1.12,1.12,1.6,16).translate(0,6.0,0),c:lin("#c8332b")},{g:new T.CylinderGeometry(1.12,1.12,1.6,16).translate(0,10.5,0),c:lin("#c8332b")},
+          {g:new T.CylinderGeometry(1.55,1.55,0.35,16).translate(0,15.1,0),c:lin("#2e3135")},{g:new T.CylinderGeometry(0.85,0.85,1.6,12).translate(0,16.0,0),c:lin("#dfe6e8")},{g:new T.ConeGeometry(1.15,1.4,12).translate(0,17.5,0),c:lin("#c8332b")}]);
+          const lh=new T.Mesh(lg,new T.MeshLambertMaterial({vertexColors:true}));lh.position.set(p.x,y,p.z);lh.castShadow=true;lh.receiveShadow=true;scene.add(lh);const lm=new T.MeshBasicMaterial({color:0xfff2c8});lm.userData.lin=1;const lb=new T.Mesh(new T.SphereGeometry(0.5,10,8),lm);lb.position.set(p.x,y+16.1,p.z);scene.add(lb);out.lighthouse=[p.x,p.z];}});
+      IM(new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),new T.MeshLambertMaterial({color:lin("#d6bf8c")}),isl,(s,k,m)=>{m.setMatrixAt(k,put(s[0],s[1]-0.7,s[2],k,s[3],1.1,s[3]*0.6));});palmIM(ip,false);
+      IM(canoeG,new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide}),cn,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1],c[2],c[3]));m.setColorAt(k,lin(["#ce1126","#1f5fbf","#fcd116","#006b3f"][k%4]));},{shadow:true});
+      const wbG=gpMerge(T,[{g:canoeG.clone().scale(1.6,1.5,1.5),c:lin("#6b4a2e")},{g:new T.BoxGeometry(1.4,1.2,2.4).translate(0,1.3,-1.2),c:lin("#e9e2d0")},{g:new T.BoxGeometry(1.6,0.12,2.8).translate(0,1.95,-1.2),c:lin("#2f6aa3")},{g:new T.CylinderGeometry(0.06,0.06,4,5).translate(0,2.5,2),c:lin("#5a4632")}]);
+      IM(wbG,new T.MeshLambertMaterial({vertexColors:true}),wb,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1]-0.2,c[2],c[3]));},{shadow:true});}
+    // harbour "Ananse Wharf": stone quays (bank profile), warehouses with tin roofs, a timber crane, crates / barrels / nets, moored boats along the quays, name board
+    const hb=fr("harbour");if(hb.length){const wh=[],cr=[],ba=[],mb=[];hb.forEach(([a,b])=>{for(let i=a+Math.round(20/ds);i<=b-Math.round(20/ds);i+=Math.round(26/ds)){const k=wrapI(i);[-1,1].forEach(sd=>{const B0=RB[k];
+          if(rnd()<0.7){const p=sidePt(k,sd*(B0+14+rnd()*3));wh.push([p.x,RY(k)+GP_RIVER.top,p.z,yawAt(k),9+rnd()*5,5+rnd()*2.5,8+rnd()*3,wh.length]);}
+          for(let q=0;q<(lo?2:4);q++){const p=sidePt(k+Math.round((rnd()-0.5)*16/ds),sd*(B0+2+rnd()*4));(rnd()<0.6?cr:ba).push([p.x,RY(k)+GP_RIVER.top,p.z,rnd()*6,0.9+rnd()*0.5]);}
+          if(rnd()<0.6){const p=sidePt(k,sd*(B0-1.8));mb.push([p.x,RY(k),p.z,yawAt(k)]);}});}});
+      const fmB=gpFacadeMat(T,gpFacadeTex("brick"),4,3.4);IM(new T.BoxGeometry(1,1,1).translate(0,0.5,0),fmB,wh,(h,k,m)=>{m.setMatrixAt(k,put(h[0],h[1]-0.2,h[2],h[3],h[6],h[5],h[4]));m.setColorAt(k,lin(["#e7d6b4","#d9c1a0","#cfd8d2","#eccaa6"][k%4]));},{shadow:true});
+      const roofG=new T.CylinderGeometry(0.62,0.62,1,3,1).rotateZ(Math.PI/2).rotateY(Math.PI/2).translate(0,0.28,0);IM(roofG,new T.MeshStandardMaterial({color:0x9aa2a6,roughness:0.55,metalness:0.6}),wh,(h,k,m)=>{m.setMatrixAt(k,put(h[0],h[1]-0.2+h[5],h[2],h[3],h[6]*1.08,2.2,h[4]*1.05));},{shadow:true});
+      IM(new T.BoxGeometry(1.2,1.2,1.2).translate(0,0.6,0),new T.MeshLambertMaterial({color:0xffffff}),cr,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1],c[2],c[3],c[4],c[4],c[4]));m.setColorAt(k,lin(["#9a6b3f","#7a5634","#2f6aa3","#b8452f"][k%4]));},{shadow:true});
+      IM(new T.CylinderGeometry(0.4,0.4,1.1,10).translate(0,0.55,0),new T.MeshLambertMaterial({color:0xffffff}),ba,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1],c[2],0));m.setColorAt(k,lin(["#6b4a2e","#2c5e7a","#8a3a2a"][k%3]));},{shadow:true});
+      const mbG=gpMerge(T,[{g:canoeG.clone().scale(1.4,1.3,1.3),c:lin("#f0ede4")},{g:new T.BoxGeometry(1.2,1.0,2).translate(0,1.0,-0.8),c:lin("#2f6aa3")}]);
+      IM(mbG,new T.MeshLambertMaterial({vertexColors:true}),mb,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1]-0.15,c[2],c[3]+(k%2?0.08:-0.08)));},{shadow:true});
+      {const k=wrapI(hb[0][0]+Math.round(60/ds)),sd=-1,p=sidePt(k,sd*(RB[k]+3)),y=RY(k)+GP_RIVER.top,yw=yawAt(k);const cg=gpMerge(T,[{g:new T.BoxGeometry(0.4,11,0.4).translate(-1.2,5.5,0),c:lin("#6b4f34")},{g:new T.BoxGeometry(0.4,11,0.4).translate(1.2,5.5,0),c:lin("#6b4f34")},{g:new T.BoxGeometry(3.2,0.4,0.5).translate(0,10.8,0),c:lin("#5c4530")},{g:new T.BoxGeometry(0.35,0.35,9).rotateX(-0.35).translate(0,11.5,3.4),c:lin("#5c4530")},{g:new T.CylinderGeometry(0.03,0.03,6,4).translate(0,9.5,7.6),c:lin("#2b2b2b")},{g:new T.BoxGeometry(1.2,1.0,1.2).translate(0,6.2,7.6),c:lin("#8a5a2e")}]);
+        const cm=new T.Mesh(cg,new T.MeshLambertMaterial({vertexColors:true}));cm.position.set(p.x,y,p.z);cm.rotation.y=yw+Math.PI/2*sd;cm.castShadow=true;scene.add(cm);
+        const bm=new T.MeshBasicMaterial({map:gpTextTex("ANANSE WHARF","#23415c","#f7efd9",512,112,58),side:T.DoubleSide});bm.userData.lin=1;const p2=sidePt(k+Math.round(30/ds),sd*(RB[k]+1.4)),bd=new T.Mesh(new T.PlaneGeometry(5.2,1.1),bm);bd.position.set(p2.x,y+3.4,p2.z);bd.rotation.y=yawAt(k+Math.round(30/ds))+Math.PI/2;scene.add(bd);
+        const pl=new T.Mesh(new T.CylinderGeometry(0.1,0.1,3.4,5),L(0x5b4632));pl.position.set(p2.x,y+1.5,p2.z);scene.add(pl);}}
+  }
   // ---------- channel chevron boards on the outside of the tighter bends (on the bank) ----------
   {const cv=[];let last=-1e9;for(let i=0;i<M;i+=2){const k=kap[i];if(Math.abs(k)<1/105||i-last<Math.round(60/ds))continue;last=i;const sd=k>0?-1:1;const p=sidePt(i+Math.round(18/ds),sd*(RB[wrapI(i+Math.round(18/ds))]+1.4));cv.push([p.x,RY(i)+GP_RIVER.top,p.z,yawAt(i+Math.round(18/ds)),sd]);}
     const ct=gpCanvasTex(128,64,(x,w,h)=>{x.fillStyle="#1d4fa8";x.fillRect(0,0,w,h);x.fillStyle="#fff";for(let k=0;k<3;k++){const ox=14+k*38;x.beginPath();x.moveTo(ox,8);x.lineTo(ox+22,32);x.lineTo(ox,56);x.lineTo(ox+10,56);x.lineTo(ox+32,32);x.lineTo(ox+10,8);x.closePath();x.fill();}});
@@ -8155,7 +8206,8 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     IM(new T.CylinderGeometry(0.06,0.06,1.6,5).translate(0,0.8,0),L(0x9aa0a6),cv,(c,k,m)=>{m.setMatrixAt(k,put(c[0],c[1],c[2],0));});}
   // ---------- per frame: water flow, buoy bob, rapids streaks ----------
   let tt=0,cullT=0;const FAR2=650*650;out.update=(dt,me,cam,waiting)=>{tt+=dt;cullT-=dt;if(cullT<=0&&cam){cullT=0.25;for(const c of cells){const dx=c.x-cam.x,dz=c.z-cam.z;c.m.visible=dx*dx+dz*dz<FAR2;}}WA.u.uT.value=tt;const sc=WA.mat.userData.scroll;if(sc&&(lo||story)){sc.offset.y=-tt*0.045;}
-    if(out.rapidsTex)out.rapidsTex.offset.y=-tt*0.9;
+    if(out.rapidsTex)out.rapidsTex.offset.y=-tt*0.9;if(out.fallsTex)out.fallsTex.offset.y=tt*1.3;
+    if(out.mist&&!lo&&R3.splash&&cam&&!waiting){for(const [p,y] of out.mist){const dx=p.x-cam.x,dz=p.z-cam.z;if(dx*dx+dz*dz<250*250&&Math.random()<0.6)R3.splash.emit(p.x+(Math.random()-0.5)*5,y+0.3,p.z+(Math.random()-0.5)*5,(Math.random()-0.5)*2,1.5+Math.random()*3,(Math.random()-0.5)*2,0.93,0.96,0.98,1.2+Math.random()*0.8);}}
     if(buoyM&&!lo&&((tt*30)|0)%2===0){for(let k=0;k<buoys.length;k++){const b=buoys[k];dummy.position.set(b[0],b[1]+Math.sin(tt*1.7+b[4])*0.08,b[2]);dummy.rotation.set(Math.sin(tt*1.3+b[4])*0.08,0,Math.cos(tt*1.1+b[4])*0.08);dummy.scale.set(1,1,1);dummy.updateMatrix();buoyM.setMatrixAt(k,dummy.matrix);}buoyM.instanceMatrix.needsUpdate=true;}};
   return out;}
 /* ---- job 1216-1532: boat motion + water effects. Wake = the skid-quad pool drawn as white foam (longer, wider segments, fades in 5 s); spray =
