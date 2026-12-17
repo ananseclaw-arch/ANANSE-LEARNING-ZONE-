@@ -5192,7 +5192,7 @@ function gpFinish(){
   const board=R3.board.slice(),story=R3.story,cid=R3.C.id,timeS=gpFmt(R3.time),trap=R3.trapBest,podium=place<=3&&!story&&board.length>=3;
   const steps=GP_WORLD.podium.steps,stepHtml=podium?'<div class="fz-podium" style="--pod:url('+GP_WORLD.podium.src+')">'+[["p1",0],["p2",1],["p3",2]].map(([k,i])=>{const r=board[i];const st=steps[k];return'<div class="fz-step'+(r.player?" me":"")+'" style="left:'+(st[0]*100).toFixed(1)+'%;top:'+(st[1]*100).toFixed(1)+'%">'+gpThumb(r.racer.car.id)+'<b>'+esc(r.racer.n)+'</b></div>';}).join("")+'</div>':"";
   const myR=R3;   // the finish panel + upgrade picker belong to THIS race only: a timer or the win video can finish after a new race has started
-  const panel=()=>{if(!R3||R3!==myR||!R3.done)return;const w=$("gp3");if(!w||!w.classList.contains("done"))return;w.insertAdjacentHTML("beforeend",'<div class="gp3-finish'+(podium?" pod":"")+'">'+(podium?'<video class="fz-podvid" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>':'')+'<div class="fz-fin-t">'+gpOrd(place).toUpperCase()+' PLACE'+(place===1?' 🏆':'')+'</div>'+stepHtml+(R3.chase?gpChaseFinHtml(gpChaseResult()):'')+'<div class="fz-res">'+rows+'</div><div class="fz-fin-s">'+timeS+' · Skill '+gpNum(skill)+(trap?' · Speed trap '+trap+' mph':'')+(earned?' · +'+earned+' XP':'')+'</div><div class="fz-fin-up" id="fzFinUp"></div><div class="btn-row" style="margin-top:10px"><button class="btn big" onclick="startRace3D(\''+cid+'\')">'+(R3.chase?'Chase again':'Race again')+' 🔁</button><button class="btn secondary big" onclick="renderCircuits()">Routes 🏁</button><button class="btn secondary big" onclick="renderRace()">Change car 🚗</button></div></div>');
+  const panel=()=>{if(!R3||R3!==myR||!R3.done)return;const w=$("gp3");if(!w||!w.classList.contains("done"))return;w.insertAdjacentHTML("beforeend",'<div class="gp3-finish'+(podium?" pod":"")+'">'+(podium?'<video class="fz-podvid" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>':'')+'<div class="fz-fin-t">'+gpOrd(place).toUpperCase()+' PLACE'+(place===1?' 🏆':'')+'</div>'+stepHtml+(R3.chase?gpChaseFinHtml(gpChaseResult()):'')+'<div class="fz-res">'+rows+'</div><div class="fz-fin-s">'+timeS+' · Skill '+gpNum(skill)+(trap?' · Speed trap '+trap+' mph':'')+(earned?' · +'+earned+' XP':'')+'</div><div class="fz-fin-up" id="fzFinUp"></div><div class="btn-row" style="margin-top:10px"><button class="btn big" onclick="startRace3D(\''+cid+'\')">'+(R3.chase?'Chase again':'Race again')+' 🔁</button><button class="btn secondary big" onclick="renderCircuits()">Routes 🏁</button><button class="btn secondary big" onclick="renderRace()">'+(R3.boat?'Change boat 🚤':'Change car 🚗')+'</button></div></div>');
     const pv=w.querySelector(".fz-podvid");if(pv){setTimeout(()=>{if(!document.contains(pv))return;pv.src=GP_VIDEO.podium;const p=pv.play();if(p&&p.catch)p.catch(()=>{});},400);}
     if(podium)gpConfetti(w.querySelector(".gp3-finish"));
     if(!R3.upDone){R3.upDone=true;gpUpPicker(w,msg=>{const e=$("fzFinUp");if(e&&msg){e.textContent="New: "+msg;e.classList.add("on");}});}};
@@ -6123,7 +6123,7 @@ function gpDakarWorld(D){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
   window.__gp_dakar={trucks:trucks.length,marquees:marq.length,tents:domes.length,stakes:stakes.length,flags:fth.length,houses:houses.length,palms:palms.length,crags:crags.length,boulders:boulders.length,mesas:mesas.length,scrub:scrub.length,acacia:acacia.length,ridges:(C.dnl||[]).length};
 }
 /* ---------- festival menus (Realistic look): the car turns on a lit stage, the six festival cars sit in a strip under it, tracks are big posters ---------- */
-const GP_POSTERS={chase:1,gpcircuit:1,speedway:1,dakar:1,inaka:1,kawaguchi:1,hakone:1,tokyo:1,city:1,accra:1,coast:1,desert:1,deep:1};
+const GP_POSTERS={river:1,chase:1,gpcircuit:1,speedway:1,dakar:1,inaka:1,kawaguchi:1,hakone:1,tokyo:1,city:1,accra:1,coast:1,desert:1,deep:1};
 function gpFzMenuCss(){if(document.getElementById("gpFzMenuCss"))return;const s=document.createElement("style");s.id="gpFzMenuCss";s.textContent=`
 .fz-shell.fzm{background:linear-gradient(175deg,#1a1d29,#111219 55%,#1d1712);border-color:rgba(255,255,255,.1)}
 .fz-shell.fzm .fz-head{padding:16px 8px 10px}
@@ -6207,14 +6207,16 @@ function gpShowTrack(){const t=gpOpt("gpTrack","tokyo");return GP_CIRCUITS.find(
 function gpShowBars(c){const seg=v=>Math.max(1,Math.min(5,v)),b=c.bst||{burst:2.6,fill:1};
   return{top:seg(3+Math.round((c.top-262)/(281-262)*2)),grip:seg(c.sgrip||c.grip||3),boost:seg(3+Math.round((b.burst*b.fill-2.3)/(3.0-2.3)*2))};}
 function gpShowPic(id){return'assets/cars3d/show/'+id+'.webp?v=1';}
+function gpShowBoat(){const t=gpShowTrack();return !!(t&&t.boat&&!gpStory());}   // job 1216-1532: river selected -> the showroom shows boats
+function gpShowPicB(id){return gpShowBoat()?'assets/cars3d/show/boat_'+id+'.webp?v=1':gpShowPic(id);}
 function gpShowroom(){window._gpShowT0=performance.now();GPM.want("menu");gpFzTurnStop();gpShowCss();
   const cars=gpShowCars(),sel=gpCar(),tr=gpShowTrack(),pace=gpPace(),night=gpNightOn(tr);
-  const chips=cars.map(c=>'<button class="fzs2-chip'+(c.id===sel.id?' on':'')+'" role="option" aria-selected="'+(c.id===sel.id)+'" data-chip="'+c.id+'" onclick="gpPickCar(\''+c.id+'\')"><span style="background-image:url('+gpShowPic(c.id)+')"></span><b>'+esc(c.n)+'</b></button>').join("");
+  const BT=gpShowBoat(),chips=cars.map(c=>'<button class="fzs2-chip'+(c.id===sel.id?' on':'')+'" role="option" aria-selected="'+(c.id===sel.id)+'" data-chip="'+c.id+'" onclick="gpPickCar(\''+c.id+'\')"><span style="background-image:url('+gpShowPicB(c.id)+')"></span><b>'+esc(BT?gpBoatFor(c).n:c.n)+'</b></button>').join("");
   app.innerHTML='<div class="fzs2" id="fzShell">'
    +'<header class="fzs2-top"><button class="fzs2-ic" onclick="'+(P?'renderHome()':'renderProfiles()')+'" aria-label="Back">⟵</button><h1>Grand Fable <span>GP</span></h1><button class="fzs2-txt" onclick="renderCircuits(\'opts\')">Options</button></header>'
-   +'<section class="fzs2-stage" id="fzStage" style="--ph:url('+gpShowPic(sel.id)+')"><div class="fzs2-ph" id="fzs2Ph"></div><canvas id="fzTurn" role="img" aria-label="Your car on the turntable"></canvas>'
+   +(BT?'<p class="fzs2-pick" id="fzs2Pick">Pick your boat</p>':'')+'<section class="fzs2-stage" id="fzStage" style="--ph:url('+gpShowPicB(sel.id)+')"><div class="fzs2-ph" id="fzs2Ph"></div><canvas id="fzTurn" role="img" aria-label="'+(BT?'Your boat':'Your car')+' on the turntable"></canvas>'
    +'<div class="fzs2-info" id="fzs2Info"></div><button class="fzs2-nav prev" onclick="gpShowStep(-1)" aria-label="Previous car">‹</button><button class="fzs2-nav next" onclick="gpShowStep(1)" aria-label="Next car">›</button></section>'
-   +'<div class="fzs2-chips" role="listbox" aria-label="Cars">'+chips+'</div>'
+   +'<div class="fzs2-chips" role="listbox" aria-label="'+(BT?'Boats':'Cars')+'">'+chips+'</div>'
    +'<div class="fzs2-pair"><div class="fzs2-row fzs2-track"><img src="assets/tracks/posters/'+tr.id+'.webp?v=1" alt="" onerror="this.src=\'assets/tracks/'+tr.id+'.webp?v=1\';this.onerror=null"><div><small>Track</small><b>'+esc(tr.name)+'</b><span>'+(night?'Night · ':'')+tr.km.toFixed(1)+' km · '+gpLapsFor(tr)+' lap'+(gpLapsFor(tr)>1?'s':'')+'</span></div><button class="fzs2-txt" onclick="renderCircuits(\'tracks\')">Change track</button></div>'
    +'<div class="fzs2-row fzs2-diff" data-k="gpPace" role="radiogroup" aria-label="Difficulty"><small>Difficulty</small><div>'+[["gentle","Easy"],["normal","Normal"],["hard","Hard"]].map(o=>'<button data-v="'+o[0]+'" class="'+(pace===o[0]?'on':'')+'" role="radio" aria-checked="'+(pace===o[0])+'" onclick="gpPickOpt(\'gpPace\',\''+o[0]+'\');gpShowDiff()">'+o[1]+'</button>').join("")+'</div></div></div>'
    +'<div class="fzs2-go'+(gpShowTrack().chase?' m3':'')+'"><div class="fzs2-mode" role="radiogroup" aria-label="Mode">'+gpModeBtns(gpShowTrack())+'</div><button class="fzs2-race" id="fzs2Race" onclick="gpShowGo()">'+gpModeLabel(gpShowTrack())+' <i>▶</i></button></div>'
@@ -6226,9 +6228,11 @@ function gpShowDiff(){const v=gpPace();document.querySelectorAll('.fzs2-diff but
 function gpShowGo(){sfx("tick");startRace3D(gpShowTrack().id);}
 function gpShowStep(d){const L=GP_SHOW,i=L.indexOf(gpCar().id);gpPickCar(L[((i<0?0:i)+d+L.length)%L.length]);}
 function gpShowSync(){const e=$("fzs2Info");if(!e)return;const c=gpCar(),B=gpShowBars(c),bar=(k,v)=>'<div class="fzs2-bar"><span>'+k+'</span><s>'+[1,2,3,4,5].map(q=>'<u class="'+(q<=v?'on':'')+'"></u>').join("")+'</s></div>';
-  e.innerHTML='<div class="fzs2-id"><small>'+esc(c.sk||c.kind)+' · <b>'+c.top+' mph</b></small><h2>'+esc(c.n)+'</h2><p>'+esc(c.bio)+'</p></div><div class="fzs2-bars">'+bar("Top speed",B.top)+bar("Grip",B.grip)+bar("Boost",B.boost)+'</div>';
+  const bt=gpShowBoat()?gpBoatFor(c):null;
+  e.innerHTML=bt?'<div class="fzs2-id"><small>'+esc(GP_BOAT_HULL[bt.hull].kind)+' · <b>~'+Math.round(GP_BOAT.topMph*c.top/275)+' mph</b></small><h2>'+esc(bt.n)+'</h2><p>'+esc(bt.bio)+' · goes with your '+esc(c.n)+'</p></div><div class="fzs2-bars">'+bar("Top speed",B.top)+bar("Grip",B.grip)+bar("Boost",B.boost)+'</div>'
+   :'<div class="fzs2-id"><small>'+esc(c.sk||c.kind)+' · <b>'+c.top+' mph</b></small><h2>'+esc(c.n)+'</h2><p>'+esc(c.bio)+'</p></div><div class="fzs2-bars">'+bar("Top speed",B.top)+bar("Grip",B.grip)+bar("Boost",B.boost)+'</div>';
   document.querySelectorAll(".fzs2-chip").forEach(b=>{const on=b.dataset.chip===c.id;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));if(on&&b.scrollIntoView&&b.parentNode.scrollWidth>b.parentNode.clientWidth+4)b.scrollIntoView({block:"nearest",inline:"center"});});
-  const st=$("fzStage");if(st)st.style.setProperty("--ph","url("+gpShowPic(c.id)+")");gpShowTurn();}
+  const st=$("fzStage");if(st)st.style.setProperty("--ph","url("+gpShowPicB(c.id)+")");gpShowTurn();}
 function gpShowInput(){const st=$("fzStage");if(!st)return;let p0=null;
   st.addEventListener("pointerdown",e=>{p0={x:e.clientX,y:e.clientY,t:performance.now()};});
   st.addEventListener("pointerup",e=>{if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y,dt=performance.now()-p0.t;p0=null;if(Math.abs(dx)>40&&Math.abs(dy)<30&&dt<350){const S=window._gpTurn;if(S)S.vel=0.42;gpShowStep(dx<0?1:-1);}});   // a quick flick = next car; a slow drag spins the car
@@ -6262,20 +6266,21 @@ function gpShowTurn(){const cv=$("fzTurn");if(!cv||!window.THREE)return;const T=
         if(w&&h&&(w!==S.w||h!==S.h)){S.w=w;S.h=h;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const d=cam.aspect<1.1?13.8:(cam.aspect<1.6?12.4:11.2),ly=cam.aspect<1.1?1.6:0.9;cam.position.set(d*0.6,d*0.2,d*0.77);cam.lookAt(0,ly,0);key.target.position.set(0,0.4,0);}
         if(!S.drag&&!S.freeze){S.vel+=(0.42-S.vel)*Math.min(1,dt*1.5);spin.rotation.y+=S.vel*dt;}r.render(scene,cam);S.frames++;
         if(S.built==="glb"&&S.tReady==null){S.tReady=Math.round(performance.now()-(window._gpShowT0||0));const ph=$("fzs2Ph");if(ph)ph.classList.add("off");setTimeout(()=>gpShowPreload(),400);}};S.raf=requestAnimationFrame(loop);}catch(e){window._gpTurn=null;return;}}
-  const car=gpCar(),id=car.id,paint=gpGlbPaintFor(car,true),key=id+"|"+paint;if(S.id===key)return;S.id=key;
+  const car=gpCar(),id=car.id,paint=gpGlbPaintFor(car,true),BT=gpShowBoat(),key=(BT?"boat|":"")+id+"|"+paint;if(S.id===key)return;S.id=key;
   const put=m=>{if(S.cur)S.spin.remove(S.cur);S.spin.add(m);S.cur=m;S.car=id;S.built=m.userData.built;const ph=$("fzs2Ph");if(ph)ph.classList.toggle("off",S.built==="glb");};
   const build=()=>{if(window._gpTurn!==S||S.id!==key)return;if(S.cache.has(key)){put(S.cache.get(key));return;}try{const src=(window._gpGlb||{})[id],glb=!!(GP_GLB[id]&&src);
-      const m=glb?gpBuildGlbCar(T,car,src,paint,S.shared):gpBuildCar(T,car,gpPaint(),S.shared);const grp=new T.Group();
+      const m=BT?gpBuildBoat(T,car,paint,S.shared,true):glb?gpBuildGlbCar(T,car,src,paint,S.shared):gpBuildCar(T,car,gpPaint(),S.shared);const grp=new T.Group();if(BT){m.foam.visible=false;m.g.scale.setScalar(0.78);m.g.position.y=0.3;}
       m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;if(S.env)gpCarEnvMat(o.material,S.env.texture);}});m.g.position.set(0,0,0);m.g.rotation.set(0,0,0);grp.add(m.g);
       const mir=m.g.clone(true);mir.scale.y=-1;const mc=new Map();mir.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;const one=x=>{if(!x)return x;if(!mc.has(x)){const c=x.clone();if(c.envMapIntensity!=null)c.envMapIntensity*=0.6;if(c.emissiveIntensity!=null)c.emissiveIntensity*=0.6;mc.set(x,c);}return mc.get(x);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
-      grp.add(mir);grp.userData={built:glb?"glb":"drawn",mats:[...mc.values()]};S.cache.set(key,grp);put(grp);}catch(e){}};
-  if(GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
+      grp.add(mir);grp.userData={built:(glb||BT)?"glb":"drawn",mats:[...mc.values()]};if(BT){mir.scale.y=-0.78;mir.position.y=-0.3;}S.cache.set(key,grp);put(grp);}catch(e){}};
+  if(!BT&&GP_GLB[id]&&!(window._gpGlb||{})[id])gpLoadGlb([id]).then(build,build);else build();}
 /* job 1216-1150: warm the showroom while the title / home screen is up - fetch three.js, the model loader and the saved car's model in idle time so PLAY shows the car at once. Idempotent, silent, never throws, skipped on data-saver. */
 function gpShowWarm(){if(window._gpWarmed||!GP_A2.show||typeof loadThree!=="function")return;window._gpWarmed=1;try{const c=navigator.connection;if(c&&c.saveData)return;}catch(e){}
   const go=()=>{try{const id=gpCar().id;loadThree().then(()=>gpLoadGlb(GP_GLB[id]?[id]:[])).catch(()=>{});GP_SHOW.forEach(x=>{const i=new Image();i.src=gpShowPic(x);});}catch(e){}};
   (window.requestIdleCallback||(f=>setTimeout(f,600)))(go);}
 function gpShowPreload(){const S=window._gpTurn;if(!S||!S.show)return;const L=GP_SHOW,i=L.indexOf(S.car);if(i<0)return;const ids=[L[(i+1)%L.length],L[(i+L.length-1)%L.length]].filter(x=>GP_GLB[x]&&!(window._gpGlb||{})[x]);if(ids.length)gpLoadGlb(ids).catch(()=>{});}
 function gpShowCss(){if(document.getElementById("gpShowCss"))return;const s=document.createElement("style");s.id="gpShowCss";s.textContent=`
+.fzs2-pick{margin:2px 2px -4px;font:700 13px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.02em;color:#2fd3c3}
 .fzs2{--bg:#0b0d12;--sf:#161b26;--ln:rgba(255,255,255,.09);--tx:#eef1f6;--mu:#8d96a6;--ac:#ff8c00;max-width:1100px;margin:0 auto;padding:10px 14px 18px;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:10px}
 body.learningworld:has(.fzs2){background:#0b0d12}
 .fzs2 button{font:inherit;color:inherit;cursor:pointer}
