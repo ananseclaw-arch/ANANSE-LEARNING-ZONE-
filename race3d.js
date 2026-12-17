@@ -280,8 +280,8 @@ const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true,rivK:{gen
    cancelled while the player steers into the bend; knee = soft start of that push; spin = slide trigger ratio (gentle: never); overT = seconds over it
    first; peak = slide angle cap; keep = speed kept by a slide; slideSteer = steering left during a slide; cool = gap between slides;
    assist = corner help (thr x full brakes = when it starts, cap = most it slows, units/s2; Hard none); wall = glancing scrape speed loss + bounce cap. */
-const GP_C3={on:true,tight:{r0:45,k:0.35},grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.8,hard:0.3},knee:0.3,spin:{gentle:99,normal:2.3,hard:1.7},overT:0.4,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
-  assist:{gentle:{thr:0.7,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.7,cap:20,cue:"LIFT"},hard:{thr:0.9,cap:10,cue:"LIFT"}},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
+const GP_C3={on:true,tight:{r0:45,k:0.35},grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.8,hard:0.5},knee:0.3,spin:{gentle:99,normal:2.3,hard:2.0},overT:0.4,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
+  assist:{gentle:{thr:0.7,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.7,cap:20,cue:"LIFT"},hard:{thr:0.8,cap:14,cue:"LIFT"}},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
 /* job 1216-1532: boats. vk = top speed vs a car (dial ~150 mph), brk = softer "brakes" (throttle off + hull drag), grip = water holds less,
    resp = steering response (the hull carries sideways a moment), drift = outward push x, spin = no spin-outs on Easy/Normal, follow = corner help,
    pitchM = grid row spacing (m), hop = visual wave hops in the lagoon + rapids (never air), gears = engine note steps (mph) */
@@ -4371,7 +4371,7 @@ const GP_RIVK_V115={kawaguchi:[1.054,0.982],hakone:[1.018,0.948],tokyo:[1.06,1.0
    Steered with moto/tools/steer.sh (20 seeded races a cell, rounds r1-r4 + the first final batch, where Easy sloppy won 47% at x0.99 and 95% at x0.97): Easy x0.98, Normal x1.055 (kawaguchi/city 1.5% less, the 7 others 0.5% more), Hard x1.076 of the v115 Normal+Hard number */
 /* job 1216-0927: every row x the new-grid factor F per track (6 showroom cars, 275 mph; was the 1118 numbers): kawaguchi 1.10 hakone 1.0 tokyo 1.07 city 0.965 accra 1.103 coast 1.032 desert 1.018 dakar 1.054 inaka 1.08 deep 1.04 */
 /* job 1216-1150: Easy and Hard re-steered per track (tune2.py, sloppy -> mean place 2.2, good -> 2.3); Normal column untouched */
-const GP_RIVK={river:[1.0,1.0,0.97],chase:[1.01,1.02,1.015],gpcircuit:[1.00,0.99,0.96],speedway:[0.97,1.0,1.02],kawaguchi:[1.1476,1.1226,1.0983],hakone:[0.9976,1.0001,0.9689],tokyo:[1.1448,1.1481,1.1476],city:[0.9609,0.9225,0.8814],accra:[1.1612,1.2244,1.1555],coast:[1.1302,1.1139,1.1200],desert:[1.0167,1.2121,0.9416],inaka:[1.0724,1.1668,1.0773],dakar:[1.0586,1.1477,1.0732],deep:[0.9667,1.0476,0.9932]};
+const GP_RIVK={river:[1.0,1.0,1.0],chase:[1.01,1.02,1.015],gpcircuit:[1.00,0.99,0.96],speedway:[0.97,1.0,1.02],kawaguchi:[1.1476,1.1563,1.1203],hakone:[0.9976,1.0301,0.9883],tokyo:[1.1448,1.1825,1.1706],city:[0.9609,0.9502,0.899],accra:[1.1612,1.2611,1.1786],coast:[1.1302,1.1473,1.1424],desert:[1.0167,1.2485,0.9604],inaka:[1.0724,1.2018,1.0988],dakar:[1.0586,1.1821,1.0947],deep:[0.9667,1.079,1.0131]};
 function gpRivK(id){return gpRivK0(id)*(GP_A2.roster&&!(GPN&&GPN.race)?(GP_A2.rivK[gpPace()]||1):1);}
 function gpRivK0(id){const p=gpPace();if(!GP_MOTO.pack){const k=GP_RIVK_V115[id];return k?k[p==="gentle"?0:1]:1;}const k=GP_RIVK[id];return k?k[p==="gentle"?0:p==="hard"?2:1]:1;}
 function gpBand(kt,nj){const R=R3,me=R.me,K=gpPK(),g=((kt.lap+kt.t)-(me.lap+me.t))*R.len,d0=K.d0!=null?K.d0:15,d1=K.d1!=null?K.d1:130,u=Math.min(1,Math.max(0,(Math.abs(g)-d0)/(d1-d0))),e=u*u*(3-2*u);
