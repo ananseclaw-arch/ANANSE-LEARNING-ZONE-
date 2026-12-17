@@ -2264,6 +2264,72 @@ function gpIndoor(R,dt,rh,mall){if(!R.inBase){const hemi=R.scene.children.find(o
   if(B.hemiL){B.hemiL.intensity=B.hemi*(1-0.15*k);B.hemiL.color.copy(B.hc).lerp(gpLin(mall?"#ffe2b8":"#dfe9f5"),k*0.6);}
   f.color.copy(B.fc).lerp(gpLin(mall?"#efe4d2":"#c9ced4"),k);f.far=B.ff+(650-B.ff)*k;f.near=B.fn*(1-k*0.3);
   if(k===0){R.sun.intensity=B.sun;if(B.hemiL){B.hemiL.intensity=B.hemi;B.hemiL.color.copy(B.hc);}f.color.copy(B.fc);f.far=B.ff;f.near=B.fn;}}
+/* ---- job 1216-1532: Palm River Rush powerboats. Your car becomes its boat (nothing new is saved: P.gpCar stays a car id).
+   Three hulls drawn in code: "vee" offshore deep-V racer (twin outboards), "cat" tunnel-hull catamaran (two sponsons, canopy, one big
+   outboard, rear wing), "jet" sport jet boat (wrap screen, arch, jet nozzle). One merged vertex-coloured mesh per boat + glass + numbers
+   + foam + stern light (about 5 draws a boat). All names are made up. ---- */
+const GP_BOATS={ember:{hull:"vee",n:"Ember Wave",no:1,paint2:"#f5f1e8",bio:"Deep-V racer, twin engines, rock steady"},
+  tide:{hull:"vee",n:"Tide Skimmer",no:2,paint2:"#f2c230",bio:"Light deep-V, quick off the line"},
+  falcon:{hull:"cat",n:"Falcon Cat",no:3,paint2:"#f5f1e8",bio:"Twin-hull catamaran that skims the top"},
+  formula:{hull:"cat",n:"Volta Cat",no:4,paint2:"#f2a900",bio:"Racing catamaran with a capsule cockpit"},
+  kente:{hull:"jet",n:"Kente Star",no:5,paint2:"#f2c230",kente:1,bio:"Jet boat in kente colours, turns on a coin"},
+  shogun:{hull:"jet",n:"Shogun Jet",no:6,paint2:"#1d2430",bio:"Jet boat with a big radar arch"}};
+const GP_BOAT_HULL={vee:{kind:"Offshore racer",S:{len:6.4,w:2.3,rad:0.3,radR:0.3,xf:1.9,xr:-2.6}},cat:{kind:"Catamaran",S:{len:5.8,w:2.5,rad:0.3,radR:0.3,xf:1.7,xr:-2.4}},jet:{kind:"Jet boat",S:{len:6.0,w:2.3,rad:0.3,radR:0.3,xf:1.8,xr:-2.4}}};
+function gpBoatFor(car){const id=car&&car.id?car.id:car;return GP_BOATS[id]||GP_BOATS[gpCarMapId(id)]||GP_BOATS.formula;}
+/* rings -> one surface (quads between consecutive rings); flip = face the other way */
+function gpBoatLoft(T,rings,flip){const pos=[],idx=[],n=rings[0].length;rings.forEach(r=>r.forEach(p=>pos.push(p[0],p[1],p[2])));
+  for(let k=0;k<rings.length-1;k++)for(let j=0;j<n-1;j++){const a=k*n+j,b=a+1,c=a+n,d=c+1;if(flip)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+function gpBoatFan(T,ring,flip){const pos=[],idx=[];let cx=0,cy=0,cz=0;ring.forEach(p=>{cx+=p[0];cy+=p[1];cz+=p[2];});const n=ring.length;pos.push(cx/n,cy/n,cz/n);ring.forEach(p=>pos.push(p[0],p[1],p[2]));
+  for(let j=1;j<n;j++){if(flip)idx.push(0,j+1,j);else idx.push(0,j,j+1);}const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+/* one hull: length L, beam B, x offset ox; o.full = rounder bow (jet), o.rise = bow keel lift. Returns parts {bottom, sideLo, sideHi, deck, transom} + sections */
+function gpBoatHull(T,L,B,ox,o){o=o||{};const NZ=22,full=o.full||0.55,rise=o.rise==null?0.62:o.rise,sh=o.sheer||0.52;
+  const sec=u=>{const b=Math.max(0.015,B/2*(u<0.55?0.94+0.06*Math.sin(u/0.55*Math.PI/2):Math.pow(Math.max(0,1-Math.pow((u-0.55)/0.45,2)),full)));
+    const yk=-0.28+(u>0.5?Math.pow((u-0.5)/0.5,1.6)*rise:0),yc=yk+0.17,ys=sh+0.22*u*u,ym=yc+0.2;return{b,yk,yc,ym,ys,z:-L/2+u*L};};
+  const S=[];for(let k=0;k<=NZ;k++)S.push(sec(k/NZ));
+  const ring=(f)=>S.map(s=>f(s));
+  const bottom=gpBoatLoft(T,ring(s=>[[ox-0.82*s.b,s.yc,s.z],[ox,s.yk,s.z],[ox+0.82*s.b,s.yc,s.z]]));
+  const sideLoL=gpBoatLoft(T,ring(s=>[[ox-0.91*s.b,s.ym,s.z],[ox-0.82*s.b,s.yc,s.z]])),sideLoR=gpBoatLoft(T,ring(s=>[[ox+0.82*s.b,s.yc,s.z],[ox+0.91*s.b,s.ym,s.z]]));
+  const sideHiL=gpBoatLoft(T,ring(s=>[[ox-s.b,s.ys,s.z],[ox-0.91*s.b,s.ym,s.z]])),sideHiR=gpBoatLoft(T,ring(s=>[[ox+0.91*s.b,s.ym,s.z],[ox+s.b,s.ys,s.z]]));
+  const deck=gpBoatLoft(T,ring(s=>[[ox-s.b,s.ys,s.z],[ox,s.ys+0.07+0.06*(s.z/L+0.5),s.z],[ox+s.b,s.ys,s.z]]),true);
+  const s0=S[0],transom=gpBoatFan(T,[[ox-s0.b,s0.ys,s0.z],[ox-0.91*s0.b,s0.ym,s0.z],[ox-0.82*s0.b,s0.yc,s0.z],[ox,s0.yk,s0.z],[ox+0.82*s0.b,s0.yc,s0.z],[ox+0.91*s0.b,s0.ym,s0.z],[ox+s0.b,s0.ys,s0.z]],false);
+  return{bottom,sideLo:[sideLoL,sideLoR],sideHi:[sideHiL,sideHiR],deck,transom,sec,S};}
+function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),H=GP_BOAT_HULL[bt.hull]||GP_BOAT_HULL.vee,S=Object.assign({},H.S),L=S.len,B=S.w,story=gpStory();
+  const g=new T.Group(),b=new T.Group();g.add(b);const C=h=>new T.Color(h).convertSRGBToLinear(),cP=C(paint||car.paint||"#e8421a"),c2=C(bt.paint2),cDeck=C("#f1eee6"),cBot=C("#20242c"),cDark=C("#15171c"),cSeat=C("#2a2e36"),cMetal=C("#c9ced6");
+  const parts=[],put=(geo,c,x,y,z,rx,ry,rz,sx,sy,sz)=>{const m=new T.Matrix4().compose(new T.Vector3(x||0,y||0,z||0),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(sx||1,sy||1,sz||1));const q=geo.index?geo.toNonIndexed():geo.clone();q.applyMatrix4(m);parts.push({g:q,c});};
+  const hullParts=(h,kenteBand)=>{parts.push({g:h.bottom,c:cBot});h.sideLo.forEach(q=>{if(!kenteBand)parts.push({g:q,c:c2});});h.sideHi.forEach(q=>parts.push({g:q,c:cP}));parts.push({g:h.deck,c:cP});parts.push({g:h.transom,c:c2});return h;};
+  const extra=[];let hull,deckY=0.6,glassParts=[];
+  if(bt.hull==="cat"){   // two sponsons + a tunnel deck between them
+    const sw=0.78,off=(B-sw)/2;const hl=gpBoatHull(T,L,sw,-off,{full:0.5,rise:0.5,sheer:0.5}),hr=gpBoatHull(T,L,sw,off,{full:0.5,rise:0.5,sheer:0.5});hullParts(hl,bt.kente);hullParts(hr,bt.kente);hull=hl;
+    put(new T.BoxGeometry(B-2*sw+0.2,0.16,L*0.78),cP,0,0.62,-L*0.06);put(new T.BoxGeometry(B-0.1,0.06,L*0.62),cP,0,0.73,-L*0.12);[-1,1].forEach(sd=>put(new T.BoxGeometry(0.16,0.03,L*0.9),c2,sd*(B/2-0.39),0.66,0));   // tunnel deck
+    put(new T.BoxGeometry(0.9,0.18,1.9),cDark,0,0.82,-0.15);put(new T.BoxGeometry(0.7,0.32,0.5),cSeat,0,0.92,-0.55);   // cockpit tub + seat back
+    glassParts.push([new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),0,0.86,0.05,0.5,0.42,1.25]);   // capsule canopy
+    put(new T.BoxGeometry(1.5,0.05,0.32),c2,0,1.3,-L/2+0.3);[-0.55,0.55].forEach(x=>put(new T.BoxGeometry(0.05,0.55,0.22),cDark,x,1.03,-L/2+0.32));   // rear wing on two struts
+    put(new T.SphereGeometry(1,14,10),cDark,0,1.0,-L/2-0.3,0,0,0,0.33,0.42,0.4);put(new T.SphereGeometry(1,14,10,0,Math.PI*2,0,Math.PI*0.42),cP,0,1.04,-L/2-0.3,0,0,0,0.34,0.4,0.41);put(new T.BoxGeometry(0.12,0.7,0.22),cDark,0,0.38,-L/2-0.36);   // one big outboard
+    deckY=0.78;}
+  else{hull=hullParts(gpBoatHull(T,L,B,0,bt.hull==="jet"?{full:0.85,rise:0.5,sheer:0.56}:{full:0.5,rise:0.66,sheer:0.5}),bt.kente);
+    const s=hull.sec(0.36);deckY=s.ys+0.07;
+    put(new T.BoxGeometry(1.35,0.14,1.7),cDark,0,deckY+0.03,-L*0.12);[-0.33,0.33].forEach(x=>{put(new T.BoxGeometry(0.5,0.16,0.55),cSeat,x,deckY+0.12,-L*0.16);put(new T.BoxGeometry(0.5,0.48,0.14),cSeat,x,deckY+0.34,-L*0.16-0.28);});   // cockpit + two seats
+    put(new T.BoxGeometry(0.34,0.05,L*0.5),c2,0,deckY+0.02,L*0.2);   // a contrasting stripe down the foredeck
+    if(bt.hull==="vee"){[-0.5,0.5].forEach(x=>{put(new T.SphereGeometry(1,14,10),cDark,x,0.9,-L/2-0.32,0,0,0,0.26,0.36,0.33);put(new T.SphereGeometry(1,14,10,0,Math.PI*2,0,Math.PI*0.42),cP,x,0.94,-L/2-0.32,0,0,0,0.27,0.34,0.34);put(new T.BoxGeometry(0.1,0.65,0.2),cDark,x,0.33,-L/2-0.38);});   // twin outboards
+      glassParts.push([new T.BoxGeometry(1.45,0.42,0.06),0,deckY+0.3,-L*0.12+0.95,1,1,1,-0.75]);}
+    else{put(new T.CylinderGeometry(0.2,0.24,0.5,12),cMetal,0,0.15,-L/2-0.2,Math.PI/2);   // jet nozzle
+      const arch=new T.TorusGeometry(1.0,0.07,8,18,Math.PI);put(arch,cMetal,0,deckY,-L*0.3,0,0,0,1.02,1.05,1);put(new T.BoxGeometry(0.5,0.12,0.3),cDark,0,deckY+1.05,-L*0.3);   // radar arch
+      glassParts.push([new T.CylinderGeometry(0.8,0.8,0.42,18,1,true,-Math.PI/2.4,Math.PI/1.2),0,deckY+0.27,-L*0.12+0.2,1,1,0.75]);}}
+  const geo=gpMerge(T,parts);const mat=story?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshPhysicalMaterial({vertexColors:true,metalness:0.05,roughness:0.34,clearcoat:1,clearcoatRoughness:0.15,envMapIntensity:0.9,side:T.DoubleSide});
+  const hm=new T.Mesh(geo,mat);hm.castShadow=true;b.add(hm);
+  if(bt.kente){const ktx=gpKenteTex().clone();ktx.wrapS=ktx.wrapT=T.RepeatWrapping;ktx.needsUpdate=true;const km=new T.MeshStandardMaterial({map:ktx,roughness:0.5,side:T.DoubleSide}),kg=gpMerge(T,hull.sideLo.map(q=>({g:q}))),n=kg.attributes.position.count,uv=kg.attributes.uv.array,P=kg.attributes.position.array;
+    for(let i=0;i<n;i++){uv[i*2]=(P[i*3+2]+L/2)/1.2;uv[i*2+1]=(P[i*3+1]+0.4)*2;}kg.attributes.uv.needsUpdate=true;const k=new T.Mesh(kg,km);k.castShadow=true;b.add(k);}   // kente band along the hull
+  const gm=story?new T.MeshLambertMaterial({color:0x2c4259,transparent:true,opacity:0.7}):new T.MeshStandardMaterial({color:0x2c4259,roughness:0.08,metalness:0.5,envMapIntensity:1.8,transparent:true,opacity:0.82,side:T.DoubleSide});
+  glassParts.forEach(([geo2,x,y,z,sx,sy,sz,rx])=>{const m=new T.Mesh(geo2,gm);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);if(rx)m.rotation.x=rx;b.add(m);});
+  // race number roundels on both sides of the bow
+  const no=bt.no,nt=gpCanvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle="#ffffff";x.beginPath();x.arc(64,64,58,0,7);x.fill();x.lineWidth=6;x.strokeStyle="#15171c";x.stroke();x.fillStyle="#15171c";x.font="900 78px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(String(no),64,70);});
+  const nm=new T.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide});nm.userData.lin=1;
+  {const u=0.68,s=hull.sec(u),xo=bt.hull==="cat"?(B-0.78)/2:0;[-1,1].forEach(sd=>{const p=new T.Mesh(new T.PlaneGeometry(0.5,0.5),nm);p.position.set(sd*(xo+0.955*s.b+0.03),(s.ym+s.ys)/2+0.02,s.z);p.rotation.y=sd*Math.PI/2;b.add(p);});}
+  // stern light (brake-light code drives tailMat), foam patch under the hull (scales with speed)
+  const tail=new T.MeshStandardMaterial({color:0xff2020,emissive:0xff0a0a,emissiveIntensity:0.9,roughness:0.3});const tl=new T.Mesh(new T.BoxGeometry(0.5,0.06,0.04),tail);tl.position.set(0,0.62,-L/2-0.02);b.add(tl);
+  const fm=new T.MeshBasicMaterial({map:shared.blob,color:0xffffff,transparent:true,opacity:0.0,depthWrite:false});fm.userData.lin=1;const foam=new T.Mesh(new T.PlaneGeometry(B*1.5,L*1.3),fm);foam.rotation.x=-Math.PI/2;foam.position.y=0.05;foam.userData.foam=1;g.add(foam);
+  return{g,body:b,wheels:[],steers:[],shadows:[foam],foam,tailMat:tail,bodyMat:mat,S,xr:S.xr,hw:z=>B/2,boat:true,boatInfo:bt,tyreX:B/2-0.3};}
 function gpThemeWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,rnd,kap,ribbonR,wallR,wallS,inStands,poMat,shared}=X;const SEA=C.seaSide||0;const TH=C.theme,wrapI=i=>((i%M)+M)%M,out={update:null,traffic:null,zoneAt:null,splash:[],dirt:[]};
   const fr=(a,b)=>[Math.round(a*M),Math.round(b*M)];const Z=C.zones||{};const inZ=(i,name)=>(Z[name]||[]).some(([a,b])=>{const ia=Math.round(a*M),ib=Math.round(b*M);i=wrapI(i);return ia<=ib?(i>=ia&&i<=ib):(i>=ia||i<=ib);});
   out.zoneAt=inZ;
