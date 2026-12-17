@@ -1,0 +1,200 @@
+{
+ "job": "1216-1532",
+ "rule": "see reprofile.py",
+ "tracks": [
+  {
+   "id": "kawaguchi",
+   "set": {
+    "1": 42,
+    "7": 42,
+    "8": 42,
+    "13": 42,
+    "15": 32,
+    "17": 32,
+    "19": 42,
+    "20": 42,
+    "21": 42,
+    "22": 42,
+    "26": 42,
+    "28": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "hakone",
+   "set": {
+    "1": 42,
+    "7": 42,
+    "8": 42,
+    "10": 42,
+    "12": 32,
+    "14": 32,
+    "20": 42,
+    "22": 42,
+    "23": 42,
+    "31": 42,
+    "33": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "tokyo",
+   "set": {
+    "1": 42,
+    "3": 42,
+    "4": 42,
+    "6": 42,
+    "8": 42,
+    "10": 42,
+    "16": 32,
+    "18": 32,
+    "20": 42,
+    "22": 42,
+    "23": 42,
+    "25": 42,
+    "27": 42,
+    "31": 42,
+    "32": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "city",
+   "set": {
+    "1": 42,
+    "3": 42,
+    "5": 42,
+    "7": 42,
+    "8": 42,
+    "11": 42,
+    "12": 42,
+    "16": 42,
+    "18": 42,
+    "20": 42,
+    "21": 42,
+    "26": 42,
+    "28": 42,
+    "30": 42,
+    "32": 32,
+    "34": 32,
+    "36": 42,
+    "38": 42,
+    "39": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "accra",
+   "set": {
+    "1": 42,
+    "8": 42,
+    "14": 42,
+    "15": 42,
+    "17": 42,
+    "19": 42,
+    "21": 42,
+    "23": 32,
+    "25": 32,
+    "27": 42,
+    "28": 42,
+    "30": 42,
+    "32": 42,
+    "34": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "coast",
+   "set": {
+    "1": 42,
+    "5": 42,
+    "6": 42,
+    "7": 42,
+    "9": 42,
+    "10": 42,
+    "12": 32,
+    "14": 32,
+    "16": 42,
+    "26": 42,
+    "27": 42,
+    "29": 42,
+    "30": 42,
+    "31": 42,
+    "32": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "desert",
+   "set": {
+    "1": 42,
+    "7": 42,
+    "8": 42,
+    "10": 42,
+    "12": 42,
+    "13": 42,
+    "14": 42,
+    "16": 32,
+    "18": 32,
+    "22": 42,
+    "23": 42,
+    "26": 42,
+    "27": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "inaka",
+   "set": {
+    "9": 42,
+    "11": 42,
+    "12": 42,
+    "13": 42,
+    "15": 32,
+    "17": 32,
+    "21": 42,
+    "22": 42,
+    "24": 42,
+    "26": 42,
+    "27": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "dakar",
+   "set": {
+    "11": 42,
+    "17": 42,
+    "19": 42,
+    "20": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  },
+  {
+   "id": "deep",
+   "set": {
+    "1": 42,
+    "9": 42,
+    "11": 42,
+    "12": 42,
+    "14": 32,
+    "17": 42,
+    "19": 42,
+    "20": 42,
+    "22": 42,
+    "26": 42
+   },
+   "free": "auto",
+   "why": "hairpins (>=150 deg) -> R32 (kept as each track's slow corner); every other arc under R36 -> R42; loop re-closed by the two straights that change least"
+  }
+ ]
+}
