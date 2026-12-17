@@ -1042,7 +1042,7 @@ function gpPickLook(v){if(P){P.gpLook=v;save();}else window._gpLook=v;sfx("tick"
 function gpOpt(k,def){const v=P?P[k]:window["_"+k];return v==null?def:v;}
 function gpSetOpt(k,v){if(P){P[k]=v;save();}else window["_"+k]=v;}
 const GP_VIEWS=["chase","far","hood","bumper","cockpit"],GP_VIEW_NAME={chase:"CHASE",far:"FAR",hood:"HOOD",bumper:"BUMPER",cockpit:"COCKPIT"};   // the 🎥 button cycles them in this order
-function gpCamMode(){const v=gpOpt("gpCam","chase");return GP_VIEWS.includes(v)?v:"chase";}
+function gpCamMode(){const v=gpOpt("gpCam","chase");if(typeof R3!=="undefined"&&R3&&R3.boat)return v==="far"?"far":"chase";return GP_VIEWS.includes(v)?v:"chase";}
 function gpLaps(){if(GPN&&GPN.race)return GPN.race.laps;const n=+gpOpt("gpLaps",2);return n>=1&&n<=3?n:2;}
 function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpMusicOn"){GPM.toggle(String(v)==="1");sfx("tick");return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k==="gpPace"?"gpPace2":k,v);if(k==="gpPace"){window._gpPace=v;window._gpPace2=v;}
   document.querySelectorAll('.fz-opt[data-k="'+k+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));if(k==="gpTime")gpF1CardSync();sfx("tick");}
@@ -2520,6 +2520,40 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     if(out.rapidsTex)out.rapidsTex.offset.y=-tt*0.9;
     if(buoyM&&!lo&&((tt*30)|0)%2===0){for(let k=0;k<buoys.length;k++){const b=buoys[k];dummy.position.set(b[0],b[1]+Math.sin(tt*1.7+b[4])*0.08,b[2]);dummy.rotation.set(Math.sin(tt*1.3+b[4])*0.08,0,Math.cos(tt*1.1+b[4])*0.08);dummy.scale.set(1,1,1);dummy.updateMatrix();buoyM.setMatrixAt(k,dummy.matrix);}buoyM.instanceMatrix.needsUpdate=true;}};
   return out;}
+/* ---- job 1216-1532: boat motion + water effects. Wake = the skid-quad pool drawn as white foam (longer, wider segments, fades in 5 s); spray =
+   the river splash particles (rooster tail, a sheet off the outside of a turn, a burst at every wave hop, a scrape at the bank). Wave hops (lagoon
+   + rapids) are a visual heave of the hull: kt.air is never set, so nothing ever flies. ---- */
+function gpWakeTrail(k,point,side,wd){const last=k.skidLast[side<0?0:1],R=R3;point.y=R.curve.getPointAt(k.t,R.tmpV5||(R.tmpV5=new R.T.Vector3())).y+0.035;
+  if(k.wkOn){const dx=point.x-last.x,dz=point.z-last.z,dist=Math.hypot(dx,dz);if(dist<2.6)return;
+    if(dist<9){const D=R.dummy,i=R.skN;D.position.addVectors(point,last).multiplyScalar(0.5);D.position.y=point.y;D.rotation.set(0,Math.atan2(dx,dz),0,"YXZ");D.scale.set(wd/0.265,1,dist*1.25+0.4);D.updateMatrix();
+      R.skids.setMatrixAt(i,D.matrix);R.skids.instanceMatrix.needsUpdate=true;R.skidLife[i]=4.5;R.skidFade.setX(i,1);R.skN=(i+1)%R.skidLife.length;}}
+  last.copy(point);k.wkOn=1;}
+function gpBoatHops(R){const C=R.C,M=R.M,ds=R.len/M,H=new Uint8Array(M),ev=Math.round(GP_BOAT.hop.every/ds);if(!R.tw||!R.tw.zoneAt)return H;let last=-1e9;
+  for(let i=0;i<M;i++){if(!(R.tw.zoneAt(i,"lagoon")||R.tw.zoneAt(i,"rapids")))continue;if(i-last>=ev){H[i]=1;last=i;}}return H;}
+/* in gpUpdate (also runs in the sims): crossing a hop line starts a 0.45 s heave; Normal/Hard scrub a little speed */
+function gpBoatHop(kt,i,dt){const R=R3;if(!R.hops)R.hops=gpBoatHops(R);if(kt.whT>0)kt.whT=Math.max(0,kt.whT-dt);
+  const j0=kt._whI==null?i:kt._whI;kt._whI=i;if(i===j0||kt.speed<8)return;const n=((i-j0)%R.M+R.M)%R.M;if(n>40)return;
+  for(let q=1;q<=n;q++)if(R.hops[(j0+q)%R.M]){kt.whT=GP_BOAT.hop.t;kt.whK=Math.min(1,kt.speed/(kt.max||1));kt.whN=(kt.whN||0)+1;if(gpPace()!=="gentle")kt.speed*=1-GP_BOAT.hop.scrub;kt._whFx=1;if(kt.player)R.hopLog=(R.hopLog||0)+1;break;}}
+function gpBoatPose(kt,dt,waiting,yawRate,vx,spd,acc){const B=GP_BOAT,G=kt;if(G.bobPh==null)G.bobPh=Math.random()*6.28;
+  const rollT=(waiting||kt.air)?0:Math.max(-B.roll,Math.min(B.roll,-yawRate*0.42*spd-(kt.player?kt.sv*0.55:vx*0.03)));kt.roll+=(rollT-kt.roll)*Math.min(1,dt*3.2);
+  const pitchT=waiting?0:Math.max(-0.09,Math.min(0.03,-B.pitch*Math.min(1,spd*1.5)-acc*0.0018+(kt.brakeOn&&spd>0.2?0.025:0)));kt.pitch+=(pitchT-kt.pitch)*Math.min(1,dt*3.5);
+  const rm=R3.reduced||(typeof gpReducedMotion==="function"&&gpReducedMotion()),t=(R3.simT||0)+G.bobPh,amp=rm?0.02:0.045;let y=Math.sin(t*4.4)*amp*(1-0.6*spd)+0.14*Math.min(1,spd*1.3);
+  let hp=0;if(kt.whT>0){const u=1-kt.whT/B.hop.t,h=B.hop.h*(0.5+0.5*(kt.whK||1))*(rm?0.6:1);y+=h*Math.sin(Math.PI*u);hp=-0.07*Math.sin(Math.PI*Math.min(1,u*1.2))*(rm?0.5:1);}
+  kt.body.position.y+=y;kt.body.rotation.z=kt.roll;kt.body.rotation.x=kt.pitch+hp;kt._hp=hp;}
+function gpBoatFx(kt,dt,near,spd,tan,waiting){const R=R3,V=R.tmpV,sp=R.splash;if(!near||waiting||kt.air){kt.wkOn=0;return;}const lo=gpFx()==="off";
+  if(kt.foam){const f=kt.foam;f.material.opacity=Math.min(0.55,0.12+0.5*spd);f.scale.set(1+0.35*spd,1+0.9*spd,1);f.position.z=-0.6*spd;}
+  if(spd<0.12){kt.wkOn=0;return;}
+  kt.g.updateMatrixWorld(true);const hw=kt.S.w/2,wd=0.7+1.6*spd;
+  [-1,1].forEach(sd=>{V.set(sd*(hw-0.25),0.05,kt.S.xr+0.2);kt.g.localToWorld(V);gpWakeTrail(kt,V,sd,wd);});
+  if(!sp)return;const vs=kt.speed,up=1+0.6*(kt.boostT>0?1:0);
+  // rooster tail behind the stern
+  kt._rt=(kt._rt||0)+dt*(kt.player?(lo?40:80):(lo?8:16))*spd*spd;while(kt._rt>=1){kt._rt-=1;V.set((Math.random()-0.5)*0.6,0.2,kt.S.xr-0.4);kt.g.localToWorld(V);
+    sp.emit(V.x,V.y,V.z,-tan.x*vs*0.22+(Math.random()-0.5)*2.2,(2.6+Math.random()*3.4)*up,-tan.z*vs*0.22+(Math.random()-0.5)*2.2,0.9,0.95,0.97,0.7+Math.random()*0.4);}
+  // side sheet off the outside of a turn / a slide
+  const side=kt.player?kt.sv*3+kt.steerIn*0.4*spd:(kt.yawRel||0)*2;if(Math.abs(side)>0.18&&spd>0.35){kt._ss=(kt._ss||0)+dt*(kt.player?(lo?18:34):6)*Math.min(1,Math.abs(side));const so=side>0?-1:1;
+    while(kt._ss>=1){kt._ss-=1;V.set(so*(hw+0.1),0.15,0.6+Math.random()*1.4);kt.g.localToWorld(V);const nx=-tan.z*so,nz=tan.x*so;sp.emit(V.x,V.y,V.z,nx*(3+Math.random()*3)*-1+tan.x*vs*0.3,1.6+Math.random()*2.2,nz*(3+Math.random()*3)*-1+tan.z*vs*0.3,0.92,0.96,0.98,0.6);}}
+  // a burst at a wave hop
+  if(kt._whFx){kt._whFx=0;for(let q=0;q<(kt.player?(lo?10:22):6);q++){V.set((Math.random()-0.5)*kt.S.w,0.1,kt.S.len*0.35);kt.g.localToWorld(V);sp.emit(V.x,V.y,V.z,tan.x*vs*0.5+(Math.random()-0.5)*5,2.5+Math.random()*3.5,tan.z*vs*0.5+(Math.random()-0.5)*5,0.94,0.97,1,0.8);}}}
 function gpThemeWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,rnd,kap,ribbonR,wallR,wallS,inStands,poMat,shared}=X;const SEA=C.seaSide||0;const TH=C.theme,wrapI=i=>((i%M)+M)%M,out={update:null,traffic:null,zoneAt:null,splash:[],dirt:[]};
   const fr=(a,b)=>[Math.round(a*M),Math.round(b*M)];const Z=C.zones||{};const inZ=(i,name)=>(Z[name]||[]).some(([a,b])=>{const ia=Math.round(a*M),ib=Math.round(b*M);i=wrapI(i);return ia<=ib?(i>=ia&&i<=ib):(i>=ia||i<=ib);});
   out.zoneAt=inZ;
@@ -3936,7 +3970,7 @@ function gpBuild(C){
   const skidGeo=new T.PlaneGeometry(0.265,1.0);skidGeo.rotateX(-Math.PI/2);const SK=700,skidLife=new Float32Array(SK),skidFade=new T.InstancedBufferAttribute(new Float32Array(SK),1);skidGeo.setAttribute("aFade",skidFade);
   const skidMat=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
     vertexShader:"attribute float aFade;varying float vFade;varying vec2 vUv;void main(){vFade=aFade;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}",
-    fragmentShader:"varying float vFade;varying vec2 vUv;void main(){float side=smoothstep(0.0,0.16,min(vUv.x,1.0-vUv.x));float ends=smoothstep(0.0,0.045,min(vUv.y,1.0-vUv.y));float tread=0.86+0.14*cos(vUv.x*31.416);gl_FragColor=vec4(0.046,0.043,0.06,0.79*vFade*side*ends*tread);}"});skidMat.toneMapped=false;
+    fragmentShader:"varying float vFade;varying vec2 vUv;void main(){float side=smoothstep(0.0,0.16,min(vUv.x,1.0-vUv.x));float ends=smoothstep(0.0,0.045,min(vUv.y,1.0-vUv.y));float tread=0.86+0.14*cos(vUv.x*31.416);gl_FragColor=vec4(0.046,0.043,0.06,0.79*vFade*side*ends*tread);}"});if(RIVER)skidMat.fragmentShader="varying float vFade;varying vec2 vUv;void main(){float side=smoothstep(0.0,0.45,min(vUv.x,1.0-vUv.x));float ends=smoothstep(0.0,0.03,min(vUv.y,1.0-vUv.y));float lace=0.68+0.32*sin(vUv.x*19.0);gl_FragColor=vec4(0.93,0.96,0.95,0.5*vFade*side*ends*lace);}";skidMat.toneMapped=false;
   const skids=new T.InstancedMesh(skidGeo,skidMat,SK);skids.material.userData.lin=1;
   dummy.position.set(0,-999,0);dummy.rotation.set(0,0,0);dummy.scale.set(0.0001,0.0001,0.0001);dummy.updateMatrix();for(let i=0;i<SK;i++)skids.setMatrixAt(i,dummy.matrix);skids.frustumCulled=false;scene.add(skids);
   // convert plain colours from sRGB to linear once (colours look right with sRGB output + tone mapping)
@@ -4115,7 +4149,7 @@ function gpRivalTrail(kt,F){const R=R3,T=R.T;const show=GP_RBOOST.trail&&F.a>0.0
     a.rotation.x=Math.PI/2;b.rotation.x=Math.PI/2;b.rotation.y=Math.PI/2;G.add(a);G.add(b);G.position.set(0,0.42,tail-0.1);a.renderOrder=b.renderOrder=3;kt.g.add(G);kt.rtr=G;}
   if(!kt.rtr.visible)kt.rtr.visible=true;const k=Math.max(0.05,F.a);kt.rtr.scale.set(k,k,1);}
 
-function gpCycleCam(){if(!R3||R3.me.jet)return;const L=GP_VIEWS;R3.camMode=L[(L.indexOf(R3.camMode)+1)%L.length];R3.camLog=(R3.camLog||[]).concat([R3.camMode]);gpSetOpt("gpCam",R3.camMode);gpCamApply();gpMsg({chase:"Chase cam",far:"Far chase cam",hood:"Hood cam",bumper:"Bumper cam",cockpit:"Cockpit cam"}[R3.camMode]);sfx("tick");}
+function gpCycleCam(){if(!R3||R3.me.jet)return;const L=R3.boat?["chase","far"]:GP_VIEWS;R3.camMode=L[(L.indexOf(R3.camMode)+1)%L.length];R3.camLog=(R3.camLog||[]).concat([R3.camMode]);gpSetOpt("gpCam",R3.camMode);gpCamApply();gpMsg({chase:"Chase cam",far:"Far chase cam",hood:"Hood cam",bumper:"Bumper cam",cockpit:"Cockpit cam"}[R3.camMode]);sfx("tick");}
 /* a few boxes merged into one geometry, [w,h,d,cx,cy,cz] */
 function gpBoxesGeo(T,L){const P=[],N=[];L.forEach(b=>{const[w,h,d,cx,cy,cz]=b,x=w/2,y=h/2,z=d/2,fa=(nx,ny,nz,v)=>{v.forEach(q=>{P.push(cx+q[0]*x,cy+q[1]*y,cz+q[2]*z);N.push(nx,ny,nz);});};
   fa(0,0,1,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,-1,1],[1,1,1],[-1,1,1]]);fa(0,0,-1,[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,-1,-1],[-1,1,-1],[1,1,-1]]);fa(1,0,0,[[1,-1,1],[1,-1,-1],[1,1,-1],[1,-1,1],[1,1,-1],[1,1,1]]);fa(-1,0,0,[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,-1,-1],[-1,1,1],[-1,1,-1]]);fa(0,1,0,[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,1],[1,1,-1],[-1,1,-1]]);});
@@ -4296,6 +4330,7 @@ function gpWallHit(kt,sd,vOut,dt,inp){const XS=R3.W-1.2,V=R3.tmpV,vF=Math.max(0,
   else if(kt.speed>6&&(inp===sd||Math.abs(kt.steerIn)>0.3&&kt.steerIn*sd>0)){   // still leaning on it: scrape along, a light drag, sparks trail
     kt.speed*=1-0.085*dt;kt.headA*=Math.exp(-5*dt);kt.scr=(kt.scr||0)+dt*26;if(kt.scr>=1){gpWallFx(kt,sd,Math.floor(kt.scr));kt.scr=0;}}}
 function gpWallFx(kt,sd,n){kt.bumpT=0;const V=R3.tmpV,R=R3,tn=R.curve.getTangentAt(kt.t),sandy=gpSandy(R.C);kt.g.updateMatrixWorld(true);V.set(sd*-(kt.S.w/2),0.35,0.4);kt.g.localToWorld(V);
+  if(R.boat&&R.splash){for(let q=0;q<n*2;q++)R.splash.emit(V.x,V.y,V.z,tn.x*kt.speed*0.3+(Math.random()-0.5)*4,2+Math.random()*3,tn.z*kt.speed*0.3+(Math.random()-0.5)*4,0.9,0.95,0.98,0.7);return;}
   for(let q=0;q<n;q++){if(sandy){if(!(GP_DUST[R.C.theme]&&q%2))R.dust.emit(V.x,V.y,V.z,tn.x*kt.speed*0.3+(Math.random()-0.5)*3,0.8+Math.random()*1.6,tn.z*kt.speed*0.3+(Math.random()-0.5)*3,0.8,0.66,0.46,1.0);}
     else R.sparks.emit(V.x,V.y,V.z,tn.x*kt.speed*0.55+(Math.random()-0.5)*4,1+Math.random()*2.5,tn.z*kt.speed*0.55+(Math.random()-0.5)*4,1,0.75,0.3,0.35);}}
 /* ---------- the pack: real racing (jobs 1109-1803 / 1109-1919) ----------
@@ -4804,7 +4839,7 @@ function gpUpdate(dt,waiting){
     let draft=false;if(!waiting&&!kt.jet&&kt.speed/kt.max>0.55){draft=karts.some(o=>{if(o===kt)return false;const d=(o.t-kt.t+1)%1;return d>0.003&&d<0.028&&Math.abs(o.x-kt.x)<0.32;});}kt.draft=draft;const dG=R3.online?gpnDraft(kt,dt,waiting):0;if(R3.online)kt.draft=dG>0.2;
     let band=1;if(!kt.player&&!waiting){band=gpBandS(kt,dt);if(kt.boostT>0&&kt.rbOwn&&!GP_RBOOST.legacy)band=Math.min(1,band);if(R3.chase&&!kt.net)band=gpChaseBand(kt,dt);}   // job 1115: a boosting rival gets no rubber-band push (top speed = car x 1.22, like the player)
     const maxNow=waiting?0:kt.max*band*(R3.online?1+GPN_DRAFT*dG:(draft?(R3.C.draftK||1.07):1))*(kt.spin>0?0.6:1)*(R3.tw&&R3.tw.zoneAt(i,"ford")?0.9:1)*(offroad?(kt.player?Math.max(0.62,kt.offF):kt.offF):1)*(kt.drift?0.94:1)*(kt.boostT>0?kt.boostMul:1)*(kt.wobT>0?0.84:1)*(kt.dpSlow>0?kt.dpSlowK:1)*(kt.player?1+(kt.cu||0):1)*(kt.player||waiting||kt.form==null?1:gpRivFz(kt,dt));
-    kt.mxn=maxNow;
+    kt.mxn=maxNow;if(R3.boat&&!waiting&&!kt.net)gpBoatHop(kt,i,dt);
     const spd0=kt.speed/kt.max,inp=kt.player?(left?-1:0)+(right?1:0):0;
     if(kt.player){
       // steering input eases in and out (two cascaded smoothers = an S-curve over ~0.3 s): a tap never jerks the car
@@ -4891,13 +4926,14 @@ function gpUpdate(dt,waiting){
       // heading: the nose points where the car is really going (lateral speed vs forward speed) plus the drift angle; a damped
       // spring gives the body weight - it swings into a slide, holds it, and settles back without snapping
       const inpN=(left?-1:0)+(right?1:0),opp=kt.drift&&inpN===-kt.drift,latMs=kt.sv*(R3.W-1.2);
-      const latA=Math.max(-0.2,Math.min(0.2,0.8*Math.atan2(latMs,Math.max(6,Math.abs(kt.speed))))),headT=kt.drift?Math.max(-0.48,Math.min(0.48,latA*0.5+kt.drift*(opp?0.18:0.36))):latA+((R3.C.theme==="dakar"&&!kt.air&&R3.tw&&R3.tw.zoneAt(i,"dirt"))?kt.steerIn*0.13*Math.min(1,spd*1.5):0);   // a held drift settles near 22-27 degrees
+      const latA=Math.max(-0.2,Math.min(0.2,0.8*Math.atan2(latMs,Math.max(6,Math.abs(kt.speed))))),headT=kt.drift?Math.max(-0.48,Math.min(0.48,latA*0.5+kt.drift*(opp?0.18:0.36))):latA+((R3.boat&&!kt.air)?kt.steerIn*0.1*Math.min(1,spd*1.5):(R3.C.theme==="dakar"&&!kt.air&&R3.tw&&R3.tw.zoneAt(i,"dirt"))?kt.steerIn*0.13*Math.min(1,spd*1.5):0);   // a held drift settles near 22-27 degrees
       if(kt.wallRec>0)kt.wallRec-=dt;const hk=kt.wallRec>0?64:38,hc=kt.wallRec>0?14:10.5;if(kt.jet){kt.headA=kt.jet.hdg;kt.headV=0;}else{kt.headV+=((headT-kt.headA)*hk-kt.headV*hc)*dt;kt.headA+=kt.headV*dt;}kt.g.rotateY(-(kt.headA+(kt.lossA||0)));
       const ph=window.__gp&&window.__gp.phys;if(ph){ph.slipDeg=kt.headA*57.3;ph.steerIn=kt.steerIn;ph.sv=kt.sv;ph.drift=kt.drift;ph.x=kt.x;ph.speed=kt.speed;}
-    }else{kt.yawRel=kt.net?(kt.netA||0):vx*0.05+(kt.drift?kt.drift*0.35:0);kt.g.rotateY(-kt.yawRel);}
+    }else{kt.yawRel=kt.net?(kt.netA||0):vx*0.05+(kt.drift?kt.drift*0.35:0)+(kt.boat?Math.max(-GP_BOAT.yaw,Math.min(GP_BOAT.yaw,yawRate*0.3*spd)):0);kt.g.rotateY(-kt.yawRel);}
     const heavy=kt.racer.car.type==="suv"||kt.racer.car.type==="truck",settle=heavy?4.5:6,rollMax=kt.pic?0:(heavy?0.105:0.09);
     const acc=(kt.speed-kt.lastSpeed)/Math.max(dt,0.001);kt.lastSpeed=kt.speed;
-    if(kt.bike){   // motorbike: leans into the bend (opposite of a car's body roll), same formula for the player, rivals and a friend's bike online
+    if(kt.boat)gpBoatPose(kt,dt,waiting,yawRate,vx,spd,acc);   // job 1216-1532
+    else if(kt.bike){   // motorbike: leans into the bend (opposite of a car's body roll), same formula for the player, rivals and a friend's bike online
       // how hard it is really turning: the road's turn rate now, mixed with the bend coming up in the next 0.3 s (a rider leans in as the bend
       // starts, so the lean doesn't trail the corner); lean = atan(lateral acceleration / g)
       const G=kt.glb||kt,B=GP_BIKE;if(G.rollV==null)G.rollV=0;if(G.pitchV==null)G.pitchV=0;if(!G.tA)G.tA=new T.Vector3();
@@ -4919,7 +4955,7 @@ function gpUpdate(dt,waiting){
       kt.body.position.y+=-Math.abs(kt.roll)*0.03-Math.max(0,kt.pitch)*0.2;}   // the body sits down a little into the lean / dive
     else{const rollT=Math.max(-rollMax,Math.min(rollMax,yawRate*0.18*spd-vx*0.04+(kt.drift?-kt.drift*0.05:0)));kt.roll+=(rollT-kt.roll)*Math.min(1,dt*settle);
     const pitchMax=kt.pic?0.008:0.045,pitchT=Math.max(-pitchMax,Math.min(pitchMax,-acc*(kt.pic?0.00055:(heavy?0.0034:0.003))));kt.pitch+=(pitchT-kt.pitch)*Math.min(1,dt*settle);}
-    kt.body.rotation.z=kt.roll;kt.body.rotation.x=kt.pitch;if(kt.jet)gpJetPose(kt,dt,yawRate);gpJetGearTick(kt,dt);gpTrickTick(kt,dt);if(kt.trick||kt.tkRe||kt.wobT>0||kt.tkLift)gpTrickPose(kt);
+    kt.body.rotation.z=kt.roll;kt.body.rotation.x=kt.pitch+(kt._hp||0);if(kt.jet)gpJetPose(kt,dt,yawRate);gpJetGearTick(kt,dt);gpTrickTick(kt,dt);if(kt.trick||kt.tkRe||kt.wobT>0||kt.tkLift)gpTrickPose(kt);
     if(kt.sqV||kt.sq){kt.sqV+=(-kt.sq*170-kt.sqV*13)*dt;kt.sq+=kt.sqV*dt;if(Math.abs(kt.sq)<1e-4&&Math.abs(kt.sqV)<1e-3){kt.sq=0;kt.sqV=0;}}
     kt.hang=(kt.hang||0)+(((kt.air&&kt.airT>0.06&&kt.y-(kt.ry||0)>1.1)?0.12:0)-(kt.hang||0))*Math.min(1,dt*(kt.air?9:22));
     kt.body.position.y+=(kt.sq||0)+kt.hang*0.35+(kt.tkLift||0);if(kt.wet&&!kt.air&&kt.glb){const bb=(R3.simT||0)*2.1+kt.t*40;kt.body.position.y+=Math.sin(bb)*0.05;kt.body.rotation.z+=Math.sin(bb*0.7)*0.016;}if(kt.hubs)kt.hubs.forEach(h=>{h.position.y=h.userData.y0-kt.hang-(kt.bike?(kt.sq||0):0);});   // a bike's hubs sit in the body: they don't squash into the road on a landing
@@ -4943,8 +4979,9 @@ function gpUpdate(dt,waiting){
     if(kt.pic){if(!kt.player&&!waiting&&spd>0.8&&Math.random()<dt*0.1)gpFlame(kt,0.3);gpPicUpdate(kt,dt,R3.camPos,kt.player?((left?-1:0)+(right?1:0)):0);}
     // effects: tyre smoke + skid marks only for a real drift/brake-slide; dust stays off-road
     const near=kt.player||(kt.pos.distanceToSquared(me.pos)<2500&&kt.pos.distanceToSquared(R3.camPos)>30);
-    const driftSlide=(!!kt.drift||!!kt.loss)&&spd>0.24,squealPuff=!kt.air&&(kt.squeal||0)>0.45&&spd>0.4,brakeSlide=kt.brakeOn&&((kt.slip>0.16&&spd>0.55)||(kt.lockT>0&&spd>0.5)),skid=!offroad&&!kt.air&&(driftSlide||brakeSlide||squealPuff);if(!skid||!near)kt.skidD=0;
-    if(near&&(skid||(offroad&&spd>0.2))){kt.g.updateMatrixWorld(true);
+    const driftSlide=(!!kt.drift||!!kt.loss)&&spd>0.24,squealPuff=!kt.air&&(kt.squeal||0)>0.45&&spd>0.4,brakeSlide=kt.brakeOn&&((kt.slip>0.16&&spd>0.55)||(kt.lockT>0&&spd>0.5)),skid=!kt.boat&&!offroad&&!kt.air&&(driftSlide||brakeSlide||squealPuff);if(!skid||!near)kt.skidD=0;
+    if(kt.boat)gpBoatFx(kt,dt,near,spd,tan,waiting);
+    if(near&&(skid||(offroad&&spd>0.2&&!kt.boat))){kt.g.updateMatrixWorld(true);
       [-1,1].forEach(sd=>{V.set(sd*(kt.tyreX||kt.S.w/2-0.04),0.1,kt.xr);kt.g.localToWorld(V);
         if(skid){
           if(!kt.bike||sd<0)gpTyreTrail(kt,V,sd);
