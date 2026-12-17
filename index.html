@@ -5790,7 +5790,12 @@ const GP_CIRCUITS=[
   traffic:[["sedan",4],["hatch",3],["taxi",3],["van",2],["bus",2]],blurb:"A long downtown dash: through the mall, up the car park, off the roof",
   look:{top:"#3f7fd6",mid:"#a9c8ea",hor:"#f0e2c8",glow:"#fff0c8",sun:"#fff1d6",sunI:1.5,hemi:0.55,dir:[0.55,0.6,-0.45],haze:"#cfd9e6",hill:"#5a6a88",time:"Sunny afternoon downtown",night:0,tint:[1,1,1]},
   story:{paper:"#f4efe6",ink:"#262a33",hill:"#a9b4c4",top:"#a9d0ee",hor:"#fbf3e2"},
-  segs:[["S",300,{"z":"square"}],["R",70,90],["S",248.17,{"z":"avenue"}],["L",160,40,{"z":"park"}],["R",160,40,{"z":"park"}],["S",100],["S",150,{"z":"underpass"}],["S",130],["R",80,90],["S",170,{"z":"shops"}],["L",80,90],["S",150,{"z":"square"}],["L",80,90],["S",170,{"z":"shops"}],["R",80,90],["S",120],["R",85,90],["S",160,{"z":"shops"}],["S",150,{"z":"mall"}],["L",150,32,{"z":"mall"}],["S",140,{"z":["mall","atrium"]}],["R",150,32,{"z":"mall"}],["S",130,{"z":"mall"}],["S",632.2,{"z":"avenue"}],["R",260,24],["L",260,24],["S",90],["R",95,90],["S",400,{"z":"bridge","j":3.0,"jat":0.6}],["L",220,28],["R",220,28],["S",260,{"z":"tunnel"}],["S",110],["R",120,55],["L",120,55],["S",220,{"z":"shops"}],["R",85,90],["S",140,{"z":"garage"}],["L",100,40,{"z":"garage"}],["R",100,40,{"z":"garage","h":2}],["S",200,{"z":"garage","h":7.5}],["S",220,{"z":"rooftop","h":7.5}],["S",260,{"z":"rooftop","j":3.2,"jat":0.2,"h":0}],["L",180,25],["R",180,25],["S",150,{"z":"square"}]]}
+  segs:[["S",300,{"z":"square"}],["R",70,90],["S",248.17,{"z":"avenue"}],["L",160,40,{"z":"park"}],["R",160,40,{"z":"park"}],["S",100],["S",150,{"z":"underpass"}],["S",130],["R",80,90],["S",170,{"z":"shops"}],["L",80,90],["S",150,{"z":"square"}],["L",80,90],["S",170,{"z":"shops"}],["R",80,90],["S",120],["R",85,90],["S",160,{"z":"shops"}],["S",150,{"z":"mall"}],["L",150,32,{"z":"mall"}],["S",140,{"z":["mall","atrium"]}],["R",150,32,{"z":"mall"}],["S",130,{"z":"mall"}],["S",632.2,{"z":"avenue"}],["R",260,24],["L",260,24],["S",90],["R",95,90],["S",400,{"z":"bridge","j":3.0,"jat":0.6}],["L",220,28],["R",220,28],["S",260,{"z":"tunnel"}],["S",110],["R",120,55],["L",120,55],["S",220,{"z":"shops"}],["R",85,90],["S",140,{"z":"garage"}],["L",100,40,{"z":"garage"}],["R",100,40,{"z":"garage","h":2}],["S",200,{"z":"garage","h":7.5}],["S",220,{"z":"rooftop","h":7.5}],["S",260,{"z":"rooftop","j":3.2,"jat":0.2,"h":0}],["L",180,25],["R",180,25],["S",150,{"z":"square"}]]},
+ {id:"river",name:"Palm River Rush",theme:"river",boat:1,laps:2,lapK:0.5,stars:1,W:13,intl:1,noAir:1,noJet:1,noKick:1,noOnline:1,tree:"none",hills:0.001,grass:0x4f8a3c,lake:null,town:0,city:0,fuji:null,ridges:14,ridgeR:1150,fog:[170,1400],
+  blurb:"Powerboats on a winding jungle river: bridges, a market town, canoes and spray",
+  look:{top:"#3d86d8",mid:"#9cc8e8",hor:"#f1e3c2",glow:"#fff2cc",sun:"#fff0d0",sunI:1.45,hemi:0.62,dir:[0.45,0.62,-0.5],haze:"#d3e0d6",hill:"#56775a",time:"Sunny morning on the river",night:0,tint:[1,1,1]},
+  story:{paper:"#f3f0e4",ink:"#24302a",hill:"#9fc29a",top:"#a6d6ec",hor:"#fbf3e2"},
+  segs:[["S",260,{"z":"rtown"}],["R",110,50,{"z":"rtown"}],["S",110,{"z":"jungle"}],["L",160,30,{"z":"jungle"}],["R",160,30,{"z":"jungle"}],["S",296.0,{"z":"jungle"}],["L",90,60,{"z":"jungle"}],["R",90,70,{"z":"jungle"}],["S",200,{"z":["jungle","span"]}],["R",120,80,{"z":"jungle"}],["S",180,{"z":"mangrove"}],["L",70,45,{"z":"mangrove"}],["R",70,95,{"z":"mangrove"}],["S",190,{"z":"stilt"}],["L",140,25,{"z":"lagoon"}],["R",140,50,{"z":"lagoon"}],["L",140,25,{"z":"lagoon"}],["S",526.92,{"z":"lagoon"}],["R",130,60,{"z":"jungle"}],["S",150,{"z":["jungle","span"]}],["L",100,35,{"z":"jungle"}],["R",100,70,{"z":"jungle"}],["L",100,35,{"z":"jungle"}],["S",90,{"z":"jungle"}],["R",100,70,{"z":"rapids"}],["S",200,{"z":"rapids"}],["L",80,50,{"z":"rapids"}],["R",80,90,{"z":"rtown"}],["S",160,{"z":"rtown"}]]}
 ];
 const GP_BANK_K=1.2;
 const GP_INDOOR=["tunnel","arch","mall","garage","underpass"];   // job 1216-1515: zones with a roof over the road: no hill kickers, jet flies low, camera stays under the ceiling
@@ -5863,11 +5868,18 @@ const GP_A2={vk:1.20,topMph:275,brk:1.15,roster:true,field:5,show:true,rivK:{gen
    assist = corner help (thr x full brakes = when it starts, cap = most it slows, units/s2; Hard none); wall = glancing scrape speed loss + bounce cap. */
 const GP_C3={on:true,tight:{r0:45,k:0.35},grip:{gentle:1.0,normal:1.06,hard:1.03},steerHi:0.2,follow:{gentle:0.6,normal:0.8,hard:0.3},knee:0.3,spin:{gentle:99,normal:2.3,hard:1.7},overT:0.4,peak:{gentle:0.45,normal:0.45,hard:0.75},keep:{gentle:0.8,normal:0.75,hard:0.6},slideSteer:0.6,cool:2.0,
   assist:{gentle:{thr:0.7,cap:22,cue:"AUTO BRAKE"},normal:{thr:0.7,cap:20,cue:"LIFT"},hard:{thr:0.9,cap:10,cue:"LIFT"}},wall:{scrape:0.08,scrapeAng:0.1,scrapeMax:0.12,sv:0.14}};
-function gpC3(){return GP_C3.on&&typeof R3!=="undefined"&&R3&&!R3.online?GP_C3:null;}
+/* job 1216-1532: boats. vk = top speed vs a car (dial ~150 mph), brk = softer "brakes" (throttle off + hull drag), grip = water holds less,
+   resp = steering response (the hull carries sideways a moment), drift = outward push x, spin = no spin-outs on Easy/Normal, follow = corner help,
+   pitchM = grid row spacing (m), hop = visual wave hops in the lagoon + rapids (never air), gears = engine note steps (mph) */
+const GP_BOAT={vk:0.72,topMph:150,accK:0.85,brk:0.75,grip:0.92,resp:2.8,drift:1.35,offF:0.75,spin:{gentle:99,normal:99,hard:2.2},follow:{gentle:0.7,normal:0.55,hard:0.35},
+  assistCue:"AUTO SLOW",roll:0.2,pitch:0.05,yaw:0.3,cam:{back:1.6,up:0.5,tallBack:4.2,tallUp:1.6},pitchM:11,hop:{h:0.42,t:0.45,scrub:0.008,every:60},gears:[0,45,85,120]};
+function gpBrk(){return GP_A2.brk*(typeof R3!=="undefined"&&R3&&R3.boat?GP_BOAT.brk:1);}
+function gpC3(){if(!(GP_C3.on&&typeof R3!=="undefined"&&R3&&!R3.online))return null;if(!R3.boat)return GP_C3;
+  return R3.c3b||(R3.c3b=Object.assign({},GP_C3,{spin:GP_BOAT.spin,follow:GP_BOAT.follow,assist:Object.assign({},GP_C3.assist,{gentle:Object.assign({},GP_C3.assist.gentle,{cue:GP_BOAT.assistCue})})}));}
 const GP_GEARS=[0,42,76,110,145,180,215,248];     // mph where each gear starts (8 gears up to ~275; was [0,28,52,78,104,132])
 /* the dial: the same ~275 mph at the top on Easy, Normal and Hard (Easy really is a little slower; the kid still sees the big number). Free drive shows its real share.
    Online rooms use one fixed factor so both devices show the same mph. */
-function gpMphK(){if(R3&&R3.mphK)return R3.mphK;const on=!!(GPN&&GPN.race),g=!on&&gpPace()==="gentle",k=GP_A2.topMph/(62*GP_A2.vk*(on?0.92:(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal)));if(R3)R3.mphK=k;return k;}
+function gpMphK(){if(R3&&R3.mphK)return R3.mphK;if(R3&&R3.C&&R3.C.boat){const g=gpPace()==="gentle",k=GP_BOAT.topMph/(62*GP_A2.vk*GP_BOAT.vk*(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal));R3.mphK=k;return k;}const on=!!(GPN&&GPN.race),g=!on&&gpPace()==="gentle",k=GP_A2.topMph/(62*GP_A2.vk*(on?0.92:(g?GP_PACE_RACE.gentle:GP_PACE_RACE.normal)));if(R3)R3.mphK=k;return k;}
 function gpMph(v){return v*gpMphK();}
 function gpOrd(n){return n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);}
 function gpSuf(n){return gpOrd(n).slice(String(n).length);}
@@ -6620,7 +6632,7 @@ function gpCamMode(){const v=gpOpt("gpCam","chase");return GP_VIEWS.includes(v)?
 function gpLaps(){if(GPN&&GPN.race)return GPN.race.laps;const n=+gpOpt("gpLaps",2);return n>=1&&n<=3?n:2;}
 function gpPickOpt(k,v){if(k==="gpLook"){gpPickLook(v);return;}if(k==="gpMusicOn"){GPM.toggle(String(v)==="1");sfx("tick");return;}if(k==="gpTraffic")v=!!v;if(k==="gpLaps")v=+v;gpSetOpt(k==="gpPace"?"gpPace2":k,v);if(k==="gpPace"){window._gpPace=v;window._gpPace2=v;}
   document.querySelectorAll('.fz-opt[data-k="'+k+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.v===String(v)));if(k==="gpTime")gpF1CardSync();sfx("tick");}
-const GP_TAG={chase:["NEW · CITY CHASE","#2fd3c3"],gpcircuit:["NEW · GRAND PRIX","#ff3b30"],speedway:["NEW · OVAL","#ffb000"],dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
+const GP_TAG={river:["NEW · BOATS","#2fd3c3"],chase:["NEW · CITY CHASE","#2fd3c3"],gpcircuit:["NEW · GRAND PRIX","#ff3b30"],speedway:["NEW · OVAL","#ffb000"],dakar:["NEW · SUNSPIRE RALLY","#ffb300"],inaka:["JAPAN","#ff8c00"],deep:["UNDERWATER","#00d2ff"],desert:["DESERT","#ffb347"],kawaguchi:["JAPAN","#ff5fa2"],hakone:["JAPAN","#ff5fa2"],tokyo:["JAPAN","#ff5fa2"],city:["CITY","#2fd3c3"],accra:["GHANA","#fcd116"],coast:["COAST","#4fa8ff"]};
 function gpStars(n){let h="";for(let i=0;i<3;i++)h+='<i class="'+(i<n?"on":"")+'">★</i>';return'<span class="fz-stars" aria-label="'+n+' of 3 stars">'+h+'</span>';}
 function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.id]||["ROUTE","#fff"]),b=best[c.id]||{},gh=c.special==="gh";
   return'<button class="fz-track'+(gh?" gh":"")+'" data-id="'+c.id+'" onclick="startRace3D(\''+c.id+'\')">'
@@ -6630,7 +6642,7 @@ function gpTrackCard(c,i,best){const nt=gpNightOn(c),tg=nt?GP_F1.tag:(GP_TAG[c.i
    +'<b>'+esc(c.name)+'</b><span class="fz-trow">'+gpStars(c.stars||1)+'<span class="fz-km">'+c.km.toFixed(1)+' km</span></span>'
    +'<small>'+esc(nt?GP_F1.blurb:(c.blurb||c.look.time))+(b.time&&(!GP_REPRO.includes(c.id)||b.g===2)?' · best '+gpFmt(b.time)+(b.place?' · '+gpOrd(b.place):''):'')+(b.notes?' · 🎵 '+b.notes:'')+'</small></button>';}
 function gpOptRow(k,label,opts,cur){return'<div class="fz-opt" data-k="'+k+'"><span class="fz-ol">'+label+'</span><div>'+opts.map(o=>'<button data-v="'+o[0]+'" class="'+(String(cur)===String(o[0])?"on":"")+'" onclick="gpPickOpt(\''+k+'\','+JSON.stringify(o[0]).replace(/"/g,"'")+')">'+o[1]+'</button>').join("")+'</div></div>';}
-function GP_TRACK_ORDER(){const first=["chase","gpcircuit","speedway","tokyo","dakar","inaka","deep","desert","accra","city","coast"];return GP_CIRCUITS.map((c,i)=>i).sort((a,b)=>{const fa=first.indexOf(GP_CIRCUITS[a].id),fb=first.indexOf(GP_CIRCUITS[b].id);return (fa<0?9+a:fa)-(fb<0?9+b:fb);});}   // the new courses lead the picker
+function GP_TRACK_ORDER(){const first=["river","chase","gpcircuit","speedway","tokyo","dakar","inaka","deep","desert","accra","city","coast"];return GP_CIRCUITS.map((c,i)=>i).sort((a,b)=>{const fa=first.indexOf(GP_CIRCUITS[a].id),fb=first.indexOf(GP_CIRCUITS[b].id);return (fa<0?9+a:fa)-(fb<0?9+b:fb);});}   // the new courses lead the picker
 function renderCircuits(tab){
   if(GPN)gpnLeave();clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpCss();gpFzMenuCss();gpAudioUnlock();gpMusicCss();GPM.want("menu");
   tab=tab==="opts"?"opts":"tracks";window._gpTab=tab;
@@ -8744,12 +8756,12 @@ async function startRace3D(cid){
   GPA.init(); // inside the tap on a route card, which is what iOS needs to allow sound
   GPM.arm();if(GPA.ctx&&GPA.ctx.state==='running')GPM.raceStart();else if(GPA.ctx&&GPA.ctx.resume)GPA.ctx.resume().then(()=>GPM.raceStart(),()=>{});   // job 1216-1515: next song for the race
   const C0=GP_CIRCUITS.find(c=>c.id===cid)||GP_CIRCUITS[0],C=Object.assign({},C0,{laps:gpLapsFor(C0)});   // laps come from Options (1-3)
-  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+(({chase:"Heading downtown for the chase…",gpcircuit:"Heading to the Grand Prix Circuit…",speedway:"Heading to the Speedway…"})[C.id]||{city:"Heading downtown…",accra:"Akwaaba! Heading to Starhaven…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Sunspire dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
+  app.innerHTML='<div class="fadein center" id="gpnLoad" style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">'+(({river:"Heading to the river…",chase:"Heading downtown for the chase…",gpcircuit:"Heading to the Grand Prix Circuit…",speedway:"Heading to the Speedway…"})[C.id]||{city:"Heading downtown…",accra:"Akwaaba! Heading to Starhaven…",coast:"Heading to the coast…",desert:"Heading into the desert…",dakar:"Heading to the Sunspire dunes…",inaka:"Heading to the Japanese countryside…",deep:"Diving into the deep…"}[C.theme]||"Heading to Japan…")+'</h2><p class="muted" style="color:#ffd2e6">Loading '+esc(C.name)+'…</p></div>';
   const fb=()=>startRace2D(cid==="kawaguchi"?"accra":(cid==="tokyo"?"nebula":"skybridge"));
   const intro=(GPN&&GPN.race)?null:gpIntro(false);   // started inside the tap so iOS lets it play with sound
   try{await loadThree();}catch(e){document.querySelectorAll(".fz-intro").forEach(e=>e.remove());if(GPN&&GPN.race){renderOnline("The 3D game couldn't load on this device. Check the Wi-Fi and try again.");return;}toast("3D engine could not load — using the classic racer");fb();return;}
   // car pictures load lazily here (a slow network never holds the race more than a few seconds: cars without a picture use the 3D model)
-  if(!gpStory()){try{await Promise.race([Promise.all([gpLoadPics(gpRacePicIds(C.id).filter(id=>!GP_GLB[id])),gpLoadGlb(gpRacePicIds(C.id)),gpLoadWorld(),C.traffic&&C.theme&&(gpTrafficOn()||C.theme==="accra")?gpLoadTraffic():null]),new Promise(r=>setTimeout(r,7000))]);}catch(e){}}
+  if(!gpStory()){try{await Promise.race([Promise.all([gpLoadPics(C.boat?[]:gpRacePicIds(C.id).filter(id=>!GP_GLB[id])),gpLoadGlb(C.boat?[]:gpRacePicIds(C.id)),gpLoadWorld(),C.traffic&&C.theme&&(gpTrafficOn()||C.theme==="accra")?gpLoadTraffic():null]),new Promise(r=>setTimeout(r,7000))]);}catch(e){}}
   await intro;
   if(!app.querySelector("h2")||(GPN&&GPN.race&&!$("gpnLoad")))return;   // the player left while the intro was playing
   try{gpBuild(C);}catch(e){console.error(e);gpStop();if(GPN&&GPN.race){renderOnline("The 3D game hit a problem on this device.");return;}toast("3D racer hit a problem — using the classic racer");fb();}
@@ -8876,9 +8888,9 @@ function gpBuild(C){
   const ds=len/M,wrapI=i=>((i%M)+M)%M;
   const kap0=new Float32Array(M),kap=new Float32Array(M);for(let i=0;i<M;i++){const a=samples[wrapI(i-2)].tan,b=samples[wrapI(i+2)].tan;const la=Math.hypot(a.x,a.z)||1,lb=Math.hypot(b.x,b.z)||1;const cr=(a.z*b.x-a.x*b.z)/(la*lb);const dot=Math.max(-1,Math.min(1,(a.x*b.x+a.z*b.z)/(la*lb)));kap0[i]=Math.sign(cr)*Math.acos(dot)/(4*ds);}   // heading change per metre on the ground plane (slopes must not read as bends)
   for(let i=0;i<M;i++){let v=0;for(let k=-3;k<=3;k++)v+=kap0[wrapI(i+k)];kap[i]=v/7;}
-  const GRIP=GP_GRIP*(gpPace()==="gentle"?1.22:1);   // Easy: more grip (was 1.15) - a kid on touch makes every corner at 275 mph
+  const GRIP=GP_GRIP*(gpPace()==="gentle"?1.22:1)*(C.boat?GP_BOAT.grip:1);   // Easy: more grip (was 1.15) - a kid on touch makes every corner at 275 mph
   let bankF=gpBankF(C,M,ds);if(GP_C3.on&&GP_C3.tight&&!(GPN&&GPN.race)){const TG=GP_C3.tight,f=bankF||new Float32Array(M).fill(1);for(let i=0;i<M;i++){const r=1/Math.max(1e-4,Math.abs(kap[i]));f[i]*=1+TG.k*Math.max(0,Math.min(1,(TG.r0-r)/(TG.r0-15)));}bankF=f;}   // job 1216-1532: tight-corner gripconst vLim=new Float32Array(M),vProf=new Float32Array(M);for(let i=0;i<M;i++)vLim[i]=Math.min(70*GP_A2.vk,Math.sqrt(GRIP*(bankF?bankF[i]:1)/Math.max(1e-4,Math.abs(kap[i]))));
-  for(let i=0;i<M;i++)vProf[i]=vLim[i];for(let pass=0;pass<2;pass++)for(let j=2*M-1;j>=0;j--){const i=wrapI(j),nx=wrapI(j+1);vProf[i]=Math.min(vProf[i],Math.sqrt(vProf[nx]*vProf[nx]+2*22*GP_A2.brk*ds));}   // brake early enough (22 x brk units/s²) for the corner ahead
+  for(let i=0;i<M;i++)vProf[i]=vLim[i];for(let pass=0;pass<2;pass++)for(let j=2*M-1;j>=0;j--){const i=wrapI(j),nx=wrapI(j+1);vProf[i]=Math.min(vProf[i],Math.sqrt(vProf[nx]*vProf[nx]+2*22*GP_A2.brk*(C.boat?GP_BOAT.brk:1)*ds));}   // brake early enough (22 x brk units/s²) for the corner ahead
   const blur=(src,r)=>{const o=new Float32Array(M);for(let i=0;i<M;i++){let v=0;for(let k=-r;k<=r;k++)v+=src[wrapI(i+k)];o[i]=v/(2*r+1);}return o;};
   const kn=blur(kap,Math.round(10/ds)),kw=blur(kap,Math.round(50/ds));
   const lineX=new Float32Array(M);for(let i=0;i<M;i++)lineX[i]=Math.max(-0.7,Math.min(0.7,-0.75*kn[i]*30+0.8*kw[i]*30));   // outside on the way in, inside at the apex, outside on the way out
@@ -9295,13 +9307,13 @@ function gpBuild(C){
   if(CH)racers.forEach((r,i)=>{if(r.player)return;if(i===1){r.n="Golden Runner";r.runner=1;r.netPaint=GP_CHASE.gold;}else{r.n=GP_CHASE.crew[(i-2)%4];r.chaser=1;}});
   const pics=story?{}:(window._gpPics||{});   // the storybook look keeps the drawn 3D cars (the ink filter buries a photo)
   const glbs=story?{}:(window._gpGlb||{});   // real 3D models (GLB) win over the photo sprites when they loaded
-  const pace=gpPaceMul();const karts=racers.map((r,i)=>{const m=(GP_GLB[r.car.id]&&glbs[r.car.id])?gpBuildGlbCar(T,r.car,glbs[r.car.id],r.netPaint||gpGlbPaintFor(r.car,r.player),shared):(GP_PICS[r.car.id]&&pics[r.car.id])?gpBuildPicCar(T,r.car,pics[r.car.id],shared):r.car.type==="bike"?gpBuildBikeDrawn(T,r.car,r.css,shared):gpBuildCar(T,r.car,r.css,shared);scene.add(m.g);gpNameLivery(T,m,r.livery,r.netPaint||(r.player?gpGlbPaintFor(r.car,true):r.css),shared);const st=gpStats(NET?GPN_STD:r.car);st.max*=pace;st.accel*=0.75;if(r.player&&gpMode()==="race"){const U=gpUpState();if(!NET){st.max*=1+0.02*U.speed;st.accel*=1+0.06*U.launch;}gpUpFit(T,m,true,shared);}   // online: everyone races on the car's own numbers, upgrades are looks only
+  const pace=gpPaceMul();const karts=racers.map((r,i)=>{const m=C.boat?gpBuildBoat(T,r.car,r.netPaint||(r.player?gpGlbPaintFor(r.car,true):r.css),shared,r.player):(GP_GLB[r.car.id]&&glbs[r.car.id])?gpBuildGlbCar(T,r.car,glbs[r.car.id],r.netPaint||gpGlbPaintFor(r.car,r.player),shared):(GP_PICS[r.car.id]&&pics[r.car.id])?gpBuildPicCar(T,r.car,pics[r.car.id],shared):r.car.type==="bike"?gpBuildBikeDrawn(T,r.car,r.css,shared):gpBuildCar(T,r.car,r.css,shared);scene.add(m.g);if(!m.boat)gpNameLivery(T,m,r.livery,r.netPaint||(r.player?gpGlbPaintFor(r.car,true):r.css),shared);const st=gpStats(NET?GPN_STD:r.car);st.max*=pace;st.accel*=0.75;if(C.boat){st.max*=GP_BOAT.vk;st.accel*=GP_BOAT.accK;st.offF=GP_BOAT.offF;}if(r.player&&gpMode()==="race"){const U=gpUpState();if(!NET){st.max*=1+0.02*U.speed;st.accel*=1+0.06*U.launch;}if(!m.boat)gpUpFit(T,m,true,shared);}   // online: everyone races on the car's own numbers, upgrades are looks only
     return{racer:r,player:r.player,net:NET&&!r.player,netUid:r.netUid,...m,...st,t:0,x:0,px:0,speed:0,lap:0,spin:0,drift:0,off:0,hop:0,roll:0,pitch:0,steerVis:0,st1:0,steerIn:0,sv:0,dHold:0,wasBrake:false,lockT:0,gasT:0,wallT:0,knock:0,headA:0,headV:0,wallRec:0,leanT:0,liftT:0,chatter:0,yaw:null,lastSpeed:0,wheelPhase:0,wheelRadius:m.S.radR*m.g.scale.x,travel:0,skidD:0,skidLast:[new T.Vector3(),new T.Vector3()],ahead:true,started:false,pos:new T.Vector3(),draft:false,brakeOn:false,load:0,squeal:0,loss:null,lossA:0,lossCool:0,overT:0,air:false,airT:0,vy:null,y:0,ry:null,sq:0,sqV:0,hang:0,pS:null,aiSkill:(r.player?1:((GP_MOTO.pack&&gpPK().lad?gpPK().lad[0]+(i%3)*gpPK().lad[1]:0.95+(i%3)*0.025)+r.car.handle*0.006)*(gpPace()!=="gentle"?1:0.97)*(gpPK().skill||1)*(NET||r.player?1:gpRivK(C.id)))};});
   {const me0=karts.find(k=>k.player),PK=gpPK(),RK=gpRivK(C.id);if(!NET)karts.forEach(k=>{if(!k.player)k.max=Math.max(me0.max*(PK.capLo||0.9),Math.min(k.max,me0.max*(PK.cap||1.05)))*RK;});
     if(!NET&&GP_MOTO.pack)karts.forEach(k=>{if(k.player)return;k.form=1+(Math.random()-0.5)*2*(PK.form||0);k.wPer=18+Math.random()*16;k.wPh=Math.random()*Math.PI*2;k.towS=0;k.react0=0.05+Math.random()*(PK.react||0);});}   // job 1118-1540: each rival's form of the day + its own slow pace wave   // every rival's top speed sits in a tight band around the player's car (so no race is won or lost on the car draw), times the track's measured pace number
-  const rows=karts.length,pitch=8/(len/M);karts.forEach((k,i)=>{const row=NET?(k.racer.rank+(GPN.race.shift||0))%rows:(k.player?rows-1:i-1);k.t=((M-5-row*pitch)/M)%1;k.x=(row%2?0.4:-0.4)*(rows>1?1:0);k.px=k.x;});if(CH)gpChaseGrid(karts,M,pitch,len);
+  const rows=karts.length,pitch=(C.boat?GP_BOAT.pitchM:8)/(len/M);karts.forEach((k,i)=>{const row=NET?(k.racer.rank+(GPN.race.shift||0))%rows:(k.player?rows-1:i-1);k.t=((M-5-row*pitch)/M)%1;k.x=(row%2?0.4:-0.4)*(rows>1?1:0);k.px=k.x;});if(CH)gpChaseGrid(karts,M,pitch,len);
   const TR=(TH&&!story&&(gpTrafficOn()||CH||!!(TW&&TW.parked&&TW.parked.length)))?gpTrafficBuild(T,scene,window._gpTraffic,C,karts,len,karts.find(k=>k.player),shared0,{moving:gpTrafficOn()||CH,k:CH?0.6:1,parked:(TW&&TW.parked)||[]}):null;   // job 1216-1515: chase = traffic on at 60%   // traffic cars (street + coast courses, Options: traffic on)
-  if(gpMode()==="race"){const boxTex=gpCanvasTex(128,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);});
+  if(gpMode()==="race"&&!C.boat){const boxTex=gpCanvasTex(128,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);});
     const boxMat=new T.MeshBasicMaterial({map:boxTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});boxMat.userData.lin=1;const boxGeo=new T.PlaneGeometry(2.8,5.8).rotateX(-Math.PI/2);
     for(let slot=0;slot<10;slot++){const t=((M-5-slot*pitch)/M)%1,x=(slot%2?0.4:-0.4);const p=curve.getPointAt(t),tn=curve.getTangentAt(t).normalize(),nn=new T.Vector3(-tn.z,0,tn.x).normalize();p.addScaledVector(nn,x*(W-1.2));const bx=new T.Mesh(boxGeo,boxMat);bx.position.set(p.x,p.y+0.06,p.z);bx.rotation.y=Math.atan2(tn.x,tn.z);scene.add(bx);}
     const lineTex=gpCanvasTex(512,32,(x,w,h)=>{for(let i=0;i<32;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?"#15161a":"#e6e6e2";x.fillRect(i*16,j*16,16,16);}});
@@ -9336,7 +9348,7 @@ function gpBuild(C){
   // convert plain colours from sRGB to linear once (colours look right with sRGB output + tone mapping)
   const seen=new Set();scene.traverse(o=>{if(o===sky||o===fuji)return;const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);ms.forEach(m=>{if(!m||seen.has(m)||m.isShaderMaterial||m.isPointsMaterial)return;seen.add(m);if(m.userData.lin)return;m.userData.lin=1;
     if(m.color&&!(o.isInstancedMesh&&o.instanceColor)&&!m.map)m.color.convertSRGBToLinear();if(m.emissive&&!m.emissiveMap)m.emissive.convertSRGBToLinear();});});
-  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,bankF,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
+  R3={T,C,renderer,scene,camera,curve,samples,M,W,len,kerbSides,karts,me:karts.find(k=>k.player),keys:{},touchDir:0,brake:false,gas:false,drift:false,autoGas:gpAuto(),kap,vProf,vLim,bankF,lineX,corners,big,grip:GRIP,groundAt,shake:0,lossLog:[],jumpLog:[],boat:!!C.boat,t0:performance.now(),time:0,countdown:3.8,phase:"intro",cdReq:false,cdLog:[],frameN:0,goAt:0,done:false,raf:null,last:performance.now(),camPos:new T.Vector3(),msgT:0,place:5,board:[],
     sun,sky,band,glare,treeLight,sunDir,sunOff:sunDir.clone().multiplyScalar(170),envRT,smoke,dust,sparks,petals,skids,skidLife,skidFade,skN:0,dummy,setLights,setScreen,screenTxt:"",fov:60,pr:pr0,fpsT:0,fpsN:0,fps:0,lowT:0,shadowsOn:true,tmpV:new T.Vector3(),tmpV2:new T.Vector3(),tmpV3:new T.Vector3(),tmpV4:new T.Vector3(),camYaw:null,teleV:new T.Vector3(),teleShadow:new T.Vector3(),teleSprite:new T.Vector3(),UP,story,
     gates,trapT:trapI/M,trapBest:0,gear:1,tachT:0,post,mode:gpMode(),chase:CH?gpChaseNew():null,cz:C.chase?{smash:0,near:0}:null,notes,notesGot:0,notesTotal:notes.length*C.laps,song:[],lastDeg:4,songDirty:1,water,waterTex,fx:$("gp3Fx"),fxW:16,fxH:9,sk:{chain:0,mult:1,total:0,idle:0,list:[],dirty:1,clean:0,cool:0},bumpT:9,upGrip:(gpMode()==="race"&&!NET)?1+0.04*gpUpState().tyres:1,online:NET,netGo:0,cLog:null,sunTint:new T.Color(L.sun).lerp(new T.Color(1,1,1),0.35),skyTint:new T.Color(L.mid).lerp(new T.Color(L.hor),0.4),traffic:TR,tw:TW,roofH:(TW&&TW.roofH)||null,megaTex,splash:TH==="coast"?gpParticles(T,scene,140,0.9,false,0.55):null};R3.bodies=R3.karts.concat(TR?TR.cars:[]);if(C.chase&&!story)R3.props=gpPropsBuild(T,scene,C,W,len,M,samples,curve,gpFx()==="off");if(R3.chase){try{R3.reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}gpChaseLights(T,karts,gpFx()!=="off");}R3.fzSky=fzSky;R3.L0=L;R3.night=NIGHT;R3.stars=stars;R3.ns=NS;R3.fill=fill;R3.skyMat=skyMat;if(!story)gpFzInit(T,renderer,phone);
   window.__gp={fz:!!R3.fz,fps:0,pr:pr0,shadows:true,playerWheelPhase:0,wheelPhase:0,playerSpeed:0,speed:0,wheelRadius:R3.me.wheelRadius,cameraFov:60,cameraOffsetFromCar:0,cameraOffset:0,cameraOffsetVector:{x:0,y:0,z:0},playerShadowWorldY:0,shadowY:0,bodyRoll:0,spriteBottomY:R3.me.pos.y,smokeCount:0,rendererCalls:0,renderCalls:0,wheelPatchDrawCalls:0,wheelPatchState:R3.me.pic?"sharp":"3d",wheelPatchVisible:false,wheelPatchFrame:R3.me.pic?R3.me.pic.frame:null,wheelPatchKind:R3.me.pic&&R3.me.pic.wheelPatch?R3.me.pic.wheelPatch.kind:"3d",phys:{slipDeg:0,steerIn:0,sv:0,drift:0,x:0,speed:0},cam:{}};gpBakeInit();gpToonInit();gpFxInit();gpCarEnvApply();
@@ -9515,7 +9527,7 @@ function gpBoxesGeo(T,L){const P=[],N=[];L.forEach(b=>{const[w,h,d,cx,cy,cz]=b,x
   fa(0,0,1,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,-1,1],[1,1,1],[-1,1,1]]);fa(0,0,-1,[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,-1,-1],[-1,1,-1],[1,1,-1]]);fa(1,0,0,[[1,-1,1],[1,-1,-1],[1,1,-1],[1,-1,1],[1,1,-1],[1,1,1]]);fa(-1,0,0,[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,-1,-1],[-1,1,1],[-1,1,-1]]);fa(0,1,0,[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,1],[1,1,-1],[-1,1,-1]]);});
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));return g;}
 /* chase framing (job 1108-0900): car low and centred, horizon near 40% from the top. Upright phones sit a little further back and higher. */
-function gpChaseRig(tall,car){const t=car&&car.type;if(t==="bike")return Object.assign({},GP_BIKE_CAM[tall?"tall":"wide"]);if(!tall&&gpIsF1(car))return Object.assign({},GP_F1.cam);   // job 1215-2231: low centred Formula chase rig (upright phones keep theirs)   // job 1118: the bike gets its own lower, closer lens so it is big and its lean reads against a level horizon
+function gpChaseRig(tall,car){const t=car&&car.type;if(typeof R3!=="undefined"&&R3&&R3.boat){const r=tall?{back:7.2,up:3.7,ahead:9,ly:1.15,fl:3.4}:{back:6.32,up:2.22,ahead:12,ly:0.04,fl:1.4};r.back+=tall?GP_BOAT.cam.tallBack:GP_BOAT.cam.back;r.up+=tall?GP_BOAT.cam.tallUp:GP_BOAT.cam.up;return r;}if(t==="bike")return Object.assign({},GP_BIKE_CAM[tall?"tall":"wide"]);if(!tall&&gpIsF1(car))return Object.assign({},GP_F1.cam);   // job 1215-2231: low centred Formula chase rig (upright phones keep theirs)   // job 1118: the bike gets its own lower, closer lens so it is big and its lean reads against a level horizon
   const h=t==="truck"?1.9:(t==="suv"?0.9:0),r=tall?{back:7.2,up:3.7,ahead:9,ly:1.15,fl:3.4}:{back:6.32,up:2.22,ahead:12,ly:0.04,fl:1.4};r.back+=h;r.up+=h*0.3;return r;}
 const GP_BIKE_CAM={tall:{back:5.6,up:2.8,ahead:9,ly:1.0,fl:2.5,fov:68},wide:{back:4.2,up:1.9,ahead:13,ly:0.45,fl:1.2}};   // tall: a longer lens than the cars' 76 deg, so the road just in front of the camera is not stretched (it looked blurry)
 /* the cockpit: roof edge + mirror, A-pillars, a carbon dash, a wheel that turns with the steering, and a digital display
@@ -9660,7 +9672,7 @@ function gpLapCross(kt,before,waiting){if(waiting||kt.traffic)return;const fwdX=
 function gpGrip(kt,kap,r,ex,spd,dt,brake){const easy=gpPace()==="gentle",sg=Math.sign(kap)||1;
   kt.squeal=kt.drift?0:Math.max(0,Math.min(1,(r-0.88)/0.2));
   const C3=gpC3(),pc=gpPace();let exP=ex;if(C3){const kn=C3.knee;exP=r<=1?0:(r<1+kn?(r-1)*(r-1)/(2*kn):r-1-kn/2);const into=Math.max(0,Math.min(1,-(kt.steerIn||0)*sg));exP*=1-(C3.follow[pc]||0)*into;}
-  kt.x+=sg*(exP*2.1+0.12*spd*Math.min(1,r))*dt;if(ex>0)kt.speed=Math.max(0,kt.speed-ex*8*dt);
+  kt.x+=sg*(exP*2.1*(R3.boat?GP_BOAT.drift:1)+0.12*spd*Math.min(1,r))*dt;if(ex>0)kt.speed=Math.max(0,kt.speed-ex*8*dt);
   if(kt.loss){const L=kt.loss;L.t+=dt*(brake?1.45:1);const u=Math.min(1,L.t/L.dur);
     const a=u<0.28?1-Math.pow(1-u/0.28,2):(u<0.45?1:0.5+0.5*Math.cos(Math.PI*(u-0.45)/0.55));   // swing out fast, hold, pivot back
     kt.lossA=L.dir*L.peak*a;kt.speed+=(L.v0*(C3?(C3.keep[pc]||0.75):(easy?0.62:0.5))-kt.speed)*Math.min(1,dt*(u<0.6?2.6:0.6));kt.x+=L.side*0.35*(1-u)*dt;
@@ -9668,7 +9680,7 @@ function gpGrip(kt,kap,r,ex,spd,dt,brake){const easy=gpPace()==="gentle",sg=Math
   const spinR=C3?(C3.spin[pc]||1.6):(easy?1.45:1.32);if(!kt.drift&&r>spinR&&kt.lossCool<=0&&spd>0.35){kt.overT+=dt;if(kt.overT>(C3?C3.overT:0.12)){const sev=Math.min(1,(r-spinR)/0.6);
       kt.loss={t:0,dur:C3?0.9+0.3*sev:(easy?1.1+0.2*sev:1.2+0.5*sev),peak:C3?Math.min(C3.peak[pc]||0.45,(easy?0.45+0.2*sev:0.6+0.3*sev)):(easy?0.45+0.2*sev:0.6+0.3*sev),dir:-sg,side:sg,v0:kt.speed,r:+r.toFixed(2)};kt.overT=0;kt.drift=0;
       const lg=R3.lossLog||(R3.lossLog=[]);lg.push({f:R3.frameN,t:+(R3.simT||0).toFixed(2),pace:easy?"easy":"normal",ratio:kt.loss.r,peakDeg:Math.round(kt.loss.peak*57.3),dur:+kt.loss.dur.toFixed(2),kmh:Math.round(kt.speed*3.6)});
-      GPA.play("spin");R3.sk.clean=0;gpChainBreak();gpMsg("Whoa, slide! Brake before the bend");}}
+      GPA.play("spin");R3.sk.clean=0;gpChainBreak();gpMsg(R3.boat?"Whoa, wide! Ease off before the bend":"Whoa, slide! Brake before the bend");}}
   else kt.overT=0;}
 /* ---------- the wall (Prince's car): he always keeps racing the way the road goes ----------
    hit angle = the steeper of "where the car is going" (sideways speed vs speed along the road) and "where its nose points".
@@ -9730,7 +9742,7 @@ const GP_RIVK_V115={kawaguchi:[1.054,0.982],hakone:[1.018,0.948],tokyo:[1.06,1.0
    Steered with moto/tools/steer.sh (20 seeded races a cell, rounds r1-r4 + the first final batch, where Easy sloppy won 47% at x0.99 and 95% at x0.97): Easy x0.98, Normal x1.055 (kawaguchi/city 1.5% less, the 7 others 0.5% more), Hard x1.076 of the v115 Normal+Hard number */
 /* job 1216-0927: every row x the new-grid factor F per track (6 showroom cars, 275 mph; was the 1118 numbers): kawaguchi 1.10 hakone 1.0 tokyo 1.07 city 0.965 accra 1.103 coast 1.032 desert 1.018 dakar 1.054 inaka 1.08 deep 1.04 */
 /* job 1216-1150: Easy and Hard re-steered per track (tune2.py, sloppy -> mean place 2.2, good -> 2.3); Normal column untouched */
-const GP_RIVK={chase:[1.01,1.02,1.015],gpcircuit:[1.00,0.99,0.96],speedway:[0.97,1.0,1.02],kawaguchi:[1.1476,1.1226,1.0983],hakone:[0.9976,1.0001,0.9689],tokyo:[1.1448,1.1481,1.1476],city:[0.9609,0.9225,0.8814],accra:[1.1612,1.2244,1.1555],coast:[1.1302,1.1139,1.1200],desert:[1.0167,1.2121,0.9416],inaka:[1.0724,1.1668,1.0773],dakar:[1.0586,1.1477,1.0732],deep:[0.9667,1.0476,0.9932]};
+const GP_RIVK={river:[1.0,1.0,0.97],chase:[1.01,1.02,1.015],gpcircuit:[1.00,0.99,0.96],speedway:[0.97,1.0,1.02],kawaguchi:[1.1476,1.1226,1.0983],hakone:[0.9976,1.0001,0.9689],tokyo:[1.1448,1.1481,1.1476],city:[0.9609,0.9225,0.8814],accra:[1.1612,1.2244,1.1555],coast:[1.1302,1.1139,1.1200],desert:[1.0167,1.2121,0.9416],inaka:[1.0724,1.1668,1.0773],dakar:[1.0586,1.1477,1.0732],deep:[0.9667,1.0476,0.9932]};
 function gpRivK(id){return gpRivK0(id)*(GP_A2.roster&&!(GPN&&GPN.race)?(GP_A2.rivK[gpPace()]||1):1);}
 function gpRivK0(id){const p=gpPace();if(!GP_MOTO.pack){const k=GP_RIVK_V115[id];return k?k[p==="gentle"?0:1]:1;}const k=GP_RIVK[id];return k?k[p==="gentle"?0:p==="hard"?2:1]:1;}
 function gpBand(kt,nj){const R=R3,me=R.me,K=gpPK(),g=((kt.lap+kt.t)-(me.lap+me.t))*R.len,d0=K.d0!=null?K.d0:15,d1=K.d1!=null?K.d1:130,u=Math.min(1,Math.max(0,(Math.abs(g)-d0)/(d1-d0))),e=u*u*(3-2*u);
@@ -10020,12 +10032,12 @@ function gpAirBurst(t){const e=$("gp3Air");if(!e)return;const ms=$("gp3Msg");if(
 /* Easy only (job 1216): AUTO BRAKE. Looks ahead like the TOO FAST cue; when the kid has left it so late that it needs more than 70% of a full
    stop to make the bend, the car brakes for him (never more than a hard stop, never steers). Brake lights + "AUTO BRAKE" cue, no sound. Off on Normal/Hard and online. */
 function gpAssist(me,dt,i){me.autoBrk=Math.max(0,(me.autoBrk||0)-dt);const R=R3,C3=gpC3(),AS=C3?C3.assist[gpPace()]:(gpPace()==="gentle"?{thr:0.7,cap:26}:null);if(!AS||(C3&&gpOpt("gpHelp","auto")==="off")||R.online||R.done||me.air||me.jet||me.loss||!R.vLim||me.speed<12)return;
-  const M=R.M,ds=R.len/M,v=me.speed,gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),n=Math.round(200/ds),full=24*GP_A2.brk;let need=0;
+  const M=R.M,ds=R.len/M,v=me.speed,gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),n=Math.round(200/ds),full=24*gpBrk();let need=0;
   for(let k=3;k<n;k+=2){const vl=R.vLim[(i+k)%M]*gk;if(vl<v*0.96){const d=k*ds,a=(v*v-vl*vl)/(2*Math.max(4,d-6));if(a>need)need=a;}}
-  if(need>AS.thr*full&&!(me.brakeOn&&!(me.autoBrk>0))){me.speed=Math.max(0,me.speed-Math.min(need,AS.cap*GP_A2.brk)*dt);R.abCue=AS.cue||"AUTO BRAKE";if(!(me.autoBrk>0))(R.autoBrkLog=R.autoBrkLog||[]).push(+(R.simT||0).toFixed(1));me.autoBrk=0.25;}
+  if(need>AS.thr*full&&!(me.brakeOn&&!(me.autoBrk>0))){me.speed=Math.max(0,me.speed-Math.min(need,AS.cap*gpBrk())*dt);R.abCue=AS.cue||"AUTO BRAKE";if(!(me.autoBrk>0))(R.autoBrkLog=R.autoBrkLog||[]).push(+(R.simT||0).toFixed(1));me.autoBrk=0.25;}
   if(me.autoBrk>0)me.brakeOn=true;}
 function gpWarn(me,waiting){const R=R3,M=R.M,ds=R.len/M,i=Math.floor(me.t*M)%M,v=me.speed,ce=$("gp3Cue");if(!ce)return;let on=false,dir=0;
-  if(!waiting&&!R.done&&!me.air&&!me.loss&&v>12&&R.vLim){const gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),brk=22*GP_A2.brk,n=Math.round(170*GP_A2.vk/ds);
+  if(!waiting&&!R.done&&!me.air&&!me.loss&&v>12&&R.vLim){const gk=Math.sqrt((me.gripK||1)*(R.upGrip||1)),brk=22*gpBrk(),n=Math.round(170*GP_A2.vk/ds);
     for(let k=3;k<n;k+=2){const j=(i+k)%M,vl=R.vLim[j]*gk;if(vl<v*0.93&&vl<me.max*0.8){const need=(v*v-vl*vl)/(2*brk)+12;if(k*ds<need+28){on=!me.brakeOn;dir=R.kap[j]>0?-1:1;}break;}}}
   const ab=me.autoBrk>0&&!waiting;if(ab){on=true;dir="ab";}
   if(ce.classList.contains("on")!==on)ce.classList.toggle("on",on);
@@ -10214,7 +10226,7 @@ function gpUpdate(dt,waiting){
       if(waiting)kt.speed=0;
       else if(kt.jet)gpJetSpeed(kt,dt);
       else if(kt.air)kt.speed*=1-0.015*dt;   // flying: no grip for the pedals
-      else if(brake){kt.speed=kt.speed>0.3?Math.max(0,kt.speed-(kt.drift?10:24)*GP_A2.brk*dt):Math.max(-5,kt.speed-5*dt);}
+      else if(brake){kt.speed=kt.speed>0.3?Math.max(0,kt.speed-(kt.drift?10:24)*gpBrk()*dt):Math.max(-5,kt.speed-5*dt);}
       else if(gas||kt.boostT>0||kt.speed<0){kt.gasT+=dt;const launch=(kt.speed<maxNow*0.5?Math.min(1,0.62+kt.gasT*1.5):1);   // pull builds over the first ~0.25 s instead of jumping
         kt.speed+=(maxNow-kt.speed)*Math.min(1,dt*(kt.speed<maxNow?kt.accel/10*launch*(kt.boostT>0?2.4:1)*(1+(kt.cu||0)*1.5):(offroad?1.1:2.2)));}
       else{kt.speed=Math.max(0,kt.speed-(2.5+0.06*kt.speed)*dt);if(kt.speed>maxNow)kt.speed+=(maxNow-kt.speed)*Math.min(1,dt*(offroad?1.1:2.2));}   // coasting
@@ -10230,15 +10242,15 @@ function gpUpdate(dt,waiting){
       if(kt.diveU>(R3.simT||0))tgt=Math.min(maxNow,tgt*kt.diveK);
       if(kt.errT>0){kt.errT-=dt;tgt=tgt*kt.errK;if(!kt.air){const out=(Math.sign(kap)||(kt.x>=0?1:-1));kt.x+=out*(kt.errKind==="lock"?0.55:kt.errKind==="shift"?0:0.16)*dt;}}
       kt.brakeOn=!waiting&&kt.speed>tgt+0.8;
-      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*GP_A2.brk*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1)*(kt.errT>0&&kt.errKind==="shift"?0.5:1):2.2));
+      if(waiting)kt.speed=0;else if(kt.jet)gpJetSpeed(kt,dt);else if(kt.air)kt.speed*=1-0.015*dt;else if(kt.brakeOn)kt.speed=Math.max(tgt,kt.speed-26*gpBrk()*dt);else kt.speed+=(tgt-kt.speed)*Math.min(1,dt*(kt.speed<tgt?kt.accel/10*(kt.boostT>0?(GP_RBOOST.legacy?1.8:2.4):1)*(kt.errT>0&&kt.errKind==="shift"?0.5:1):2.2));
     }
     // tyres: lateral load v²/R beyond the grip limit pushes the car to the outside of the bend and scrubs speed
     const spd=Math.abs(kt.speed)/kt.max;kt.px=kt.x;kt.spdV=spd;
     const onDirt=!!(R3.tw&&R3.tw.zoneAt&&R3.tw.zoneAt(i,"dirt"));
-    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=(R3.bankF?R3.bankF[i]:1)*R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip*(gpC3()?(GP_C3.grip[gpPace()]||1):1):1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1);
+    const aLat=kt.speed*kt.speed*Math.abs(kap),grip=(R3.bankF?R3.bankF[i]:1)*R3.grip*(offroad?0.5:1)*(onDirt?0.82*kt.dirtK:1)*(kt.drift?1.6:1)*(kt.player?R3.upGrip*(gpC3()?(GP_C3.grip[gpPace()]||1):1):1.06)*kt.gripK*(kt.player&&kt.wet?0.95:1)*(R3.boat?GP_BOAT.grip:1);
     const ratio=aLat/grip,ex=Math.min(2.5,Math.max(0,ratio-1));kt.slip=ex;kt.load=ratio;
     if(kt.lossCool>0)kt.lossCool-=dt;
-    if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*GP_A2.brk*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
+    if(kt.jetCalm>0){kt.jetCalm-=dt;kt.squeal=0;const vq=R3.vProf[(i+3)%M]*Math.sqrt((kt.gripK||1)*(R3.upGrip||1));if(kt.speed>vq)kt.speed=Math.max(vq,kt.speed-20*gpBrk()*dt);}   // the first moments after a jet landing: the car is settled and eased to what the road allows, however the thumbs are
     if(kt.air||kt.jetCalm>0){kt.squeal=0;}   // in the air the tyres carry nothing
     else if(kt.player&&!waiting)gpGrip(kt,kap,ratio,ex,spd,dt,brake);
     else{kt.x+=Math.sign(kap)*(ex*1.7+0.12*spd*Math.min(1,ratio))*dt;if(ex>0&&!waiting)kt.speed=Math.max(0,kt.speed-ex*9*dt);}
@@ -10253,7 +10265,7 @@ function gpUpdate(dt,waiting){
       // Let the suspension rebound before accepting pressure back into the same rail.
       if(kt.wallRec>0&&tgt*kt.x>0)tgt*=Math.max(0,1-kt.wallRec*3);
       if(kt.loss)tgt*=gpC3()?GP_C3.slideSteer:0.35;   // sliding: the steering only half answers until the car gathers itself
-      if(kt.jet)kt.sv=0;else if(kt.air&&!kt.wet)kt.sv*=Math.exp(-0.4*dt);else kt.sv+=(tgt-kt.sv)*(1-Math.exp(-dt*(kt.drift?3.4:(kt.wet?(kt.air?1.7:3.2):5))));kt.x+=kt.sv*dt;   // under water the car floats: the steering takes a moment longer to bite, and it still answers on the way down
+      if(kt.jet)kt.sv=0;else if(kt.air&&!kt.wet)kt.sv*=Math.exp(-0.4*dt);else kt.sv+=(tgt-kt.sv)*(1-Math.exp(-dt*(kt.drift?3.4:(kt.wet?(kt.air?1.7:3.2):(R3.boat?GP_BOAT.resp:5)))));kt.x+=kt.sv*dt;   // under water the car floats: the steering takes a moment longer to bite, and it still answers on the way down
     }
     else if(!kt.player){if(!kt.air)kt.x+=gpRivalSteer(kt,i,waiting)*dt;if(kt.bv){kt.x+=kt.bv*dt;kt.bv*=Math.exp(-5*dt);if(Math.abs(kt.bv)<0.002)kt.bv=0;}}
     if(kt.air&&!(kt.jet&&(kt.player||kt.jet.ph==="fly"))&&Math.abs(kt.x)>0.8)kt.x-=Math.sign(kt.x)*(Math.abs(kt.x)-0.8)*2.6*dt;   // flying cars ease in from the edge: a landing is always on the road, never against the wall
@@ -10426,10 +10438,10 @@ function gpUpdate(dt,waiting){
   if(R3.mode==="free"&&R3.songDirty){R3.songDirty=0;const e=$("gp3Song");if(e){const cur=R3.song.length%8,ph=R3.song.slice(R3.song.length-cur);let dots="";for(let i=0;i<8;i++)dots+='<i class="'+(i<cur?"on":"")+'" style="--c:'+(ph[i]?ph[i].c:"#fff")+'"></i>';e.innerHTML='🎵 <b>'+R3.notesGot+' / '+R3.notesTotal+'</b>'+dots;}}
   gpDrawMini($("gp3Map"),R3.C,karts);if(R3.online){gpnBoard(dt);const sp=$("gp3Spd");if(sp){const t=Math.round(gpMph(me.speed))+" mph";if(sp.textContent!==t)sp.textContent=t;}}
   // gearbox + engine sound + speedometer
-  const mph=gpMph(me.speed);let gear=1;for(let g=1;g<GP_GEARS.length;g++)if(mph>=GP_GEARS[g])gear=g+1;
-  const lo=GP_GEARS[gear-1],hi=gear<GP_GEARS.length?GP_GEARS[gear]:GP_A2.topMph+12;let rf=0.14+0.8*Math.max(0,Math.min(1,(mph-lo)/(hi-lo)));if(waiting)rf=(gas&&!R3.autoGas?0.6:0.14)+Math.random()*0.02;
-  if(gear>R3.gear&&!waiting){GPA.play("shift");if(gear>=3)gpFlame(me,0.28);}R3.gear=gear;
-  GPA.engine(rf,(waiting?0.2:(me.brakeOn?0.3:1))*(R3.mode==="free"?0.5:1),(me.drift||me.loss||(me.brakeOn&&me.speed/me.max>0.55))?1:Math.min(0.8,(me.squeal||0)*0.8),waiting);
+  const mph=gpMph(me.speed),GG=R3.boat?GP_BOAT.gears:GP_GEARS;let gear=1;for(let g=1;g<GG.length;g++)if(mph>=GG[g])gear=g+1;
+  const lo=GG[gear-1],hi=gear<GG.length?GG[gear]:(R3.boat?GP_BOAT.topMph:GP_A2.topMph)+12;let rf=0.14+0.8*Math.max(0,Math.min(1,(mph-lo)/(hi-lo)));if(waiting)rf=(gas&&!R3.autoGas?0.6:0.14)+Math.random()*0.02;
+  if(gear>R3.gear&&!waiting){GPA.play("shift");if(gear>=3&&!R3.boat)gpFlame(me,0.28);}R3.gear=gear;
+  GPA.engine(rf,(waiting?0.2:(me.brakeOn?0.3:1))*(R3.mode==="free"?0.5:1),R3.boat?0:((me.drift||me.loss||(me.brakeOn&&me.speed/me.max>0.55))?1:Math.min(0.8,(me.squeal||0)*0.8)),waiting);
   R3.tachT+=dt;if(R3.tachT>0.04){R3.tachT=0;gpTach(mph,gear,rf);}
 }
 /* edge speed lines drawn on a half-resolution overlay canvas; the 25 stroke colours are built once (no per-frame strings) */
