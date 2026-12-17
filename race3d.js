@@ -2349,6 +2349,12 @@ function gpBuildBoat(T,car,paint,shared,player){const bt=gpBoatFor(car),H=GP_BOA
    white water, span = the two bridges you pass under (rope footbridge, stone arch). All names are made up; no people. Low quality halves the clutter. ---- */
 /* job 1216-2102: the ground under the long river covers the whole loop + 350 m of land round it */
 function gpRiverGS(pts,cx,cz){let m=0;for(const q of pts)m=Math.max(m,Math.abs(q[0]-cx),Math.abs(q[1]-cz));return Math.ceil((2*m+700)/100)*100;}
+/* job 1216-2102: bridge numbers (metres, bridge-local: x across the river from the centre line, y up from the water). piers = [inner, outer] |x| of
+   every support below the deck in the water (one or two each side), deck = deck underside over the channel (stone: arch crown), under = the
+   camera roof while passing under, wd = deck width along the river */
+function gpRiverBridgeSpec(kind,bw){const K={rope:{deck:8.8,sag:1.0,under:7.4,piers:[[16.75,17.45]],wd:2.6},stone:{deck:10.0,spring:3.5,under:7.9,piers:[[16.4,19.6]],wd:9},
+  truss:{deck:8.2,under:8.0,piers:[[16.05,18.15],[19.1,20.3]],wd:9},beam:{deck:8.0,under:7.5,piers:[[16.35,17.25],[19.35,20.25]],wd:11},rail:{deck:9.2,under:8.8,piers:[[16.44,17.46],[19.44,20.46]],wd:5}}[kind];
+  const o=Object.assign({kind,bw},K);o.minClear=kind==="rope"?K.deck-K.sag-0.07:kind==="stone"?K.spring+(K.deck-K.spring)*Math.sqrt(Math.max(0,1-Math.pow(14.4/K.piers[0][0],2))):kind==="beam"?K.deck-0.2:K.deck-0.1;return o;}
 const GP_RIVER={bankK:2.8,lagoonW:26,spanW:5,lakeW:45,bed:-1.7,top:1.25,deck1:7.5,deck2:7.2,far:620,buoyEvery:40};
 function gpRiverBank(C,M,ds,W,inZ){const o=new Float32Array(M),base=W+GP_RIVER.bankK;for(let i=0;i<M;i++)o[i]=base+(inZ(i,"lagoon")?GP_RIVER.lagoonW:0)+(inZ(i,"lake")?GP_RIVER.lakeW:0)+(inZ(i,"span")?GP_RIVER.spanW:0);
   const r=Math.max(2,Math.round(20/ds));for(let p=0;p<3;p++){const q=Float32Array.from(o);for(let i=0;i<M;i++){let v=0;for(let k=-r;k<=r;k++)v+=o[((i+k)%M+M)%M];q[i]=Math.max(base,v/(2*r+1));}o.set(q);}return o;}
@@ -2492,26 +2498,70 @@ function gpRiverWorld(X){const {T,scene,C,samples,M,W,ds,nearest,groundAt,dummy,
     const wm2=new T.MeshBasicMaterial({map:wt,transparent:true,depthWrite:false,opacity:0.75});wm2.userData.lin=1;out.rapidsTex=wt;
     fr("rapids").forEach(([a,b])=>{const g=new T.BufferGeometry(),v=[],uv=[],idx=[];let d=0,n=0;for(let i=a;i<=b;i++){const k=wrapI(i),s=samples[k];if(i>a)d+=ds;const o=RB[k]-0.4;v.push(s.pos.x-s.nor.x*o,s.pos.y+0.06,s.pos.z-s.nor.z*o,s.pos.x+s.nor.x*o,s.pos.y+0.06,s.pos.z+s.nor.z*o);uv.push(0,d/18,3,d/18);if(i<b)idx.push(n*2,n*2+2,n*2+1,n*2+1,n*2+2,n*2+3);n++;}
       g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new T.Mesh(g,wm2);m.renderOrder=1;scene.add(m);});}
-  // ---------- the two bridges you pass under ----------
-  const spans=fr("span");const RH=out.roofH;
-  spans.forEach(([a,b],si)=>{const i=wrapI(Math.round((a+b)/2)),s=samples[i],bw=RB[i]+3.5,yaw=yawAt(i),g=new T.Group();g.position.copy(s.pos);g.rotation.y=yaw;scene.add(g);
-    const add=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
-    let under,half;
-    if(si===0){   // rope-and-plank footbridge: posts on the banks, a sagging plank deck, rope rails
-      const dk=GP_RIVER.deck1,wood=L(0x8a6a46),rope=L(0xc9b48a),sag=1.1,N=26;under=dk-sag;half=2;
-      [-1,1].forEach(sd=>{[-1.2,1.2].forEach(z=>add(new T.CylinderGeometry(0.22,0.26,dk+3.4,7),wood,sd*bw,(dk+3.4)/2-1,z));add(new T.BoxGeometry(3.4,0.3,3.2),wood,sd*(bw+1.2),dk-0.15,0);});
-      const pl=new T.BoxGeometry(2*bw/N+0.02,0.14,2.2);for(let k=0;k<N;k++){const t=(k+0.5)/N,x=-bw+t*2*bw,y=dk-sag*Math.sin(Math.PI*t);add(pl,wood,x,y,0,0,0,Math.cos(Math.PI*t)*sag*Math.PI/(2*bw)*1.0);}
-      [-1.1,1.1].forEach(z=>{const pts=[];for(let k=0;k<=24;k++){const t=k/24;pts.push(new T.Vector3(-bw+t*2*bw,dk+1.05-sag*0.85*Math.sin(Math.PI*t),z));}add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,0.05,5,false),rope,0,0,0);
-        const pts2=[];for(let k=0;k<=24;k++){const t=k/24;pts2.push(new T.Vector3(-bw+t*2*bw,dk-sag*Math.sin(Math.PI*t)+0.05,z));}add(new T.TubeGeometry(new T.CatmullRomCurve3(pts2),40,0.035,4,false),rope,0,0,0);});}
-    else{   // stone single-arch road bridge: abutments on the banks only, a deck with parapets and two lamps
-      const dk=GP_RIVER.deck2,stone=L(0xb8ab92),dark=L(0x8f8472),Wd=8;under=dk;half=Wd/2;
-      const sh=new T.Shape();const R=bw+6;sh.moveTo(-R,-2.5);sh.lineTo(R,-2.5);sh.lineTo(R,dk+1.4);sh.lineTo(-R,dk+1.4);sh.lineTo(-R,-2.5);
-      const hole=new T.Path();hole.moveTo(-bw,-2.5);for(let k=0;k<=24;k++){const t=k/24,ang=Math.PI*(1-t);hole.lineTo(Math.cos(ang)*bw,-2.5+Math.sin(ang)*(dk+2.5-0.25));}hole.lineTo(bw,-2.5);sh.holes.push(hole);
-      const eg=new T.ExtrudeGeometry(sh,{depth:Wd,bevelEnabled:false});eg.translate(0,0,-Wd/2);add(eg,stone,0,0,0);
-      add(new T.BoxGeometry(2*R,0.25,Wd+0.6),dark,0,dk+1.5,0);[-1,1].forEach(sd=>{add(new T.BoxGeometry(2*R,1.0,0.4),stone,0,dk+2.1,sd*(Wd/2+0.1));add(new T.CylinderGeometry(0.08,0.1,4.2,6),L(0x3a3d42),sd*bw*0.6,dk+3.7,sd*(Wd/2+0.1));});
-      const lampM=new T.MeshBasicMaterial({color:0xfff3d6});lampM.userData.lin=1;[-1,1].forEach(sd=>add(new T.SphereGeometry(0.28,10,8),lampM,sd*bw*0.6,dk+5.9,sd*(Wd/2+0.1)));
-      under=dk-0.25;}
-    const n=Math.round((half+4)/ds);for(let k=-n;k<=n;k++)RH[wrapI(i+k)]=under;});
+  // ---------- job 1216-2102: five bridges you pass under, every one standing on supports in the water ----------
+  // Pier rule (gpRiverBridgeSpec, test_gp_river.js): nothing below the deck comes nearer the centre line than 16.3 m (the player's limit is
+  // 1.22 x (W-1.2) = 14.4 m); the bank is pushed out by GP_RIVER.spanW at every span so the piers stand in open water; the deck underside is
+  // >= 6.5 m above the water across the whole channel. Static parts of one bridge are merged per material (<= 7 draws a bridge).
+  const spans=fr("span");const RH=out.roofH;out.bridges=[];
+  const KINDS=["rope","stone","truss","beam","rail"],foamRing=gpCanvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);const g=x.createRadialGradient(32,32,10,32,32,31);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(0.45,"rgba(255,255,255,.85)");g.addColorStop(0.7,"rgba(255,255,255,.35)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,w,h);},true);
+  const foamM=new T.MeshBasicMaterial({map:foamRing,transparent:true,depthWrite:false,opacity:0.8});foamM.userData.lin=1;
+  const BM={wood:L(0x7d5e3e),woodD:L(0x5c4530),rope:L(0xc9b48a),stone:L(0xb3a68d),stoneD:L(0x8a7f6c),conc:L(0xb9b6ae),concD:L(0x8f8c85),red:new T.MeshStandardMaterial({color:0x8e3a2c,roughness:0.62,metalness:0.35}),iron:new T.MeshStandardMaterial({color:0x34373c,roughness:0.55,metalness:0.5}),rail:new T.MeshStandardMaterial({color:0xa7abb2,roughness:0.35,metalness:0.8}),asph:L(0x4a4a4c),lamp:new T.MeshBasicMaterial({color:0xfff3d6})};
+  BM.lamp.userData.lin=1;
+  spans.forEach(([a,b],si)=>{const kind=KINDS[si%KINDS.length],i=wrapI(Math.round((a+b)/2)),s=samples[i],bw=RB[i],yaw=yawAt(i),SP=gpRiverBridgeSpec(kind,bw),g=new T.Group();g.position.copy(s.pos);g.rotation.y=yaw;scene.add(g);
+    const bk={},V3=(x,y,z)=>new T.Vector3(x,y,z),put2=(geo,mk,x,y,z,rx,ry,rz)=>{const m=new T.Matrix4().compose(V3(x||0,y||0,z||0),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),V3(1,1,1));const q=geo.index?geo.toNonIndexed():geo;q.applyMatrix4(m);(bk[mk]=bk[mk]||[]).push({g:q});};
+    const bx=(mk,x,y,z,sx,sy,sz,rx,ry,rz)=>put2(new T.BoxGeometry(sx,sy,sz),mk,x,y,z,rx,ry,rz),cy=(mk,x,y,z,r,h,seg,r2)=>put2(new T.CylinderGeometry(r2==null?r:r2,r,h,seg||10),mk,x,y,z);
+    const bar=(mk,p0,p1,t,t2)=>{const d=p1.clone().sub(p0),len=d.length(),geo=new T.BoxGeometry(t,t2||t,len),mm=new T.Matrix4().lookAt(p0,p1,Math.abs(d.y)/len>0.95?V3(1,0,0):V3(0,1,0));mm.setPosition(p0.clone().add(p1).multiplyScalar(0.5));const q=geo.toNonIndexed();q.applyMatrix4(mm);(bk[mk]=bk[mk]||[]).push({g:q});};
+    const cutwater=(mk,x,w,len,top)=>{const sh=new T.Shape();sh.moveTo(-w/2,-len/2);sh.lineTo(w/2,-len/2);sh.lineTo(w/2,len/2);sh.lineTo(0,len/2+w*0.7);sh.lineTo(-w/2,len/2);sh.lineTo(-w/2,-len/2-w*0.7);sh.closePath();const eg=new T.ExtrudeGeometry(sh,{depth:top+2.5,bevelEnabled:false});eg.rotateX(-Math.PI/2);eg.translate(x,-2.5,0);(bk[mk]=bk[mk]||[]).push({g:eg.toNonIndexed()});};
+    const foamAt=[];const gy=sd=>{const p=g.localToWorld(V3(sd,0,0));return groundAt(p.x,p.z)-s.pos.y;};g.updateMatrixWorld(true);
+    const ramp=(mk,sd,x0,top,wd)=>{const x1=x0+sd*34,y1=Math.max(GP_RIVER.top,gy(x1))-0.4;bar(mk,V3(x0,top-0.6,0),V3(x1,y1-0.6,0),wd,1.4);};   // approach embankment down to the land
+    const P0=SP.piers,dk=SP.deck,W2=SP.wd/2,X1=bw+6;
+    if(kind==="rope"){   // timber suspension footbridge: A-frame towers standing in the shallows, main ropes from bank anchors over the towers, hangers, sagging plank deck
+      const tx=(P0[0][0]+P0[0][1])/2,top=dk+4.4;
+      [-1,1].forEach(sd=>{const x=sd*tx;[-1,1].forEach(zs=>{bar("wood",V3(x,-1.5,zs*1.9),V3(x,top,zs*1.05),0.36);});bx("wood",x,top+0.1,0,0.5,0.4,2.7);bx("wood",x,dk-0.35,0,0.45,0.35,4.0);
+        bar("woodD",V3(x,0.4,-1.75),V3(x,dk-0.5,1.3),0.18);bar("woodD",V3(x,0.4,1.75),V3(x,dk-0.5,-1.3),0.18);bar("woodD",V3(x,dk+0.2,-1.25),V3(x,top-0.4,1.1),0.16);bar("woodD",V3(x,dk+0.2,1.25),V3(x,top-0.4,-1.1),0.16);
+        foamAt.push([x,-1.75],[x,1.75]);const ax=sd*(bw+9),ag=gy(ax);bx("woodD",ax,ag+0.6,0,0.9,1.6,3.0);bx("wood",sd*(bw+3.5),Math.max(GP_RIVER.top,gy(sd*(bw+3.5)))+(dk-GP_RIVER.top)/2-0.2,0,2.2,dk-GP_RIVER.top,2.6);   // anchors + landing tower on the bank
+        [-1.05,1.05].forEach(z=>{const pts=[V3(ax,ag+1.2,z),V3(x,top,z)];for(let k=0;k<pts.length-1;k++)bar("rope",pts[k],pts[k+1],0.07);});});
+      const N=30,sag=SP.sag;for(let k=0;k<N;k++){const t=(k+0.5)/N,x=-tx+t*2*tx,y=dk-sag*Math.sin(Math.PI*t);bx("wood",x,y,0,2*tx/N+0.03,0.14,2.3,0,0,Math.cos(Math.PI*t)*sag*Math.PI/(2*tx));}
+      [-1.05,1.05].forEach(z=>{let prev=null;for(let k=0;k<=24;k++){const t=k/24,x=-tx+t*2*tx,yc=top-(top-(dk+1.5))*Math.sin(Math.PI*t)*1.0,p=V3(x,yc,z);if(prev)bar("rope",prev,p,0.07);prev=p;
+          if(k>0&&k<24){const yd=dk-sag*Math.sin(Math.PI*t);bar("rope",V3(x,yd+0.05,z),V3(x,yc,z),0.035);}}
+        let pr=null;for(let k=0;k<=24;k++){const t=k/24,x=-tx+t*2*tx,p=V3(x,dk-sag*Math.sin(Math.PI*t)+1.05,z);if(pr)bar("rope",pr,p,0.045);pr=p;}});}
+    else if(kind==="stone"){   // old stone bridge: the main arch springs from two stone piers with cutwaters in the water; a flood arch over each bank
+      const px0=P0[0][0],px1=P0[0][1],spring=3.5,crown=SP.deck,topY=crown+1.5,R=bw+16,wd=SP.wd;
+      const sh=new T.Shape();sh.moveTo(-R,-2.5);sh.lineTo(R,-2.5);sh.lineTo(R,topY);sh.lineTo(-R,topY);sh.lineTo(-R,-2.5);
+      const hole=new T.Path();hole.moveTo(-px0,-2.5);hole.lineTo(-px0,spring);for(let k=1;k<=28;k++){const an=Math.PI*(1-k/28);hole.lineTo(Math.cos(an)*px0,spring+Math.sin(an)*(crown-spring));}hole.lineTo(px0,-2.5);hole.lineTo(-px0,-2.5);sh.holes.push(hole);
+      [-1,1].forEach(sd=>{const h2=new T.Path(),a0=px1,a1=bw+11,cx2=(a0+a1)/2,hr=(a1-a0)/2;h2.moveTo(sd*a0,-2.5);h2.lineTo(sd*a0,1.6);for(let k=1;k<=16;k++){const an=Math.PI*(1-k/16);h2.lineTo(sd*(cx2+Math.cos(an)*hr),1.6+Math.sin(an)*3.2);}h2.lineTo(sd*a1,-2.5);h2.lineTo(sd*a0,-2.5);sh.holes.push(h2);});
+      const eg=new T.ExtrudeGeometry(sh,{depth:wd,bevelEnabled:false});eg.translate(0,0,-wd/2);(bk.stone=bk.stone||[]).push({g:eg.toNonIndexed()});
+      [-1,1].forEach(sd=>{const pc=sd*(px0+px1)/2;cutwater("stoneD",pc,px1-px0,wd,spring-0.5);foamAt.push([pc,-wd/2-1.4],[pc,wd/2+1.4],[pc,0]);
+        bx("stoneD",0,topY+0.5,sd*(wd/2+0.15),2*R,1.0,0.45);ramp("stone",sd,sd*R,topY,wd);cy("iron",sd*12,topY+2.6,sd*(wd/2+0.15),0.09,4.2,6);put2(new T.SphereGeometry(0.3,10,8),"lamp",sd*12,topY+4.8,sd*(wd/2+0.15));});
+      bx("asph",0,topY+0.02,0,2*R,0.06,wd-1.2);}
+    else if(kind==="truss"){   // steel through-truss road bridge: two concrete piers with cutwaters each side, deck on girders, Warren truss over the channel, painted dull red
+      const wd=SP.wd,ud=SP.deck,dt=ud+0.9,pa=(P0[0][0]+P0[0][1])/2,pb=(P0[1][0]+P0[1][1])/2,R=bw+16,hT=6.2;
+      [-1,1].forEach(sd=>{[[pa,P0[0][1]-P0[0][0]],[pb,P0[1][1]-P0[1][0]]].forEach(([px,w])=>{cutwater("conc",sd*px,w,wd-1.4,ud-0.25);bx("concD",sd*px,ud-0.15,0,w+0.5,0.5,wd+0.4);foamAt.push([sd*px,-(wd-1.4)/2-1.2],[sd*px,(wd-1.4)/2+1.2]);});
+        bx("conc",sd*(bw+12),(ud+gy(sd*(bw+12)))/2,0,3,ud-gy(sd*(bw+12))+1,wd+1);ramp("conc",sd,sd*(bw+13),dt,wd);});
+      [-1,1].forEach(zs=>{const z=zs*(wd/2-0.2);bx("red",0,ud+0.35,z,2*(bw+13),0.9,0.45);   // girders
+        const n=8,x0=-pa,x1=pa;for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n;if(k<n){const xn=x0+(x1-x0)*(k+1)/n;bar("red",V3(x,dt,z),V3((x+xn)/2,dt+hT,z),0.32);bar("red",V3((x+xn)/2,dt+hT,z),V3(xn,dt,z),0.32);}}
+        bar("red",V3(x0+(x1-x0)/(2*n),dt+hT,z),V3(x1-(x1-x0)/(2*n),dt+hT,z),0.42,0.5);bar("red",V3(x0,dt+0.1,z),V3(x1,dt+0.1,z),0.4,0.5);
+        bx("rail",0,dt+1.0,zs*(wd/2-0.9),2*(bw+13),0.1,0.1);});
+      for(let k=0;k<8;k++){const x=-pa+2*pa*(k+0.5)/8;bx("red",x,dt+hT,0,0.25,0.25,wd-0.4);}bx("conc",0,dt-0.2,0,2*(bw+13),0.4,wd);bx("asph",0,dt+0.02,0,2*(bw+13),0.06,wd-1.4);}
+    else if(kind==="beam"){   // concrete road bridge (harbour): deck on girders over bents of two round columns + cap beam, two bents in the water each side + one on each bank
+      const wd=SP.wd,ud=SP.deck,R=bw+16;
+      [-1,1].forEach(sd=>{P0.map(q=>(q[0]+q[1])/2).concat([bw+5.5]).forEach((px,k)=>{const x=sd*px,base=k<2?-2.5:gy(x)-0.3;[-1,1].forEach(zs=>{cy("conc",x,(base+ud-0.7)/2,zs*(wd/2-1.6),0.45,ud-0.7-base,14);if(k<2)foamAt.push([x,zs*(wd/2-1.6)]);});bx("concD",x,ud-0.45,0,1.2,0.7,wd-0.6);});
+        ramp("conc",sd,sd*(bw+14),ud+1.0,wd);});
+      [-1,0,1].forEach(zz=>bx("concD",0,ud+0.05,zz*(wd/2-1.6),2*(bw+14),0.5,0.7));bx("conc",0,ud+0.6,0,2*(bw+14),0.45,wd);bx("asph",0,ud+0.84,0,2*(bw+14),0.04,wd-1.4);
+      [-1,1].forEach(zs=>{bx("rail",0,ud+1.5,zs*(wd/2-0.15),2*(bw+14),0.12,0.12);bx("rail",0,ud+1.15,zs*(wd/2-0.15),2*(bw+14),0.08,0.08);for(let k=-9;k<=9;k++)bx("concD",k*4.4,ud+1.15,zs*(wd/2-0.15),0.16,0.7,0.16);
+        [-1,1].forEach(sx=>{cy("iron",sx*13,ud+3.6,zs*(wd/2-0.15),0.08,5.6,6);bx("iron",sx*13,ud+6.35,zs*(wd/2-0.7),0.12,0.12,1.2);put2(new T.SphereGeometry(0.26,10,8),"lamp",sx*13,ud+6.2,zs*(wd/2-1.25));});});}
+    else{   // iron railway viaduct: plate girders on riveted trestle bents (two in the water each side + two on each bank), sleepers and rails
+      const wd=SP.wd,ud=SP.deck,R=bw+22;
+      [-1,1].forEach(sd=>{P0.map(q=>(q[0]+q[1])/2).concat([bw+6,bw+12]).forEach((px,k)=>{const x=sd*px,base=k<2?-2.2:gy(x)-0.2;
+          [-1,1].forEach(zs=>{bar("iron",V3(x-0.35,base,zs*(wd/2+0.9)),V3(x-0.35,ud,zs*(wd/2-0.6)),0.32);bar("iron",V3(x+0.35,base,zs*(wd/2+0.9)),V3(x+0.35,ud,zs*(wd/2-0.6)),0.32);if(k<2)foamAt.push([x,zs*(wd/2+0.8)]);});
+          const nb=Math.max(2,Math.round((ud-base)/3));for(let q=0;q<nb;q++){const y0=base+(ud-base)*q/nb,y1=base+(ud-base)*(q+1)/nb,w0=wd/2+0.9-1.5*q/nb,w1=wd/2+0.9-1.5*(q+1)/nb;bar("iron",V3(x,y0,-w0),V3(x,y1,w1),0.14);bar("iron",V3(x,y0,w0),V3(x,y1,-w1),0.14);bx("iron",x,y1,0,0.9,0.22,2*w1+0.3);}});
+        ramp("stoneD",sd,sd*R,ud+1.5,wd);});
+      [-1,1].forEach(zs=>{bx("iron",0,ud+0.7,zs*(wd/2-0.6),2*R,1.4,0.22);bx("iron",0,ud+1.45,zs*(wd/2-0.6),2*R,0.1,0.5);});
+      for(let k=-Math.floor(R/0.9);k<=Math.floor(R/0.9);k++)bx("woodD",k*0.9,ud+1.55,0,0.28,0.16,2.8);[-0.72,0.72].forEach(z=>bx("rail",0,ud+1.7,z,2*R,0.14,0.08));
+      [-1,1].forEach(zs=>{bx("rail",0,ud+2.5,zs*(wd/2+0.05),2*R,0.07,0.07);for(let k=-12;k<=12;k++)bx("iron",k*R/12,ud+2.0,zs*(wd/2+0.05),0.07,1.0,0.07);});}
+    Object.entries(bk).forEach(([mk,parts])=>{const m=new T.Mesh(gpMerge(T,parts),BM[mk]);m.castShadow=mk!=="lamp";m.receiveShadow=true;g.add(m);});
+    if(foamAt.length){const fp=foamAt.map(([x,z])=>({g:new T.PlaneGeometry(4.2,4.2).rotateX(-Math.PI/2).translate(x,0.06,z)}));const fm=new T.Mesh(gpMerge(T,fp),foamM);fm.renderOrder=1;g.add(fm);out.pierFoam=(out.pierFoam||[]).concat([fm]);}
+    const n=Math.round((SP.wd/2+4)/ds);for(let k=-n;k<=n;k++)RH[wrapI(i+k)]=SP.under;out.bridges.push({kind,i,t:i/M,under:SP.under,deck:SP.deck,bw});});
   // ---------- channel chevron boards on the outside of the tighter bends (on the bank) ----------
   {const cv=[];let last=-1e9;for(let i=0;i<M;i+=2){const k=kap[i];if(Math.abs(k)<1/105||i-last<Math.round(60/ds))continue;last=i;const sd=k>0?-1:1;const p=sidePt(i+Math.round(18/ds),sd*(RB[wrapI(i+Math.round(18/ds))]+1.4));cv.push([p.x,RY(i)+GP_RIVER.top,p.z,yawAt(i+Math.round(18/ds)),sd]);}
     const ct=gpCanvasTex(128,64,(x,w,h)=>{x.fillStyle="#1d4fa8";x.fillRect(0,0,w,h);x.fillStyle="#fff";for(let k=0;k<3;k++){const ox=14+k*38;x.beginPath();x.moveTo(ox,8);x.lineTo(ox+22,32);x.lineTo(ox,56);x.lineTo(ox+10,56);x.lineTo(ox+32,32);x.lineTo(ox+10,8);x.closePath();x.fill();}});
