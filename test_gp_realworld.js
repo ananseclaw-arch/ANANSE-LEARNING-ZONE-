@@ -148,6 +148,32 @@ group("norace",()=>{
   files.forEach(f=>{const src=noComments(fs.readFileSync(f,"utf8"));const m=src.match(/street\s*race|raceAsk|raceStart|rwRace|rwCount|\brivals?\b/i);ok(!m,"no race words/code in "+path.basename(f),m&&m[0]);});
 });
 
+group("signals",()=>{
+  // job 1220-1355: traffic lights drawn. Heads come from the sim (W.sigHeads); lamps follow RWS.sigPhase, which must agree with the traffic rule sigGreen.
+  ok(W.sigHeads.length===W.signals.length*4&&W.sigHeads.length===56,"56 signal heads (14 junctions x 4 approaches)",W.sigHeads.length);ok(!W.sigSkipped,"no head skipped",W.sigSkipped);
+  const isNS=c=>{const P=c.from.path.pts,a=P[P.length-2],b=P[P.length-1];return Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);};
+  let both=0,disagree=0,cnt=0;const g={},y={};
+  for(const N of W.signals){g[N.i]={ns:0,ew:0};y[N.i]={ns:0,ew:0};
+    for(let k=0;k<2400;k++){W.t=k*0.02;const ph=RWS.sigPhase(W,N);cnt++;
+      if(ph.ns!=="r"&&ph.ew!=="r")both++;for(const d of["ns","ew"]){if(ph[d]==="g")g[N.i][d]++;if(ph[d]==="y")y[N.i][d]++;}
+      for(const c of N.conns){if(RWS.sigGreen(W,N,c)!==(ph[isNS(c)?"ns":"ew"]!=="r"))disagree++;}}}
+  W.t=0;
+  ok(both===0,"never both directions lit non-red",both);ok(disagree===0,"lamps agree with the traffic rule (sigGreen) on every connector",disagree);
+  // 2400 samples x 0.02 s = 48 s = two cycles: 8 s green (400 samples) + 2 s amber (100) per cycle, per direction
+  const badT=W.signals.filter(N=>["ns","ew"].some(d=>Math.abs(g[N.i][d]-800)>2||Math.abs(y[N.i][d]-200)>2));ok(badT.length===0,"each direction: 8 s green + 2 s amber of every 24 s",badT.map(N=>[N.i,g[N.i],y[N.i]]));
+  const bad=[];W.sigHeads.forEach(h=>{const sp=RWS.surfaceAt(W,h.px,h.pz);if(sp==="road"||sp==="water"||sp==="deck")bad.push(["pole surface",h.node,sp]);
+    for(const L of W.lanes){if(Math.abs(L.path.pts[0][0]-h.px)>400&&Math.abs(L.path.pts[L.path.pts.length-1][0]-h.px)>400)continue;for(let s=0;s<=L.path.len;s+=1){const q=RWS.pathAt(L.path,s);if(Math.abs(q.x-h.px)<1.5&&Math.abs(q.z-h.pz)<1.5&&Math.hypot(q.x-h.px,q.z-h.pz)<1.5){bad.push(["pole near lane",h.node,L.e]);break;}}}
+    for(const C of W.conns){if(C.node!==h.node)continue;for(let s=0;s<=C.path.len;s+=0.5){const q=RWS.pathAt(C.path,s);if(Math.hypot(q.x-h.px,q.z-h.pz)<1.5){bad.push(["pole near turn path",h.node,C.id]);break;}}}
+    for(const o of W.sh.query(h.px-2,h.pz-2,h.px+2,h.pz+2,[],Math.random())){if(o.tag==="bld"&&RWS.penCircle(o,h.px,h.pz,0.3))bad.push(["pole in building",h.node]);}
+    if(RWS.surfaceAt(W,h.hx,h.hz)!=="road")bad.push(["arm head not over road",h.node,RWS.surfaceAt(W,h.hx,h.hz)]);
+    const L=W.lanes.find(L=>L.e===h.e&&L.to===h.node);if(!L)bad.push(["no approach lane",h.node,h.e]);else{const P=L.path.pts,a=P[P.length-2],b=P[P.length-1];if((Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]))!==h.ns)bad.push(["ns flag",h.node,h.e]);
+      // lenses face the approaching driver: facing vector opposite to the approach direction
+      const dl=Math.hypot(b[0]-a[0],b[1]-a[1]);if(((b[0]-a[0])*h.fx+(b[1]-a[1])*h.fz)/dl>-0.9)bad.push(["lens facing",h.node,h.e]);
+      // far side: the head is past the node for that driver
+      if(((h.hx-W.nodes[h.node].x)*(b[0]-a[0])+(h.hz-W.nodes[h.node].z)*(b[1]-a[1]))/dl<5)bad.push(["not far side",h.node,h.e]);}});
+  ok(bad.length===0,"poles on the sidewalk >= 1.5 m from every lane/turn path, heads over the road facing their approach",bad.slice(0,6));
+});
+
 group("districts",()=>{
   const dir=path.join(__dirname,"assets/realworld");
   M.districts.forEach(D=>{const f=path.join(dir,D.file);if(!fs.existsSync(f)){ok(false,"district file exists: "+D.file);return;}const src=noComments(fs.readFileSync(f,"utf8"));ok(src.includes('id:"'+D.id+'"'),"district file registers its id: "+D.id);ok(!/Math\.random/.test(src),"no Math.random in "+D.file);ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(src),"no network calls in "+D.file);});

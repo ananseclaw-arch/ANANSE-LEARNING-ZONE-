@@ -104,6 +104,15 @@ function world(M,opt){opt=opt||{};
   for(let i=0;i<260;i++){const x=W.park[0]+8+fr()*(W.park[2]-W.park[0]-16),z=W.park[1]+8+fr()*(W.park[3]-W.park[1]-16);if(Math.abs(x)<16||inWaterXZ(W,x,z)||lakeD(W,x,z)<14||Math.hypot(x+60,z+560)<14||Math.hypot(x-200,z+800)<16)continue;if(blockedAt(W,x,z,2))continue;W.furn.push({k:"tree",x,z,yaw:fr()*6.28,d:"park",s:0.9+fr()*0.9});addCirc(x,z,0.5,"tree");}
   // ring-side tree line (outside the ring, visual edge of the world) - no colliders needed (behind the wall)
   for(let i=0;i<420;i++){const t=fr();let x,z;if(t<0.5){x=-1650+fr()*3300;z=(fr()<0.5?-1:1)*(1240+fr()*120);}else{z=-1250+fr()*2500;x=(fr()<0.5?-1:1)*(1560+fr()*120);}if(z>W.river[1]-10&&z<W.river[3]+10)continue;W.furn.push({k:"tree",x,z,yaw:fr()*6.28,d:"ringroad",s:1.2+fr()*0.8,far:1});}
+  // traffic-light heads (job 1220-1355): one per approach, far side of the junction (visible while waiting at the line), pole on the far-right sidewalk
+  // corner, mast arm over the approach's lanes. Built after the furniture so its random stream is untouched. Colliders like the street lamps.
+  W.sigHeads=[];W.sigSkipped=0;W.signals.forEach(N=>{N.edges.forEach(ei=>{const E=W.edges[ei],d=dirAt(E,N.i),r=[d[1],-d[0]];
+    let O=E;for(const oj of N.edges){const q=dirAt(W.edges[oj],N.i);if(d[0]*q[0]+d[1]*q[1]<-0.9){O=W.edges[oj];break;}}
+    const back=sb[N.i+":"+O.i]+0.5,px=N.x-d[0]*back+r[0]*(O.hw+0.9),pz=N.z-d[1]*back+r[1]*(O.hw+0.9),arm=E.cls==="art"?3.7:1.85;
+    if(inWaterXZ(W,px,pz)||blockedAt(W,px,pz,0.3)){W.sigSkipped++;return;}
+    const se=sb[N.i+":"+E.i]+0.3;
+    W.sigHeads.push({node:N.i,e:E.i,ns:Math.abs(d[1])>Math.abs(d[0]),px,pz,hx:N.x-d[0]*back+r[0]*arm,hz:N.z-d[1]*back+r[1]*arm,fx:d[0],fz:d[1],rx:r[0],rz:r[1],
+      stop:{x:N.x+d[0]*se,z:N.z+d[1]*se,hw:E.hw,med:E.med}});addCirc(px,pz,0.22,"pole");});});
   W.sideH=new Hash(64);W.side.forEach(S=>{S.path.pts.forEach(p=>W.sideH.add(S,p[0],p[1],p[0],p[1]));});
   W.rpois=M.pois;
   return W;}
@@ -200,6 +209,7 @@ function chooseConn(TR,W,L){const outs=L.outs.filter(c=>c.to.cls!=="hwy"||TR.hwy
   const w=pool.map(c=>c.turn==="s"?(L.cls==="hwy"?12:3):1);let s=w.reduce((a,b)=>a+b,0),u=TR.r()*s;for(let i=0;i<pool.length;i++){u-=w[i];if(u<=0)return pool[i];}return pool[pool.length-1];}
 function tPose(c){const P=c.piece.path,p=pathAt(P,c.s);c.yaw=Math.atan2(p.dx,p.dz);c.x=p.x-p.dz*(c.off||0);c.z=p.z+p.dx*(c.off||0);c.lx=p.x;c.lz=p.z;}
 function tEnter(c,piece,s){if(c.piece){const a=c.piece.cars,i=a.indexOf(c);if(i>=0)a.splice(i,1);}c.piece=piece;c.s=s;piece.cars.push(c);}
+function sigPhase(W,N){const ph=((W.t+N.sig.off)%24);return{ns:ph<8?"g":ph<10?"y":"r",ew:(ph>=12&&ph<20)?"g":(ph>=20&&ph<22)?"y":"r"};}   // lamps only: amber = last 2 s of sigGreen's go window
 function sigGreen(W,N,conn){if(!N.sig)return true;const ph=((W.t+N.sig.off)%24);const L=conn.from,P=L.path.pts,a=P[P.length-2],b=P[P.length-1];const ns=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);
   return ns?ph<10:(ph>=12&&ph<22);}
 function canReserve(W,c,conn){const N=W.nodes[conn.node];if(!sigGreen(W,N,conn))return false;
@@ -332,6 +342,6 @@ function districtAt(M,x,z){for(const D of M.districts)for(const r of D.rects)if(
 
 const RWS={v:1,MPH,LANE,rng,mph,ms,clamp,angWrap,RW_CARS,RW_CAR_ORDER,T_TYPES,makePath,pathAt,offsetPts,cutPath,dSeg,Hash,world,heightAt,surfaceAt,nearestEdge,onRingDeck,inWater:inWaterXZ,blockedAt,
   penCircle,pushOut,collide,circlesOf,newCar,carStep,steerLock,gripG,nearestLanePoint,trafficInit,trafficStep,trafficSpawn,trafficClear,carVsTraffic,boxDist,
-  pedInit,pedStep,newWalker,walkerStep,ringLoop,ringProject,route,reachable,districtAt};
+  pedInit,pedStep,newWalker,walkerStep,ringLoop,ringProject,sigPhase,sigGreen,route,reachable,districtAt};
 G.RWS=RWS;if(typeof module!=="undefined")module.exports=RWS;
 })(typeof window!=="undefined"?window:globalThis);
