@@ -5,7 +5,7 @@ const fs=require("fs"),src=fs.readFileSync(__dirname+"/race3d.js","utf8"),base=J
 const pick=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("missing "+a);return src.slice(i,j);};
 let bad=0;const t=(n,c)=>{if(!c){bad++;console.log("FAIL",n);}};
 const trk=new Function("gpLaps",pick("const GP_CIRCUITS=[","const GP_GRIP=")+";return{GP_CIRCUITS,GP_MEGA};")(()=>2);
-const OLD=["kawaguchi","hakone","tokyo","city","accra","coast","desert","inaka","dakar","deep"],NEW=["gpcircuit","speedway","chase"];
+const OLD=["kawaguchi","hakone","tokyo","city","accra","coast","desert","inaka","dakar","deep"],NEW=["gpcircuit","speedway","chase","frost"];
 const walk=segs=>{let x=0,z=0,h=0;for(const s of segs){if(s[0]==="S"){x+=Math.sin(h)*s[1];z-=Math.cos(h)*s[1];}else{const R=s[1],a=s[2]*Math.PI/180,sg=s[0]==="R"?1:-1;x+=R*sg*(Math.cos(h)-Math.cos(h+sg*a));z-=R*sg*(Math.sin(h+sg*a)-Math.sin(h));h+=sg*a;}}return Math.hypot(x,z);};
 const opt=s=>s.find(v=>v&&typeof v==="object")||{};
 for(const c of trk.GP_CIRCUITS){t(c.id+" closes < 0.5 m ("+walk(c.segs).toFixed(3)+")",walk(c.segs)<0.5);}

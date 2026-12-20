@@ -26,7 +26,7 @@ t("no real brands in boat / river names",names.every(n=>!BRAND.test(n)));
 const GB=new Function(pick("const GP_BOAT=","function gpBrk(")+";return GP_BOAT;")();
 t("no spin-outs on Easy/Normal",GB.spin.gentle>=9&&GB.spin.normal>=9);t("boat top below a car",GB.vk<1&&GB.topMph<275);t("wave hop is visual only",!/\.air\s*=\s*true/.test(pick("function gpBoatHop(","function gpBoatPose(")));
 // picker + online
-t("river first in the picker",/const first=\["river",/.test(src));t("tag NEW · BOATS",/river:\["NEW · BOATS"/.test(src));
+t("river first in the picker (job 1219-1955: after the newer Frostline Pass)",/const first=\[("frost",)?"river",/.test(src));t("tag NEW · BOATS",/river:\["NEW · BOATS"/.test(src));
 t("online host list hides noOnline tracks",/filter\(i=>!GP_CIRCUITS\[i\]\.noOnline\)/.test(src));
 t("boats only when C.boat",/const m=C\.boat\?gpBuildBoat\(/.test(src));
 // job 1216-2102: five bridges on supports in the water, nothing inside the channel, deck high enough to pass under
