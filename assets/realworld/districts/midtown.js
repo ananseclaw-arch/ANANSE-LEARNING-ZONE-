@@ -1,7 +1,7 @@
-/* districts/midtown.js - "Old Market" (job 1220-1212): shop fronts with striped awnings + name boards (the made-up GP_SHOPS names, already
+/* districts/midtown.js - "Lantern Quarter" (job 1220-1212): shop fronts with striped awnings + name boards (the made-up GP_SHOPS names, already
    checked against real chains), roof water tanks, and Grand Fable Stadium (a bowl, no team names). One text atlas = one draw for every board. */
-RW.registerDistrict({id:"midtown",name:"Old Market",*build(K){const c=K.col,vc=K.mt.vc;
-  const D=K.M.districts.find(d=>d.id==="midtown");const shops=(typeof GP_SHOPS!=="undefined"?GP_SHOPS:["Papaya Mart","Star Scoop","Zuzu Toys","Baobab Bakery"]).concat(["Old Market Hall","Kora Corner Cafe"]);
+RW.registerDistrict({id:"midtown",name:"Lantern Quarter",*build(K){const c=K.col,vc=K.mt.vc;
+  const D=K.M.districts.find(d=>d.id==="midtown");const shops=(typeof GP_SHOPS!=="undefined"?GP_SHOPS:["Papaya Mart","Star Scoop","Zuzu Toys","Baobab Bakery"]).concat(["Lantern Hall","Kora Corner Cafe"]);
   const A=K.atlas(shops,["#1f6b4a","#8a2f2f","#2b4f8a","#6b4a7a","#a8641e","#2f6f6f"],"#ffffff",256,64);
   const aw=[c("#c8402e"),c("#2f7d5b"),c("#2f5fa8"),c("#d29a1e"),c("#7a4f9a")],stripe=c("#f4efe4");
   let k=0;

@@ -12,7 +12,7 @@ RW.registerDistrict({id:"ringroad",name:"Ring Road",*build(K){const c=K.col,vc=K
       K.seg("pole",vc,x,11,z,x+q.dz*side*2.2,11.4,z-q.dx*side*2.2,0.16,c("#6d737a"));K.box("lamp",K.mt.lampHead,x+q.dz*side*2.4,11.1,z-q.dx*side*2.4,0.4,0.15,0.25);}if(++k%40===0)yield;}
   yield;
   // overhead signs (green, made-up places) on the four straights, one per direction
-  const signs=[[-300,-1200,"Downtown  ·  Kora Avenue",0],[1500,-300,"Grand Fable Stadium",1],[300,1200,"Harbour Walk  ·  Kora Bridge",2],[-1500,300,"Lion Park  ·  Old Market",3]];
+  const signs=[[-300,-1200,"Downtown  ·  Kora Avenue",0],[1500,-300,"Grand Fable Stadium",1],[300,1200,"Harbour Walk  ·  Kora Bridge",2],[-1500,300,"Wise Lion Park  ·  Lantern Quarter",3]];
   for(const[x,z,txt]of signs){const lp=RWS.ringProject(W,x,z,null),q=RWS.pathAt(P,lp.s);const yaw=Math.atan2(q.dx,q.dz);
     for(const side of[-1,1])K.box("gan",vc,q.x-q.dz*side*14.2,0,q.z+q.dx*side*14.2,0.35,8.2,0.35,c("#9aa1a8"));
     K.box("gan",vc,q.x,7.6,q.z,14.4,0.5,0.35,c("#9aa1a8"),yaw+Math.PI/2);

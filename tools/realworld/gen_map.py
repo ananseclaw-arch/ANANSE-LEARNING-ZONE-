@@ -28,8 +28,8 @@ KORA_BRIDGE = dict(x=0, z0=745, z1=995, h=6.0, hw=11.4)
 
 DISTRICTS = [
     dict(id="downtown", name="Skyline District", rects=[[-500, -520, 500, 400]]),
-    dict(id="park", name="Lion Park", rects=[[-500, -1080, 500, -520]]),
-    dict(id="midtown", name="Old Market", rects=[[-1300, -1080, -500, 700], [500, -1080, 1300, 700], [-500, 400, 500, 700]]),
+    dict(id="park", name="Wise Lion Park", rects=[[-500, -1080, 500, -520]]),
+    dict(id="midtown", name="Lantern Quarter", rects=[[-1300, -1080, -500, 700], [500, -1080, 1300, 700], [-500, 400, 500, 700]]),
     dict(id="waterfront", name="Harbour Walk", rects=[[-1300, 700, 1300, 1080]]),
     dict(id="ringroad", name="Ring Road", rects=[[-1700, -1400, 1700, -1080], [-1700, 1080, 1700, 1400], [-1700, -1080, -1300, 1080], [1300, -1080, 1700, 1080]]),
 ]
@@ -90,7 +90,7 @@ def road_specs():
             R.append(dict(name=nm, cls="street", pts=[(-1200, z), (1000, z)]))
         else:
             R.append(dict(name=nm, cls="street", pts=[(-1200, z), (1200, z)]))
-    R.append(dict(name="Old Market Way", cls="street", pts=[(-1000, -780), (-600, -260)]))
+    R.append(dict(name="Lantern Way", cls="street", pts=[(-1000, -780), (-600, -260)]))
     return R
 
 
@@ -252,7 +252,7 @@ def pois():
     LO = 1.85  # lane centre offset for a 1-lane street; arterial lanes at 1.85 / 5.55, highway (median 1) at 2.85/6.55/10.25
     T = [
         dict(id="downtown", name="Downtown", line="Fable Tower and City Hall", x=5.55, z=-60, yaw=math.pi, kind="travel"),
-        dict(id="park", name="Lion Park", line="Trees, the lake and the Wise Lion", x=5.55, z=-470, yaw=math.pi, kind="travel"),
+        dict(id="park", name="Wise Lion Park", line="Trees, the lake and the Wise Lion", x=5.55, z=-470, yaw=math.pi, kind="travel"),
         dict(id="harbour", name="Harbour Walk", line="Boardwalk, big wheel and lighthouse", x=620, z=WF_Z + 5.55, yaw=math.pi / 2, kind="travel"),
         dict(id="bridge", name="Kora Bridge", line="Drive over the river", x=-5.55, z=740, yaw=0.0, kind="travel"),
         dict(id="ring", name="Ring Road", line="The fast loop round the city", x=-600, z=-1200 + 2.85, yaw=math.pi / 2, kind="travel"),

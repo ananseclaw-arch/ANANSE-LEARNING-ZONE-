@@ -1,6 +1,6 @@
-/* districts/park.js - "Lion Park" (job 1220-1212): paths, the bandstand, the Wise Lion statue at the gate, a lakeside boardwalk, flower beds.
+/* districts/park.js - "Wise Lion Park" (job 1220-1212): paths, the bandstand, the Wise Lion statue at the gate, a lakeside boardwalk, flower beds.
    Trees come from the shared furniture pool (rw_sim world.furn). The lake + its stone rim are drawn by the engine. */
-RW.registerDistrict({id:"park",name:"Lion Park",*build(K){const c=K.col,vc=K.mt.vc,P=K.M.park;
+RW.registerDistrict({id:"park",name:"Wise Lion Park",*build(K){const c=K.col,vc=K.mt.vc,P=K.M.park;
   // gravel paths: a loop + cross paths (flat strips just above the grass)
   const path=c("#d8cdb4"),y=0.02;
   const strip=(x0,z0,x1,z1,w)=>{const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);K.box("path",vc,(x0+x1)/2,0,(z0+z1)/2,w/2,y,L/2,path,Math.atan2(dx,dz));};
@@ -28,5 +28,5 @@ RW.registerDistrict({id:"park",name:"Lion Park",*build(K){const c=K.col,vc=K.mt.
   // park benches along the loop + gate pillars on Kora Avenue
   for(let i=0;i<20;i++){const t=i/20;const x=-380+760*t,z=i%2?-546:-1014;K.box("bench",vc,x,0,z,0.9,0.45,0.28,c("#6b4a32"));K.box("bench",vc,x,0.45,z+(i%2?-0.25:0.25),0.9,0.45,0.05,c("#6b4a32"));}
   for(const s of[-1,1]){K.box("gate",vc,s*13,0,-522,0.9,4.2,0.9,c("#9a8f7c"));K.box("gate",vc,s*13,4.2,-522,1.1,0.4,1.1,c("#c9bfae"));}
-  const gs=K.board("Lion Park",7,1.1,"#1f6b4a","#ffffff");gs.position.set(0,6.2,-521.4);K.mesh(gs);K.box("gate",vc,0,5.5,-522,12.2,0.25,0.25,c("#3d4248"));
+  const gs=K.board("Wise Lion Park",8.4,1.1,"#1f6b4a","#ffffff");gs.position.set(0,6.2,-521.4);K.mesh(gs);K.box("gate",vc,0,5.5,-522,12.2,0.25,0.25,c("#3d4248"));
   K.flush(true);}});
