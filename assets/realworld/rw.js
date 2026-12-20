@@ -194,7 +194,7 @@ function kit(S,group,D){const T=THREE,groups={};const K={T,S,group,D,low:S.lo,rn
   std(col,r,me,o){const m=new T.MeshStandardMaterial(Object.assign({color:lin(col),roughness:r==null?0.6:r,metalness:me||0},o||{}));m.userData.lin=1;if(S.env)m.envMap=S.env.texture;return m;}};
   return K;}
 
-/* ---------- traffic + rival drawing (traffic.glb, instanced per type, like the racer's gpTrafficBuild) ---------- */
+/* ---------- traffic drawing (traffic.glb, instanced per type, like the racer's gpTrafficBuild) ---------- */
 function buildTrafficDraw(S,src){const T=THREE,types={},n=S.TR.n+4;if(!src)return null;
   Object.keys(RWS.T_TYPES).forEach(type=>{const root=src.getObjectByName(type);if(!root)return;root.updateMatrixWorld(true);const paint=[],glass=[],det=[],glow=[];
     root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);const mn=(o.material&&o.material.name)||"";
@@ -335,7 +335,7 @@ function tick(S,dt,now){S.t+=dt;const W=S.W;
   if(S.frame%10===0||!S.furnAt)refreshFurniture(S,fx,fz);districtTick(S,fx,fz,dt);
   for(const id in S.dist){const d=S.dist[id];const def=RW.defs[id];if(d.group&&d.group.visible&&def&&def.tick)def.tick(d.group,S,dt);}
   poseCar(S,dt);if(S.wm){S.wm.g.visible=S.mode==="walk";if(S.mode==="walk")poseWalker(S,dt);}
-  placeTraffic(S);placePeds(S);if(S.race)RWUI.raceDraw(S);
+  placeTraffic(S);placePeds(S);
   // sun shadow follows the player
   if(S.sun.castShadow){const sx=Math.round(fx/4)*4,sz=Math.round(fz/4)*4;S.sun.position.set(sx+S.sunDir.x*300,S.sunDir.y*300,sz+S.sunDir.z*300);S.sun.target.position.set(sx,0,sz);S.sun.target.updateMatrixWorld();}
   if(S.water&&S.mt.water)S.mt.water.color.setRGB(0.058+0.01*Math.sin(S.t*0.7),0.16,0.27);
@@ -352,7 +352,6 @@ function stepDown(S){if(S.pr>1){S.pr=Math.max(1,S.pr-0.25);S.renderer.setPixelRa
 function simStep(S,dt){const W=S.W;
   if(S.mode==="drive"){const inp=S.blend>0?{steer:0,gas:0,brake:1}:readInput(S);S.lastInp=inp;
     const ev=RWS.carStep(W,S.car,inp,dt);const ev2=RWS.carVsTraffic(W,S.car,S.TR,dt);const e=Math.max(ev,ev2);
-    if(S.race)RWUI.raceBump(S,dt);
     if(e>3){S.shake=Math.min(0.4,e/60);if(S.t-(S.lastBump||-9)>0.3){S.lastBump=S.t;try{GPA.play(ev2>ev?"bonk":"bump");}catch(x){}}}
     const mph=Math.abs(S.car.v)*2.237;try{GPA.engine(S.car.rf*0.85+Math.min(1,mph/250)*0.15,inp.gas||0,S.car.latA>9?Math.min(1,(S.car.latA-9)/4):0,mph<2&&!inp.gas);}catch(x){}
     if(S.car.stuck&&!S.stuckShown){S.stuckShown=true;RWUI.stuck(S,true);}if(!S.car.stuck&&S.stuckShown&&Math.abs(S.car.v)>2){S.stuckShown=false;RWUI.stuck(S,false);}}
@@ -361,12 +360,11 @@ function simStep(S,dt){const W=S.W;
   const px=S.mode==="walk"?S.walk.x:S.car.x,pz=S.mode==="walk"?S.walk.z:S.car.z;
   RWS.trafficStep(S.TR,W,dt,{player:S.mode==="drive"?S.car:{x:S.car.x,z:S.car.z,yaw:S.car.yaw,v:0},walker:S.mode==="walk"?S.walk:null});
   RWS.pedStep(S.PD,W,dt,{car:S.mode==="drive"?S.car:null,cx:px,cz:pz});S.pedHits=S.PD.hits;S.walkerHits=S.TR.walkerHits;
-  if(S.race)RWUI.raceStep(S,dt);
   // district name chip
   const D=RWS.districtAt(S.M,px,pz);if(D.id!==S.district){S.district=D.id;RWUI.districtChip(S,D.name);}}
 
 /* ---------- actions used by the UI ---------- */
-RW.getOut=function(){if(!S||S.mode!=="drive"||Math.abs(S.car.v)*2.237>3||S.race)return false;const c=S.car,spec=RWS.RW_CARS[c.id];S.car.v=0;
+RW.getOut=function(){if(!S||S.mode!=="drive"||Math.abs(S.car.v)*2.237>3)return false;const c=S.car,spec=RWS.RW_CARS[c.id];S.car.v=0;
   const side=[Math.cos(c.yaw),-Math.sin(c.yaw)];   // the car's left; try the kerb side (right, away from traffic) first, then the left
   let best=null;for(const sg of [-1,1]){const x=c.x+side[0]*sg*(spec.w/2+1.6),z=c.z+side[1]*sg*(spec.w/2+1.6);if(!RWS.blockedAt(S.W,x,z,0.35)&&RWS.surfaceAt(S.W,x,z)!=="water"){best=[x,z];break;}}
   if(!best)best=[c.x-Math.sin(c.yaw)*(spec.len/2+0.8),c.z-Math.cos(c.yaw)*(spec.len/2+0.8)];
@@ -391,7 +389,7 @@ function hookApi(){window.__rw={get live(){return RW.live;},get fps(){return S?S
   get traffic(){return S?S.TR.cars.length:0;},get peds(){return S?S.PD.list.length:0;},get cells(){return S?{pending:S.pending||0,built:S.cellsBuilt||0,states:Object.fromEntries(Object.entries(S.dist).map(([k,v])=>[k,v.state]))}:null;},
   get errors(){return S?S.errors.slice():[];},get pedHits(){return S?S.PD.hits:0;},get pedPushes(){return S?S.PD.pushes:0;},get walkerHits(){return S?S.TR.walkerHits:0;},get stepped(){return S?(S.stepped||[]):[];},get pr(){return S?S.pr:0;},
   get model(){if(!S||!S.cm)return null;const b=new THREE.Box3().setFromObject(S.cm.body||S.cm.g);const v=new THREE.Vector3();b.getSize(v);return{id:S.cm.id,len:+v.z.toFixed(2),w:+v.x.toFixed(2),h:+v.y.toFixed(2)};},
-  get race(){return S&&S.race?RWUI.raceState(S):null;},get surface(){return S?RWS.surfaceAt(S.W,S.car.x,S.car.z):null;},get engine(){return!!(window.GPA&&GPA.eng);},get tickMs(){return S?S.tickMs:0;},get low(){return S?S.lo:null;},get furn(){return S?S.furnCount:0;},
+  get surface(){return S?RWS.surfaceAt(S.W,S.car.x,S.car.z):null;},get engine(){return!!(window.GPA&&GPA.eng);},get tickMs(){return S?S.tickMs:0;},get low(){return S?S.lo:null;},get furn(){return S?S.furnCount:0;},
   input(o){if(S)S.hook=o?Object.assign({},o):null;},walkInput(o){if(S)S.walkHook=o||null;},teleport(w){return RW.teleport(w);},pause(b){if(S)S.paused=!!b;},
   stepSim(n,dt){if(!S)return;for(let i=0;i<n;i++)simStep(S,dt||1/60);},trafficDebug(){if(!S)return[];return S.TR.cars.map(c=>{const p=RWS.pathAt(c.piece.path,c.s);return{id:c.id,type:c.type,mph:c.v*2.237,lat:Math.hypot(p.x-c.lx,p.z-c.lz)+Math.abs(c.off||0),x:c.x,z:c.z,yaw:c.yaw,len:c.len,w:c.w,hwy:c.piece.cls==="hwy",brake:c.brake};});},
   trafficMin(){if(!S)return null;return{spawn:S.TR.spawnLog.slice(-50)};},getOut(){return RW.getOut();},getIn(){return RW.getIn();},switchCar(id){return RW.switchCar(id);},S:()=>S};}

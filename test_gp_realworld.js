@@ -1,5 +1,5 @@
 // test_gp_realworld.js - job 1220-1212 Real World (open city): runs the REAL sim (assets/realworld/rw_sim.js) on the REAL map (rw_map.js).
-// usage: node test_gp_realworld.js [group ...]   groups: map drive collide traffic peds walker race districts text
+// usage: node test_gp_realworld.js [group ...]   groups: map drive collide traffic peds walker norace signals districts text
 const fs=require("fs"),path=require("path");
 const M=require("./assets/realworld/rw_map.js"),RWS=require("./assets/realworld/rw_sim.js");
 let fails=0,passes=0;const only=process.argv.slice(2);
@@ -19,9 +19,10 @@ group("map",()=>{
   // every lane has a way out (no dead-end traps for traffic)
   const dead=W.lanes.filter(L=>!L.outs.length);ok(dead.length===0,"every lane has a connector out",dead.slice(0,3).map(L=>[L.e,L.dir,L.i]));
   const travel=M.pois.filter(p=>p.kind==="travel");ok(travel.length===6,"6 fast-travel points",travel.length);
-  travel.concat(M.pois.filter(p=>p.kind==="race")).forEach(p=>{ok(RWS.surfaceAt(W,p.x,p.z)==="road","poi on a road: "+p.id,RWS.surfaceAt(W,p.x,p.z));
+  travel.forEach(p=>{ok(RWS.surfaceAt(W,p.x,p.z)==="road","poi on a road: "+p.id,RWS.surfaceAt(W,p.x,p.z));
     let md=1e9;W.statics.forEach(o=>{if(o.tag!=="bld"&&o.tag!=="lm")return;const q=RWS.penCircle(o,p.x,p.z,30);if(q){const d=30-q.d;md=Math.min(md,d);}});ok(md>=12,"poi >= 12 m from buildings/landmarks: "+p.id,md);
     const lp=RWS.nearestLanePoint(W,p.x,p.z,{yaw:p.yaw});ok(lp&&lp.d<0.3,"poi sits on a lane centre facing the lane direction (right-hand traffic): "+p.id,lp&&lp.d);});
+  ok(!M.pois.some(p=>p.kind==="race"||p.id==="arch"||/race/i.test(p.name+" "+(p.line||""))),"no Street race pin or arch in the map");
   {const lp=RWS.nearestLanePoint(W,M.spawn.x,M.spawn.z,{yaw:M.spawn.yaw});ok(lp&&lp.d<0.3,"spawn faces its lane direction",lp&&lp.d);}
   ok(M.districts.length>=5,"5 districts",M.districts.length);
   // district rects don't overlap and cover every road point
@@ -71,16 +72,17 @@ group("collide",()=>{
 });
 
 function trafficRun(secs,opt){const TR=RWS.trafficInit(W,{seed:opt.seed||1,n:opt.n||36});const dt=1/30;const pl=opt.pl||{x:M.spawn.x,z:M.spawn.z,yaw:M.spawn.yaw,v:0};W.t=0;
-  let off=0,overlap=0,city=[],hwy=[],maxOff=0;const pairs=[];
+  let off=0,overlap=0,city=[],hwy=[],maxOff=0,maxAll=0;const pairs=[];
   for(let i=0;i<secs/dt;i++){RWS.trafficStep(TR,W,dt,{player:pl,walker:opt.walker||null});
     if(opt.each)opt.each(TR,i*dt);
+    for(const c of TR.cars)maxAll=Math.max(maxAll,mph(c.v));
     if(i%3)continue;
     for(const c of TR.cars){const lp=c.piece.kind===0?c.piece:null;const P=RWS.pathAt(c.piece.path,c.s);const d=Math.hypot(P.x-c.lx,P.z-c.lz);maxOff=Math.max(maxOff,Math.abs(c.off||0));
       if(lp&&c.v>ms(15)&&c.piece.path.len-c.s>60&&c.s>30){(lp.cls==="hwy"?hwy:city).push(mph(c.v));}}
     for(let a=0;a<TR.cars.length;a++)for(let b=a+1;b<TR.cars.length;b++){const p=TR.cars[a],q=TR.cars[b];if(Math.abs(p.x-q.x)>12||Math.abs(p.z-q.z)>12)continue;
       // overlap: any of 3 points of q inside p's box
       const f=[Math.sin(q.yaw),Math.cos(q.yaw)];for(const k of [-0.45,0,0.45]){const x=q.x+f[0]*k*q.len,z=q.z+f[1]*k*q.len;if(RWS.boxDist(p.x,p.z,p.yaw,p.len/2,p.w/2,x,z)<q.w/2-0.25){overlap++;pairs.push([p.id,q.id,p.piece.id,q.piece.id,Math.round(p.x),Math.round(p.z)]);break;}}}}
-  return{TR,maxOff,overlap,pairs,city,hwy};}
+  return{TR,maxOff,overlap,pairs,city,hwy,maxAll};}
 group("traffic",()=>{
   const R=trafficRun(60,{seed:1});
   ok(R.TR.cars.length>=28,"pool fills (>= 28 of 36 cars)",R.TR.cars.length);
@@ -94,6 +96,10 @@ group("traffic",()=>{
   const H=trafficRun(60,{seed:2,pl:{x:-600,z:-1197,yaw:Math.PI/2,v:0}});const hf=H.hwy.filter(v=>v>40);ok(hf.length>30,"highway traffic exists",hf.length);ok(Math.min(...hf)>=40&&Math.max(...hf)<=68,"highway cars 50-68 mph when free (min>=40 allowing merges)",[Math.min(...hf),Math.max(...hf)]);
   const hs=hf.slice().sort((a,b)=>a-b);ok(hs[Math.floor(hs.length/2)]>=50,"highway median >= 50 mph",hs[Math.floor(hs.length/2)]);
   ok(H.overlap===0,"no overlaps on the Ring Road",[H.overlap,H.pairs.slice(0,3)]);
+  // nothing but the player is fast (job 1220-1355): every traffic car at every step
+  ok(R.maxAll<=38.5,"city traffic never above 38.5 mph (every car, every step)",R.maxAll);ok(H.maxAll<=68,"Ring Road traffic never above 68 mph (every car, every step)",H.maxAll);
+  const F=trafficRun(60,{seed:5,pl:{x:-600,z:-1197,yaw:Math.PI/2,v:ms(250)}});ok(F.maxAll<=68,"traffic never speeds up because the player is fast (player at 250 mph)",F.maxAll);
+  console.log("    traffic max mph: city",R.maxAll.toFixed(1),"ring",H.maxAll.toFixed(1),"ring with player at 250",F.maxAll.toFixed(1));
   // walker standing in a busy lane: cars stop, min gap >= 2 m, never hit
   const lane=W.lanes.find(L=>L.cls==="art"&&L.path.len>100&&Math.abs(L.path.pts[0][0])<2+5.6&&L.path.pts[0][1]<-150&&L.path.pts[0][1]>-400);
   const wp=RWS.pathAt(lane.path,lane.path.len*0.6);const wk={x:wp.x,z:wp.z};
@@ -135,13 +141,11 @@ group("walker",()=>{
   ok(TR.walkerHits===0,"traffic never overlaps the walker (120 s of crossings)",TR.walkerHits);console.log("    walker: min gap to traffic",TR.minWalkerGap.toFixed(2),"frozen events",TR.frozen,"step-back backstop",TR.walkerPush||0);
 });
 
-group("race",()=>{
-  const RC=RWS.raceInit(W,{});const dt=1/30;let left=0;const RL=RWS.ringLoop(W);
-  for(let i=0;i<400*30&&RC.phase!=="done";i++){RWS.raceStep(RC,W,dt,{});
-    for(const r of RC.rv){const sf=RWS.surfaceAt(W,r.x,r.z);if(sf!=="road"&&sf!=="deck"){left++;if(left<4)console.log("    off-road",r.name,Math.round(r.x),Math.round(r.z),sf,r.lane.toFixed(2));}}}
-  RC.rv.forEach(r=>{ok(r.done,"rival finished: "+r.name,r.s-RC.s0);ok(r.time>=110&&r.time<=200,"lap 110-200 s: "+r.name,r.time);ok(mph(r.max)>=240&&mph(r.max)<=252,"top 240-252 mph: "+r.name,mph(r.max));});
-  ok(left===0,"rivals never leave the road",left);
-  console.log("    race laps",RC.rv.map(r=>r.time.toFixed(1)).join(" / "),"s; tops",RC.rv.map(r=>mph(r.max).toFixed(0)).join("/"));
+group("norace",()=>{
+  // job 1220-1355 (Eb: "I mean cars drive at regular speeds"): no Street race, no rivals; only the player reaches 250 mph
+  ok(RWS.raceInit===undefined&&RWS.raceStep===undefined&&RWS.racePlace===undefined,"no race code in the sim",[typeof RWS.raceInit,typeof RWS.raceStep,typeof RWS.racePlace]);
+  const dir=path.join(__dirname,"assets/realworld");const files=fs.readdirSync(dir).filter(f=>f.endsWith(".js")).map(f=>path.join(dir,f)).concat(fs.readdirSync(path.join(dir,"districts")).filter(f=>f.endsWith(".js")).map(f=>path.join(dir,"districts",f)));
+  files.forEach(f=>{const src=noComments(fs.readFileSync(f,"utf8"));const m=src.match(/street\s*race|raceAsk|raceStart|rwRace|rwCount|\brivals?\b/i);ok(!m,"no race words/code in "+path.basename(f),m&&m[0]);});
 });
 
 group("districts",()=>{

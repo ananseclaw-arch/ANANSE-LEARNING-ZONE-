@@ -257,7 +257,6 @@ def pois():
         dict(id="bridge", name="Kora Bridge", line="Drive over the river", x=-5.55, z=740, yaw=0.0, kind="travel"),
         dict(id="ring", name="Ring Road", line="The fast loop round the city", x=-600, z=-1200 + 2.85, yaw=math.pi / 2, kind="travel"),
         dict(id="stadium", name="Grand Fable Stadium", line="The big round stadium", x=1201.85, z=-260, yaw=math.pi, kind="travel"),
-        dict(id="race", name="Street race", line="One lap of the Ring Road against 3 cars", x=300, z=-1200 + 6.55, yaw=math.pi / 2, kind="race"),
     ]
     L = [
         dict(id="fabletower", name="Fable Tower", x=100, z=-195, kind="landmark"),
@@ -267,7 +266,6 @@ def pois():
         dict(id="lion", name="Wise Lion", x=-60, z=-560, kind="landmark"),
         dict(id="wheel", name="Big wheel", x=420, z=757, kind="landmark"),
         dict(id="lighthouse", name="Lighthouse", x=-520, z=1010, kind="landmark"),
-        dict(id="arch", name="Race arch", x=600, z=-1200, kind="landmark"),
     ]
     for p in T + L:
         for k in ("x", "z", "yaw"):
@@ -294,8 +292,6 @@ def landmark_statics():
     for k in range(48):
         a = 2 * math.pi * k / 48
         S.append(("circ", [round(LAKE["x"] + (LAKE["rx"] + 1) * math.cos(a), 1), round(LAKE["z"] + (LAKE["rz"] + 1) * math.sin(a), 1), 8.5]))
-    # race arch legs (outside the carriageway)
-    S.append(("box", [600, -1200 - 14.5, 1.2, 1.2, 0])); S.append(("box", [600, -1200 + 14.5, 1.2, 1.2, 0]))
     return S
 
 
