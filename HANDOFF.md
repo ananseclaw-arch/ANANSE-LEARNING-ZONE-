@@ -378,7 +378,7 @@ Evidence `~/staging/gfgp-realworld-media` (RESULT.md index). Tools `~/staging/gf
 
 ### Checks (all muted WebKit, speech stubbed, one browser at a time)
 - Node: `test_gp_realworld.js` 122/122 (map, driving numbers, collisions, 10k random steps, traffic lanes/speeds/overlaps/signals/determinism, walker + pedestrians never hit, race laps 154-157 s at 250 mph, district files, banned words, no network calls); every old `test_gp_*` green; `check.py` ALL CHECKS PASSED (sw `learning-zone-v123`). `test_rebound_rescue.js` fails the same way at 0a8bdb6 (lesson test, not this job).
-- Browser: `rw_feat_wk.js` on the Tailscale preview phone 26/26 + desktop 27/27 (real taps: coach marks, Gas/steer/Brake, Get out refused at speed, walk by stick + keys, wall, Get in, 3 car swaps, map + Go there, minimap, 250 mph, Street race lap, Leave, then a normal 5-rival race); `rw_traffic_wk.js` 7/7; `rw_tour_wk.js` 11 stops x 2 devices, 0 errors; `rw_regress_wk.js` 11/11 (save gets only `rw`, after Real World two tracks race normally, the pre-Real-World build reads the save and races, LZ card works and LZ home stops RW within 1 s); `alltracks_wk.js` 15/15; guard frames gpcircuit/inaka/river/city/frost identical (max diff 0-1), tokyo within its own run-to-run noise.
+- Browser: `rw_feat_wk.js` on the Tailscale preview phone 26/26 + phone landscape 27/27 + desktop 27/27 (real taps: coach marks, Gas/steer/Brake, Get out refused at speed, walk by stick + keys, wall, Get in, 3 car swaps, map + Go there, minimap, 250 mph, Street race lap, Leave, then a normal 5-rival race); `rw_traffic_wk.js` 7/7; `rw_tour_wk.js` 11 stops x 2 devices, 0 errors; `rw_regress_wk.js` 11/11 (save gets only `rw`, after Real World two tracks race normally, the pre-Real-World build reads the save and races, LZ card works and LZ home stops RW within 1 s); `alltracks_wk.js` 15/15; guard frames gpcircuit/inaka/river/city/frost identical (max diff 0-1), tokyo within its own run-to-run noise.
 - FPS (`media/fps/FPS.md`, WebKit 1180x820 DPR 2): Low and High 60-61 fps (display cap) at all 8 stops; Low 96-142 calls / 241-282k tris, High 100-135 calls / 330-438k; 3-min Low drive slowest second 55, 2 frames > 33 ms. **No real iPad tested.**
 
 ### Open / honest gaps
@@ -387,6 +387,5 @@ Evidence `~/staging/gfgp-realworld-media` (RESULT.md index). Tools `~/staging/gf
 - Walker safety leans on backstops (step-back 77 times in a 120 s worst-case crossing test; pedestrian push 1 time in 60 s on a sidewalk at 40 mph) - nobody is ever touched, but turning cars come close.
 - "Shogun GT" (existing car) looks close to a well-known Japanese GT and "Black Star Kente" echoes Ghana's team nickname - both pre-existing game cars, flagged by the blind review, not changed here.
 - Kerbs are visual only (the car and walker stay at road height). No elevation except Kora Bridge. The SUV is a Phase 1 Blender model (hood a little lumpy).
-- Phone landscape was covered by the CSS rules but not by a separate harness run.
 
 **Status: NOT shipped.** Also carries all unshipped 1216-1219 work on this branch.
