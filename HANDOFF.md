@@ -347,3 +347,46 @@ Evidence: `~/staging/gfgp-frost-1219-media` (RESULT.md index). Tools: `~/staging
 - Hard win rate 3/10 sits at the low-middle of the band; sims are noisy (1.025/1.03 trial gave 3/8 Normal wins, final run 1/8).
 
 **Status: NOT shipped.** Branch also carries the unshipped 1216 work (cornering, GP Circuit, Speedway, City Chase + soundtrack, Palm River Rush). Preview: `http://100.67.118.60:10768/` (`~/staging/gp-visual/standalone-frost`).
+
+## Job 1220-1212 · Real World (open city) Phase 1 (STAGING, NOT shipped)
+Eb: "a whole world ... drive an SUV through a city like a regular car but up to 250 mph ... switch cars ... get out and walk around ... called Real World".
+Branch `gfgp-realworld` (from 0a8bdb6, local tag `pre-realworld-1220`), worktree `~/staging/gfgp-realworld`. App shell branch `gfgp-realworld` in `~/staging/gfgp-realworld-app` (from a10431a).
+Evidence `~/staging/gfgp-realworld-media` (RESULT.md index). Tools `~/staging/gfgp-realworld-tools` (README.md). Preview `http://100.67.118.60:10769/` (`~/staging/gp-visual/standalone-realworld`, keep-alive `preview_keepalive.sh`).
+
+### What it is
+- A new menu entry "Real World" (track picker card above "Race a friend", a showroom top-bar button, a third title button in the app). It is its own small engine, loaded only when opened: `assets/realworld/rw_sim.js` (pure sim, Node-testable), `rw_map.js` (data, generated), `rw_ui.js` (HUD/sheets/map/race UI, every word in `RW_TEXT`), `rw.js` (renderer, loop, models), `districts/*.js`.
+- race3d.js changes = 5 additive hunks from `patches/w1_entry.py` (GP_RW + gpRealWorld, the gpStop hook, the picker card, the showroom button, entry CSS). `replay.sh` rebuilds race3d.js byte-identically from `pre-realworld-1220`.
+- **Fable City**: 3.4 x 2.8 km, true scale (mph = m/s x 2.237, honest dial). Ring Road 10.1 km (3 lanes each way, concrete median, two beam bridges), 13 x 13 grid with 4 arterials (Kora Avenue, Fable Bay Boulevard, Cloudcrest Road, Lake Petal Street), the diagonal Lantern Way, Harbour Walk Drive, Kora Bridge (suspension, deck arches to +6 m). 180 nodes, 332 road edges, 647 buildings, 14 traffic signals in the sim.
+- **Districts** (`RW_MAP.districts`, one file each, loaded at 700 m / Low 450 m, built in <= 4 ms slices, hidden past 780 m, freed 20 s after 1.5 km): Skyline District (Fable Tower 320 m, City Hall + dome + fountain, clock tower), Lantern Quarter (shop fronts with the checked GP_SHOPS names in one atlas, roof tanks, Grand Fable Stadium), Wise Lion Park (lake, paths, bandstand, Wise Lion statue, gate), Harbour Walk (boardwalk, quays, Kora Bridge, big wheel turning 1 rev/90 s, lighthouse, boats, pavilions), Ring Road (median, river bridges, lights, 4 overhead signs, Street race arch).
+- **Buildings**: one merged mesh per district with a procedural facade shader (5 styles: glass, stone, brick, concrete bands, dark glass; window grid fades with distance) - the same mesh near and far, so buildings never pop in. Furniture (trees, lamps, benches, bins) = global instanced pools refreshed in a 650 m window (Low 420 m).
+- **Cars** (`RWS.RW_CARS`, NOT in GP_CARS): Baobab Trail SUV (new Blender model `assets/cars3d/suv.glb` 287 KB, `tools/cars3d/build_fleet.py` `car_suv`, chip `show/suv.webp`; `GP_GLB.suv` is only set after Real World loads), Rosso Falcon, Shogun GT, Black Star Kente. Accel a = a0 (1 - (v/1.02 top)^6): SUV 0-60 5.4 s, 250 mph after ~30 s / ~1.6 km from a Ring Road corner. Brakes 1.1 g, steering lock falls with speed, grip 1.45 g in town -> 1.05 g at speed (understeer, never spins), reverse = hold Brake at a stop (15 mph max).
+- **Traffic**: lane graph from the map (820 lanes, 1994 junction connectors with conflict sets), IDM car-following, first-come junction reservations + signals, random turns; city 25-35 mph, Ring Road 55-65 mph in the two right lanes (left lane left for the player). Side roads wait at Ring Road junctions while the player comes fast. Pools High 36 / Low 16, spawned 110-330 m away, mostly toward the player, never in view closer than 300 m (180 m on the Ring Road at speed). Drawn from traffic.glb like gpTrafficBuild, with renormalised normals (see gaps).
+- **On foot**: Get out (under 3 mph, kerb side) -> a little rigged kid in an orange racing jacket, drag stick / WASD, Run, camera drag; Get in within 4.5 m; "Bring my car here" from the map when the car is > 150 m away. Walkers (14 / 6) step aside, can't be hit (no collider + backstops).
+- **Map**: full-screen map drawn from RW_MAP, 6 places + Street race, pin card "Go there" (fade, teleport into the right lane, clears traffic within 80 m); a places row (phone shows labels only on the selected pin); heading-up minimap.
+- **Street race** (Eb's "the other cars drive the same speed" read as an optional mode): drive under the arch or pick the pin -> "Race one lap of the Ring Road against 3 cars? Start / Not now" -> 3-2-1 -> one lap (~10 km, ~2.5 min) vs Rosso Falcon, Shogun GT, Black Star Kente at up to 250 mph (rubber band +-6 %, floor 241 mph on straights). Traffic halves and keeps to the right lane during the race. Finish card, "Race again / Keep driving", saves only `P.rw.race={best,place}`. No fail state.
+- **Save**: one optional field `P.rw = {v, car, x, z, yaw, seen, race}` written only on a player action (car pick, Go there, coach marks done, leaving, race finish). Older builds ignore it (tested).
+
+### Levers
+`RWS.RW_CARS` (top, a0, grip, roll, camera), `gripG`/`steerLock` (handling), `trafficInit({n})` + spawn radii in `trafficSpawn`, `vDesired` (traffic speeds), `districtTick` LOAD/HIDE/FREE, furniture radius in `refreshFurniture`, `stepDown` (auto quality), `LOOK` (sky/sun/colours), `RW_TEXT` (all words).
+
+### Add a district (5 steps)
+1. In `tools/realworld/gen_map.py` add its roads (`road_specs`), its rects to `DISTRICTS`, reserved areas and any landmark colliders (`landmark_statics`).
+2. `python3 tools/realworld/gen_map.py --png map.png` (writes rw_map.js; buildings are placed by the lot generator).
+3. Write `assets/realworld/districts/<id>.js`: `RW.registerDistrict({id, name, *build(K){... K.box/cyl/cone/seg/board/atlas ... yield; ... K.flush(true);}, tick(group,S,dt){}})`.
+4. `node test_gp_realworld.js` (map connectivity, lanes clear of colliders, district files, banned words).
+5. `tools/build_standalone.sh <app>` and run `rw_tour_wk.js` + `rw_feat_wk.js`.
+
+### Checks (all muted WebKit, speech stubbed, one browser at a time)
+- Node: `test_gp_realworld.js` 122/122 (map, driving numbers, collisions, 10k random steps, traffic lanes/speeds/overlaps/signals/determinism, walker + pedestrians never hit, race laps 154-157 s at 250 mph, district files, banned words, no network calls); every old `test_gp_*` green; `check.py` ALL CHECKS PASSED (sw `learning-zone-v123`). `test_rebound_rescue.js` fails the same way at 0a8bdb6 (lesson test, not this job).
+- Browser: `rw_feat_wk.js` on the Tailscale preview phone 26/26 + desktop 27/27 (real taps: coach marks, Gas/steer/Brake, Get out refused at speed, walk by stick + keys, wall, Get in, 3 car swaps, map + Go there, minimap, 250 mph, Street race lap, Leave, then a normal 5-rival race); `rw_traffic_wk.js` 7/7; `rw_tour_wk.js` 11 stops x 2 devices, 0 errors; `rw_regress_wk.js` 11/11 (save gets only `rw`, after Real World two tracks race normally, the pre-Real-World build reads the save and races, LZ card works and LZ home stops RW within 1 s); `alltracks_wk.js` 15/15; guard frames gpcircuit/inaka/river/city/frost identical (max diff 0-1), tokyo within its own run-to-run noise.
+- FPS (`media/fps/FPS.md`, WebKit 1180x820 DPR 2): Low and High 60-61 fps (display cap) at all 8 stops; Low 96-142 calls / 241-282k tris, High 100-135 calls / 330-438k; 3-min Low drive slowest second 55, 2 frames > 33 ms. **No real iPad tested.**
+
+### Open / honest gaps
+- Traffic lights run in the sim (cars stop on red) but signal heads and turn indicators are not drawn; no parked cars; light props don't knock over; boats don't bob.
+- The racer's `gpMerge` divides quantised normals a second time, which is why the race tracks' traffic looks almost black. Real World renormalises after the merge; race3d.js was not touched (fixing it changes the old tracks' look - its own job).
+- Walker safety leans on backstops (step-back 77 times in a 120 s worst-case crossing test; pedestrian push 1 time in 60 s on a sidewalk at 40 mph) - nobody is ever touched, but turning cars come close.
+- "Shogun GT" (existing car) looks close to a well-known Japanese GT and "Black Star Kente" echoes Ghana's team nickname - both pre-existing game cars, flagged by the blind review, not changed here.
+- Kerbs are visual only (the car and walker stay at road height). No elevation except Kora Bridge. The SUV is a Phase 1 Blender model (hood a little lumpy).
+- Phone landscape was covered by the CSS rules but not by a separate harness run.
+
+**Status: NOT shipped.** Also carries all unshipped 1216-1219 work on this branch.
