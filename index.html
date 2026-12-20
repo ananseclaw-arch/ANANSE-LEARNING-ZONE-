@@ -6090,6 +6090,10 @@ function gpMusicCss(){if(document.getElementById("gpMusicCss"))return;const s=do
 function gpAudioUnlock(){if(window._gpAU)return;window._gpAU=true;const go=()=>{try{GPM.arm();GPM.want(typeof R3!=="undefined"&&R3?"race":"menu");}catch(e){}};const f=()=>{GPA.init();if(GPA.ctx){if(GPA.ctx.state==="running")go();else if(GPA.ctx.resume)GPA.ctx.resume().then(go,()=>{});}if(GPA.ctx&&GPA.ctx.state==="running")["pointerdown","touchend","click","keydown"].forEach(t=>document.removeEventListener(t,f,true));};["pointerdown","touchend","click","keydown"].forEach(t=>document.addEventListener(t,f,true));}
 /* ---------- one-time CSS: Horizon look (default) + storybook modifier ---------- */
 function gpCss(){if(document.getElementById("gpV4Css")){gpStoryFont();return;}const s=document.createElement("style");s.id="gpV4Css";s.textContent=`
+.rw-entry{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;margin:0 0 12px;padding:8px 16px 8px 8px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:#1b1f2a;color:#fff;cursor:pointer;font-family:inherit;text-align:left}
+.rw-entry img{width:132px;height:74px;flex:none;border-radius:11px;object-fit:cover;background:#2a3040}.rw-entry span{flex:1;min-width:0}.rw-entry b{display:block;font-size:21px;font-weight:800}
+.rw-entry small{display:block;margin-top:3px;font-size:14px;font-weight:500;color:#c9cdd8}.rw-entry i{font-style:normal;font-size:34px;line-height:1;color:#ff8c00}.rw-entry:active{transform:translateY(2px)}
+@media (max-width:420px){.rw-entry img{width:96px;height:62px}.rw-entry b{font-size:19px}.fzs2-top .rw-top{padding:0 10px}.fzs2-top h1{font-size:17px}}
 .gpn-entry{display:block;width:100%;min-height:68px;margin:0 0 10px;padding:9px 14px;border:0;border-bottom:5px solid #00a93f;border-radius:16px;background:#00ff66;color:#061a10;cursor:pointer;font-family:inherit;text-align:center}.gpn-entry b{display:block;font-size:22px;font-weight:900}.gpn-entry small{font-size:14px;font-weight:600}.gpn-entry:active{transform:translateY(3px);border-bottom-width:2px}
 .fz-pic{position:relative;display:block;width:100%;aspect-ratio:2.4;overflow:hidden;border-radius:10px;background:linear-gradient(#5f8fd0,#c9dcf0 55%,#4a5a3c 56%,#2b3524)}
 .fz-pic.hero{background:#0a0d18 var(--bg) center/cover no-repeat}
@@ -6494,6 +6498,7 @@ function gpStoryFont(){if(gpStory()&&!document.getElementById("gpFont")){const l
 
 /* ---------- menus: car select → route select → race ---------- */
 function gpStop(){
+  try{if(window.RW&&RW.live)RW.stop();}catch(e){}   // job 1220-1212: leave Real World first
   gpStopVideos();gpFzTurnStop();
   document.querySelectorAll(".fz-intro").forEach(e=>{try{const v=e.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load();}}catch(x){}e.remove();});
   if(window._gpPrev){try{window._gpPrev.r.dispose();window._gpPrev.r.forceContextLoss();}catch(e){}window._gpPrev=null;}
@@ -6655,7 +6660,8 @@ function renderCircuits(tab){
   if(GPN)gpnLeave();clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpCss();gpFzMenuCss();gpAudioUnlock();gpMusicCss();GPM.want("menu");
   tab=tab==="opts"?"opts":"tracks";window._gpTab=tab;
   const best=P&&P.race?P.race:{};
-  const tracks='<button class="gpn-entry" id="gpnEntry" onclick="renderOnline()"><b>👫 Race a friend</b><small>Each on your own device, with a private code</small></button><div class="fz-mode fz-m"><button data-m="race" class="'+(gpMode()==="race"?"on":"")+'" onclick="gpPickMode(\'race\')">🏁 Race: beat '+(GP_A2.roster?GP_A2.field:4)+' rivals</button><button data-m="free" class="'+(gpMode()==="free"?"on":"")+'" onclick="gpPickMode(\'free\')">🎵 Free drive: collect the music</button></div>'
+  const tracks='<button class="rw-entry" id="rwEntry" onclick="gpRealWorld()"><img src="assets/tracks/realworld.webp?v=1" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>Real World</b><small>Drive, walk and explore Fable City</small></span><i aria-hidden="true">›</i></button>'
+   +'<button class="gpn-entry" id="gpnEntry" onclick="renderOnline()"><b>👫 Race a friend</b><small>Each on your own device, with a private code</small></button><div class="fz-mode fz-m"><button data-m="race" class="'+(gpMode()==="race"?"on":"")+'" onclick="gpPickMode(\'race\')">🏁 Race: beat '+(GP_A2.roster?GP_A2.field:4)+' rivals</button><button data-m="free" class="'+(gpMode()==="free"?"on":"")+'" onclick="gpPickMode(\'free\')">🎵 Free drive: collect the music</button></div>'
    +'<div class="fz-tracks">'+GP_TRACK_ORDER().map(i=>gpTrackCard(GP_CIRCUITS[i],i,best)).join("")+'</div>'
    +'<div class="fz-hint">Tap a track to start · '+gpLaps()+' lap'+(gpLaps()>1?'s':'')+' · '+(GP_VIEW_NAME[gpCamMode()]||"CHASE").toLowerCase()+' cam'+' · traffic '+(gpTrafficOn()?'on':'off')+' <button class="fz-link" onclick="renderCircuits(\'opts\')">change ⚙️</button></div>';
   const opts='<div class="fz-opts">'
@@ -7601,6 +7607,17 @@ function gpSmoke(T,scene,n,tex,fog){
    Park, Osu Oxford Street shops, the Labadi beach road, trotros and orange-panel taxis, kente, Ghana flag colours);
    no Street View imagery (Google's terms forbid it as game graphics) and no real business names. */
 const GP_TRAFFIC_SRC="assets/cars3d/traffic.glb?v=2";
+/* job 1220-1212: Real World (open city). Its code lives in assets/realworld/ and is loaded only when the player opens it, so the race tracks never run it.
+   gpRealWorld() is called from a tap (picker card, showroom button, app home), which is what iOS needs to allow sound. */
+const GP_RW={v:1,dir:"assets/realworld/"};
+function gpRealWorld(){
+  if(typeof GPN!=="undefined"&&GPN)gpnLeave();clearTimers();closeOverlay();showAnanseCorner(false);gpStop();gpCss();gpFzCss();
+  GPA.init();GPM.arm();if(GPA.ctx&&GPA.ctx.state==="running")GPM.raceStart();else if(GPA.ctx&&GPA.ctx.resume)GPA.ctx.resume().then(()=>GPM.raceStart(),()=>{});
+  app.innerHTML='<div class="fadein center" id="rwLoad" data-gp style="padding-top:20vh"><div class="ananse-wrap">'+ananseSVG(100,"idle")+'</div><h2 style="color:#fff">Heading to Fable City…</h2><p class="muted" style="color:#ffd2e6">Loading Real World…</p></div>';
+  const ld=f=>new Promise((res,rej)=>{const e=document.createElement("script");e.src=GP_RW.dir+f+"?v="+GP_RW.v;e.async=false;e.onload=res;e.onerror=rej;document.head.appendChild(e);});
+  if(!window._gpRwP)window._gpRwP=loadThree().then(()=>ld("rw_sim.js")).then(()=>ld("rw_map.js")).then(()=>ld("rw_ui.js")).then(()=>ld("rw.js"));
+  window._gpRwP.then(()=>{if(!$("rwLoad"))return;try{RW.start();}catch(e){console.error(e);try{RW.stop();}catch(x){}toast("Real World hit a problem. Back to the tracks.");renderCircuits();}},
+    ()=>{window._gpRwP=null;if(!$("rwLoad"))return;toast("Real World could not load. Check the Wi-Fi and try again.");renderCircuits();});}
 const GP_TRAFFIC_DIM={sedan:{w:1.8,len:4.6,mass:0.75},hatch:{w:1.75,len:4.0,mass:0.7},taxi:{w:1.8,len:4.6,mass:0.75},ghtaxi:{w:1.8,len:4.6,mass:0.75},van:{w:1.95,len:5.0,mass:0.9},trotro:{w:2.0,len:5.6,mass:0.95},bus:{w:2.5,len:10.5,mass:1.3}};
 const GP_TRAFFIC_PAINT={sedan:["#2f5fb8","#c9ccd2","#1d1f24","#8a1c22","#e8e8e8","#4f6d3a","#b9a58a"],hatch:["#c23b2b","#f2f2f2","#2a7fd6","#f2a91c","#3b3d42"],taxi:["#f2c21b"],
   ghtaxi:["#2e6b3a","#2a4f9e","#b8b8b8","#7b1e2a","#f2f2f2"],van:["#f2f2f2","#d7dbe0","#2a4f9e"],trotro:["#f4f4f4","#f7d23e","#3a8fd6","#2e9e57","#e8e2d0"],bus:["#1f6fd1","#d83a2a","#f2b705"]};
@@ -12192,7 +12209,7 @@ function gpShowroom(){window._gpShowT0=performance.now();GPM.want("menu");gpFzTu
   const cars=gpShowCars(),sel=gpCar(),tr=gpShowTrack(),pace=gpPace(),night=gpNightOn(tr);
   const BT=gpShowBoat(),chips=cars.map(c=>'<button class="fzs2-chip'+(c.id===sel.id?' on':'')+'" role="option" aria-selected="'+(c.id===sel.id)+'" data-chip="'+c.id+'" onclick="gpPickCar(\''+c.id+'\')"><span style="background-image:url('+gpShowPicB(c.id)+')"></span><b>'+esc(BT?gpBoatFor(c).n:c.n)+'</b></button>').join("");
   app.innerHTML='<div class="fzs2" id="fzShell">'
-   +'<header class="fzs2-top"><button class="fzs2-ic" onclick="'+(P?'renderHome()':'renderProfiles()')+'" aria-label="Back">⟵</button><h1>Grand Fable <span>GP</span></h1><button class="fzs2-txt" onclick="renderCircuits(\'opts\')">Options</button></header>'
+   +'<header class="fzs2-top"><button class="fzs2-ic" onclick="'+(P?'renderHome()':'renderProfiles()')+'" aria-label="Back">⟵</button><h1>Grand Fable <span>GP</span></h1><button class="fzs2-txt rw-top" onclick="gpRealWorld()">Real World</button><button class="fzs2-txt" onclick="renderCircuits(\'opts\')">Options</button></header>'
    +(BT?'<p class="fzs2-pick" id="fzs2Pick">Pick your boat</p>':'')+'<section class="fzs2-stage" id="fzStage" style="--ph:url('+gpShowPicB(sel.id)+')"><div class="fzs2-ph" id="fzs2Ph"></div><canvas id="fzTurn" role="img" aria-label="'+(BT?'Your boat':'Your car')+' on the turntable"></canvas>'
    +'<div class="fzs2-info" id="fzs2Info"></div><button class="fzs2-nav prev" onclick="gpShowStep(-1)" aria-label="Previous car">‹</button><button class="fzs2-nav next" onclick="gpShowStep(1)" aria-label="Next car">›</button></section>'
    +'<div class="fzs2-chips" role="listbox" aria-label="'+(BT?'Boats':'Cars')+'">'+chips+'</div>'
