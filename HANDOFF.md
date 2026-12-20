@@ -319,3 +319,31 @@ Full table: media `sims/FINAL.md` (+ `BEFORE.md`, `EASY_FINISH.md`). Final balan
 - No physical iPad tested.
 
 **Status: NOT shipped.** `sw.js` not bumped, no pushes. This branch also carries the unshipped 1216-1322, 1216-1515 and 1216-1532 work; they ship together.
+
+## Job 1219-1955 · Frostline Pass: new snowy mountain track (STAGING, NOT shipped)
+Eb: "make one of the tracks in the racing game similar to this game" (reference clip in `~/staging/gfgp-astro-ref/`). Our own art only, nothing copied.
+Evidence: `~/staging/gfgp-frost-1219-media` (RESULT.md index). Tools: `~/staging/gfgp-frost-1219-tools` (patches/ f1_track f2_light f3_world (+ frost_world.js) f4_road f5_neon f7_bloom f9_ui f10_tune = every race3d.js edit, `order.txt`; `replay.sh` rebuilds race3d.js byte-identically from local tag `pre-frost-1219` = 86249ab). Design: `~/staging/design-inspo/20261219-200602/direction.md` (mock-ups failed on image quota), media `design/SOURCES.md` + `design/LOOK.md`.
+
+### What it is
+- `frost` "Frostline Pass", theme `frost`, 4.34 km, 14 bends R100-R240, 2 laps (Options 1/2/3 = 1/2/3), `W:8.5`, flags `intl noOnline noKick noJet overcast neon`, climbs to +26 m, two route jump crests (`j` 2.8 / 3.0) = the purple ramps, each with >= 150 m of straight after the lip. Zones lodge, pines, cut, cliff, arch, ridge, lake. Route in `tools/tracks/routes.json`, pinned in `segs_base.json` (`test_gp_tracks.js` NEW list).
+- Light (`overcast`): no golden hour in Realistic, cool hemisphere, no sun disc/glare, no Realistic fog clamp, neutral-cool grade; no sun shafts / Cartoon motes. Snow ground (near-white detail map, blue-grey hollows, rock on steep slopes), pale far plane, white tyre spray.
+- `gpFrostWorld` (next to gpInakaWorld): central massif + 20 far peaks in the haze (14 on Low), lumpy snow banks + slush replace the verge, rock walls (inside of cut/cliff, both sides round the arch), rock arch (inside clearance 15 m), steel guard rail with snow line on the valley side, yellow/black chevron barriers on the outside of every bend tighter than R190, yellow diamond bend signs 90 m and 45 m before each bend, orange-topped snow stakes, ~1000 snowy pines (520 on Low, no shadows) in 8 culled sectors, lodge (3 cabins, warm windows, "FROSTLINE LODGE" board), frozen lake. Circuit furniture (white rails, kerbs, flags, delineators) is stripped on this track as on Dakar/river; gantry is slate/ice blue, "FROSTLINE PASS".
+- Boost pads: `GP_PAD` {burst 1.5 s, x1.10 = the BOOST speed, 5.2 x 10 m}, `gpPadPlan(C)` (pure, rules: straight, >=150 m from start, on the road, not in a 140 m landing zone, >=120 m apart), `gpPadsBuild`, `gpPadsUpdate` (any car on the ground, player + rivals; player gets "BOOST PAD!" + GPA "boost"; BOOST charge untouched; the BOOST button still works during a pad burst). 7 pads from `C.pads`. Every other track: `gpPadPlan` = [].
+- Ramp skins: translucent ribbed purple deck + violet fins + bright lip over each jump crest (visual only, physics = the existing jump code). Road glow strips (cyan after pads, violet before ramps) on High only.
+- `neon`: hot pink boost flames (normal blending so they stay pink over snow), pink rival boost trails, pink/violet boost speed lines; Low draws 12 base lines (not 26); reduced motion = no boost lines. Glow (bloom) on this track weights saturated colour, so only the neon glows, not snow/sky (`uNeon`, 0 elsewhere = old maths).
+- Snow: one Points cloud wrapped round the camera in the shader. Flakes: High 900, auto step-down 450, Low 220, reduced motion 140 (half speed), Storybook 150. Hidden in cockpit view. Road paint: dark wet asphalt, double yellow centre, pale edges, slush; wetter/shinier on High.
+- UI: picker card first, tag `NEW · SNOW`, poster + card from the game (`poster2.js`), loading line "Heading up the mountain…". `GP_RIVK.frost = [1.0, 1.025, 1.03]`.
+
+### Checks (all muted, speech stubbed, max 2 browsers)
+- Node: test_gp_frost (new, 40+ asserts) + every old test green; check.py ALL CHECKS PASSED; index.html differs from 86249ab only by the inlined racer; sw `learning-zone-v122`.
+- Guard frames: gpcircuit, tokyo, inaka, river, city (Realistic) + gpcircuit/tokyo (Cartoon) render pixel-identical before/after (max diff 10 on 4 pixels = anti-aliasing).
+- Browser: pads_wk (driven, phone + desk) all OK; frost_route_wk phone / desk / landscape / iPad 15/15 each; alltracks_wk 15 tracks OK; saves_frost_wk 11/11 (old save untouched on load, frost adds race.frost only, live build 2f0fc63 ignores frost and races with 5 rivals); lz_frost_wk 5/5 (only errors = the LZ greeting's voice fetch blocked by CORS); snow_wk counts; preview_wk on the Tailscale link phone + desk.
+- Sims (`sims/FINAL.md`): Easy 30/30 finished, 0 spins, 0 wall hits, all wins; Normal decent mean 2.88 (1/8 wins), Normal kid 3.25 (0 spins, 0 walls); Hard good 3/10 wins; 0 rival respawns; air only at the 2 ramps; pads ~12 a race for the player, ~9.5 for each rival. Lap ~66 s on Normal (2-lap race 2.2 min). Regression gpcircuit/tokyo/river same places/times within noise.
+- FPS (`fps/FPS.md`, WebKit iPad proxy 1180x820 DPR 2): Low 75-77 median / 75 min at 8 stops, whole real-time race on Low median 75, slowest second 75; High median 75, slowest 74, never stepped down. Frame cost 1.01x GP Circuit (worst stop 1.07x). **No physical iPad tested.**
+
+### Open / honest gaps
+- No planar mirror reflections (sky sheen + glow strips instead); the cliff drop / valley terrain was cut (rail + open view instead); no tyre snow spray particles; reference-style pink ramps at dusk not done (purple only). The plan's absolute 260 calls / 300k triangle budget is not met as a number, but measured the same way Frostline equals GP Circuit (which holds 75 fps).
+- Lap is 66 s, shorter than the plan's 80-100 s guess (plenty of race at 2 laps; lengthen the route if Eb wants longer).
+- Hard win rate 3/10 sits at the low-middle of the band; sims are noisy (1.025/1.03 trial gave 3/8 Normal wins, final run 1/8).
+
+**Status: NOT shipped.** Branch also carries the unshipped 1216 work (cornering, GP Circuit, Speedway, City Chase + soundtrack, Palm River Rush). Preview: `http://100.67.118.60:10768/` (`~/staging/gp-visual/standalone-frost`).
