@@ -132,7 +132,7 @@ group("walker",()=>{
   // crossing streets among traffic for 120 s: never hit
   const TR=RWS.trafficInit(W,{seed:8,n:30});const wk2=RWS.newWalker(-5,-200,0);let hits=0;W.t=0;
   for(let i=0;i<120*30;i++){const t=i/30;const dir=Math.floor(t/7)%2?-1:1;RWS.walkerStep(W,wk2,{mx:dir,mz:0.15*Math.sin(t),run:false},1/30,{cars:TR.cars});RWS.trafficStep(TR,W,1/30,{player:{x:wk2.x+5,z:wk2.z+5,yaw:0,v:0},walker:wk2,playerObstacle:false});}
-  ok(TR.walkerHits===0,"traffic never overlaps the walker (120 s of crossings)",TR.walkerHits);console.log("    walker: min gap to traffic",TR.minWalkerGap.toFixed(2),"frozen events",TR.frozen);
+  ok(TR.walkerHits===0,"traffic never overlaps the walker (120 s of crossings)",TR.walkerHits);console.log("    walker: min gap to traffic",TR.minWalkerGap.toFixed(2),"frozen events",TR.frozen,"step-back backstop",TR.walkerPush||0);
 });
 
 group("race",()=>{

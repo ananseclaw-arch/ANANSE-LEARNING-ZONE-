@@ -261,7 +261,11 @@ function trafficStep(TR,W,dt,ctx){ctx=ctx||{};const pl=ctx.player,wk=ctx.walker;
     c.offV+=(-c.off*4-c.offV*3)*dt;c.off+=c.offV*dt;
     tPose(c);c.y=heightAt(W,c.x,c.z);}
   // stats for tests
-  if(wk)for(const c of TR.cars){const d=boxDist(c.x,c.z,c.yaw,c.len/2,c.w/2,wk.x,wk.z);TR.minWalkerGap=Math.min(TR.minWalkerGap,d);if(d<0.35)TR.walkerHits++;}
+  if(wk)for(const c of TR.cars){let d=boxDist(c.x,c.z,c.yaw,c.len/2,c.w/2,wk.x,wk.z);
+    if(d<0.42){   // backstop: a turning car's corner came close - Prince steps back (counted), nobody is ever touched
+      const s=Math.sin(c.yaw),co=Math.cos(c.yaw),dx=wk.x-c.x,dz=wk.z-c.z,lf=dx*s+dz*co,ll=dx*co-dz*s;let nx,nz;if(Math.abs(ll)-c.w/2>Math.abs(lf)-c.len/2){const sg=Math.sign(ll)||1;nx=co*sg;nz=-s*sg;}else{const sg=Math.sign(lf)||1;nx=s*sg;nz=co*sg;}
+      const k=0.45-d;const ox=wk.x,oz=wk.z;wk.x+=nx*k;wk.z+=nz*k;if(blockedAt(W,wk.x,wk.z,0.3)||inWaterXZ(W,wk.x,wk.z)){wk.x=ox;wk.z=oz;c.v=0;}TR.walkerPush=(TR.walkerPush||0)+1;d=boxDist(c.x,c.z,c.yaw,c.len/2,c.w/2,wk.x,wk.z);}
+    TR.minWalkerGap=Math.min(TR.minWalkerGap,d);if(d<0.35)TR.walkerHits++;}
   W.t+=dt;}
 function boxDist(cx,cz,yaw,hl,hw,x,z){const s=Math.sin(yaw),c=Math.cos(yaw),dx=x-cx,dz=z-cz;const lf=dx*s+dz*c,ll=dx*c-dz*s;const qx=Math.max(Math.abs(ll)-hw,0),qz=Math.max(Math.abs(lf)-hl,0);return Math.hypot(qx,qz);}
 function boxCircle(cx,cz,yaw,hl,hw,x,z,r){return boxDist(cx,cz,yaw,hl,hw,x,z)<r;}
