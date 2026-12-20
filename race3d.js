@@ -4360,7 +4360,7 @@ function gpRivalBoostTick(dt){const R=R3,B=R.boost,me=R.me,RB=gpRB(),now=R.simT|
 function gpFlameBuild(kt){if(kt.flm!==undefined)return kt.flm;kt.flm=null;const D=GP_GLB[kt.racer.car.id];if(!kt.glb||!D)return null;const T=R3.T;
   if(!R3.flameGeo){const g=new T.ConeGeometry(1,1,12,1,true);g.translate(0,0.5,0);g.rotateX(-Math.PI/2);R3.flameGeo=g;
     const mk=c=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:0.9,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});m.toneMapped=false;m.userData.lin=1;return m;};
-    R3.flameMat=R3.C.neon?[mk(0xff2d87),mk(0xffc4e4)]:[mk(0xff6a10),mk(0x66c8ff)];R3.flameGlow=new T.SpriteMaterial({map:gpSoftDot(),color:R3.C.neon?0xff4fa0:0xff8a30,transparent:true,depthWrite:false,blending:T.AdditiveBlending});R3.flameGlow.toneMapped=false;}
+    const mkN=c=>{const m=mk(c);m.blending=T.NormalBlending;m.opacity=0.85;return m;};R3.flameMat=R3.C.neon?[mkN(0xff1f7a),mkN(0xff8ccc)]:[mk(0xff6a10),mk(0x66c8ff)];R3.flameGlow=new T.SpriteMaterial({map:gpSoftDot(),color:R3.C.neon?0xff4fa0:0xff8a30,transparent:true,depthWrite:false,blending:T.AdditiveBlending});R3.flameGlow.toneMapped=false;}
   const pts=D.exh&&D.exh.length?D.exh:[[0.36,0.42,(D.tail||-2.2)+0.04],[-0.36,0.42,(D.tail||-2.2)+0.04]];
   const list=pts.map(q=>{const g=new T.Group();g.position.set(q[0],q[1],q[2]);if(q[3])g.rotation.x=Math.PI/2;
     if(D.fo&&kt.glb.real){g.position.set(0,.56,D.rain[2]-.09);g.scale.set(.41,.41,.50);}
