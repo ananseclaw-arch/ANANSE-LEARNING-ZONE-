@@ -1,6 +1,6 @@
 # Real World - roadmap after Phase 1 (job 1220-1212)
 
-Phase 1 (this branch): Fable City with 5 districts (Skyline District, Lantern Quarter, Wise Lion Park, Harbour Walk, Ring Road), the Baobab Trail SUV to 250 mph, 3 more cars, traffic at normal speeds + an optional Street race, walking, map + fast travel. How to add a district: see HANDOFF.md "Real World".
+Phase 1 (this branch): Fable City with 5 districts (Skyline District, Lantern Quarter, Wise Lion Park, Harbour Walk, Ring Road), the Baobab Trail SUV to 250 mph, 3 more cars, traffic at normal speeds (only the player reaches 250 mph), walking, map + fast travel. How to add a district: see HANDOFF.md "Real World".
 
 ## Next districts (each = one file in assets/realworld/districts/ + its roads/lots in tools/realworld/gen_map.py)
 1. **Airport + runway** - a 3 km runway for top-speed runs, terminal, hangars, taxiing planes (no flights over people).
@@ -13,7 +13,7 @@ Phase 1 (this branch): Fable City with 5 districts (Skyline District, Lantern Qu
 ## Features
 - Night time and rain (reuse the racer's night and wet looks), street lights on at dusk.
 - A real iPad tune: test on a physical iPad, then use the cut list in media/fps/FPS.md.
-- Traffic lights on screen (the sim already runs 14 signals; draw signal heads and stop lines), turn indicators blinking.
+- DONE (job 1220-1355): traffic lights on screen (56 signal heads at the 14 signals, stop lines, amber). Still open: turn indicators blinking.
 - "Show the way": A* route line on the minimap (RWS.route exists) + a light beam at the pin.
 - Parked cars along the kerbs, knock-over cones/bins that respawn, moored boats that bob.
 - A Blender-rigged walking character with outfits; walking into a few building lobbies (interiors).
