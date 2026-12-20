@@ -43,12 +43,12 @@ RWUI.css=function(){if($$("rwCss"))return;const s=document.createElement("style"
 .rw-count{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);font-size:96px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.5);display:none;font-variant-numeric:tabular-nums}
 #rwDial{position:absolute;right:calc(12px + var(--sr));bottom:calc(150px + var(--sb));width:124px;height:124px;pointer-events:none}
 .rw-pad{position:absolute;bottom:calc(16px + var(--sb));display:flex;gap:10px;align-items:flex-end}
-.rw-pad.l{left:calc(12px + var(--sl))}.rw-pad.r{right:calc(12px + var(--sr))}
+.rw-pad.l{left:calc(12px + var(--sl));pointer-events:none}.rw-pad.r{right:calc(12px + var(--sr))}
 .rw-k{width:78px;height:78px;border-radius:20px;border:1px solid var(--ln);background:var(--g);display:grid;place-items:center;font-size:30px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:none}
 .rw-k.on{background:rgba(255,140,0,.32);border-color:var(--ac)}
 .rw-k small{font-size:14px;font-weight:700;letter-spacing:.02em}
 .rw-k.gas{width:90px;height:116px;border-color:rgba(255,140,0,.6)}.rw-k.gas.on{background:rgba(255,140,0,.5)}
-.rw-k.big{width:110px;height:78px;font-size:16px;gap:2px;grid-auto-flow:row}
+.rw-k.big{width:110px;height:78px;font-size:16px;gap:2px;grid-auto-flow:row;align-content:center}.rw-k.big svg{width:26px;height:26px}
 #rwL{position:absolute;left:0;bottom:0;width:50%;height:46%;touch-action:none}
 #rwDrag{position:absolute;right:0;top:20%;width:50%;height:50%;touch-action:none;display:none}
 .rw-stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,23,31,.35);display:none;pointer-events:none}
@@ -78,12 +78,15 @@ RWUI.css=function(){if($$("rwCss"))return;const s=document.createElement("style"
 .rw-map canvas{position:absolute;inset:0;width:100%;height:100%}
 .rw-map .hd{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));display:flex;align-items:center;gap:10px;z-index:2}
 .rw-map .hd h2{flex:1;margin:0;font-size:20px;font-weight:750}
-.rw-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;z-index:1;min-width:48px;min-height:48px}
+.rw-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;z-index:1;width:44px;height:44px}
+.rw-pin span{position:absolute;bottom:4px;left:40px}.rw-pin.l span{left:auto;right:40px}
+.rw-places{position:absolute;left:0;right:0;bottom:calc(10px + var(--sb));display:flex;gap:8px;overflow-x:auto;padding:0 12px;touch-action:pan-x;z-index:2}
+.rw-places button{flex:none;height:46px;padding:0 14px;border-radius:13px;border:1px solid var(--ln);background:#20242e;font-size:15px;font-weight:650}.rw-places button.race{border-color:var(--ac)}
 .rw-pin i{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ac);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .rw-pin.race i{background:#fff;border-color:var(--ac)}
-.rw-pin span{margin-top:3px;padding:2px 7px;border-radius:7px;background:rgba(10,12,16,.78);font-size:12.5px;font-weight:650;white-space:nowrap}
+.rw-pin span{padding:2px 7px;border-radius:7px;background:rgba(10,12,16,.78);font-size:12.5px;font-weight:650;white-space:nowrap}
 .rw-pin.sel i{transform:rotate(-45deg) scale(1.2)}
-.rw-coach{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(320px,82vw);padding:16px 18px;border-radius:18px;background:#171a22;border:1px solid var(--ln);text-align:center;display:none;z-index:4}
+.rw-coach{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:min(320px,82vw);padding:16px 18px;border-radius:18px;background:#171a22;border:1px solid var(--ln);text-align:center;display:none;z-index:4}
 .rw-coach.on{display:block;animation:rwpop .22s ease-out}
 .rw-coach p{margin:0 0 12px;font-size:18px;font-weight:650;line-height:1.35}.rw-coach small{display:block;color:#9ea3ae;margin-top:8px;font-size:12.5px}
 @keyframes rwpop{from{transform:translate(-50%,-46%);opacity:0}}
@@ -111,7 +114,7 @@ RWUI.html=function(S){const T=RW_TEXT;return'<div id="rw" class="rw rw-drive" da
  +'<button class="rw-pill" id="rwStuck">'+T.backRoad+'</button>'
  +'<div class="rw-coach" id="rwCoach" role="dialog"><p id="rwCoachT"></p><button class="rw-btn ac" id="rwCoachB" style="width:100%">'+T.gotIt+'</button><small id="rwCoachN"></small></div>'
  +'<div class="rw-scrim" id="rwScrim"></div><div class="rw-sheet" id="rwSheet" role="dialog" aria-modal="true"></div>'
- +'<div class="rw-map" id="rwMap" role="dialog" aria-label="'+T.mapTitle+'"><canvas id="rwMapC"></canvas><div id="rwPins"></div><div class="hd"><h2>'+T.mapTitle+'</h2><button class="rw-tb walk-only" id="rwBring">'+IC.car+'<span>'+T.bring+'</span></button><button class="rw-ib" id="rwMapX" aria-label="'+T.close+'">'+IC.x+'</button></div></div>'
+ +'<div class="rw-map" id="rwMap" role="dialog" aria-label="'+T.mapTitle+'"><canvas id="rwMapC"></canvas><div id="rwPins"></div><div class="rw-places" id="rwPlaces"></div><div class="hd"><h2>'+T.mapTitle+'</h2><button class="rw-tb walk-only" id="rwBring">'+IC.car+'<span>'+T.bring+'</span></button><button class="rw-ib" id="rwMapX" aria-label="'+T.close+'">'+IC.x+'</button></div></div>'
  +'<div class="rw-fade" id="rwFade"></div><div class="rw-toast" id="rwToast"></div></div>';};
 
 /* ---------- binding ---------- */
@@ -139,7 +142,7 @@ RWUI.bind=function(S){const on=S.on,T=RW_TEXT;S.touch={steer:0,gas:false,brake:f
   tap("rwCam",()=>{const o=["chase","far","hood"];S.camMode=o[(o.indexOf(S.camMode)+1)%3];RWUI.toast(S,{chase:"Chase view",far:"Far view",hood:"Hood view"}[S.camMode]);});
   tap("rwStuck",()=>{RW.backOnRoad();RWUI.stuck(S,false);});tap("rwScrim",()=>RWUI.closeSheet(S));tap("rwMapX",()=>RWUI.mapClose(S));tap("rwBring",()=>{if(RW.bringCar()){RWUI.mapClose(S);RWUI.toast(S,RW_TEXT.yourCar+" is here");}});
   tap("rwCoachB",()=>RWUI.coachNext(S));
-  RWUI.modeChanged(S);RWUI.mapPrep(S);
+  RWUI.modeChanged(S);RWUI.mapPrep(S);S.chips=RWS.RW_CAR_ORDER.map(id=>{const im=new Image();im.src=id==="suv"?"assets/cars3d/show/suv.webp?v=1":"assets/cars3d/show/"+id+".webp";return im;});   // car pictures ready before the sheet opens
   const pr=(typeof P!=="undefined"&&P&&P.rw)||window._rwProf||{};if(!pr.seen){S.coach=0;RWUI.coachShow(S);}};
 RWUI.unbind=function(S){};
 RWUI.onKey=function(S,k,e){if(e.repeat&&["e","m","g","c"].includes(k))return true;
@@ -214,8 +217,9 @@ RWUI.mapOpen=function(S){if(S.race)return;const m=$$("rwMap");m.classList.add("o
   x.fillStyle="rgba(255,255,255,.55)";x.font="600 12px system-ui,-apple-system,Helvetica";x.textAlign="center";S.M.districts.forEach(D=>{if(D.id==="ringroad")return;const rr=D.rects[0],p=P2((rr[0]+rr[2])/2,(rr[1]+rr[3])/2+(D.id==="midtown"?-250:0));x.fillText(D.name,p[0],p[1]);});
   const me=S.mode==="walk"?S.walk:S.car,pm=P2(me.x,me.z);x.save();x.translate(pm[0],pm[1]);x.rotate(-(me.yaw)+Math.PI);x.fillStyle="#ff8c00";x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(0,-12);x.lineTo(9,10);x.lineTo(0,5);x.lineTo(-9,10);x.closePath();x.fill();x.stroke();x.restore();
   if(S.mode==="walk"){const pc=P2(S.car.x,S.car.z);x.fillStyle="#fff";x.beginPath();x.arc(pc[0],pc[1],6,0,7);x.fill();x.fillStyle="#fff";x.fillText(RW_TEXT.yourCar,pc[0],pc[1]-10);}
-  const pins=$$("rwPins");pins.innerHTML=S.M.pois.filter(p=>p.kind!=="landmark").map(p=>{const q=P2(p.x,p.z);return'<button class="rw-pin'+(p.kind==="race"?" race":"")+'" data-poi="'+p.id+'" style="left:'+q[0].toFixed(1)+'px;top:'+q[1].toFixed(1)+'px" aria-label="'+ES(p.name)+'"><i></i><span>'+ES(p.name)+'</span></button>';}).join("");
-  pins.querySelectorAll("[data-poi]").forEach(b=>b.onclick=()=>RWUI.pinCard(S,b.dataset.poi));};
+  const pins=$$("rwPins");pins.innerHTML=S.M.pois.filter(p=>p.kind!=="landmark").map(p=>{const q=P2(p.x,p.z);return'<button class="rw-pin'+(p.kind==="race"?" race":"")+(["bridge","stadium","ring"].includes(p.id)?" l":"")+'" data-poi="'+p.id+'" style="left:'+q[0].toFixed(1)+'px;top:'+q[1].toFixed(1)+'px" aria-label="'+ES(p.name)+'"><i></i><span>'+ES(p.name)+'</span></button>';}).join("");
+  pins.querySelectorAll("[data-poi]").forEach(b=>b.onclick=()=>RWUI.pinCard(S,b.dataset.poi));
+  const pl=$$("rwPlaces");pl.innerHTML=S.M.pois.filter(p=>p.kind!=="landmark").map(p=>'<button data-place="'+p.id+'"'+(p.kind==="race"?' class="race"':'')+'>'+ES(p.name)+'</button>').join("");pl.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>RWUI.pinCard(S,b.dataset.place));};
 RWUI.mapClose=function(S){$$("rwMap").classList.remove("on");S.mapOn=false;RWUI.closeSheet(S);S.paused=false;};
 RWUI.pinCard=function(S,id){const p=S.M.pois.find(q=>q.id===id),T=RW_TEXT;document.querySelectorAll(".rw-pin").forEach(b=>b.classList.toggle("sel",b.dataset.poi===id));
   const sh=$$("rwSheet");sh.style.zIndex=9;$$("rwScrim").classList.remove("on");

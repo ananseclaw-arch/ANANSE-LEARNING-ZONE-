@@ -82,7 +82,7 @@ function world(M,opt){opt=opt||{};
   W.nodes.forEach(N=>{if(N.edges.length!==4)return;const cl=N.edges.map(i=>W.edges[i].cls);if(cl.includes("hwy"))return;const arts=cl.filter(c=>c==="art").length;
     const dt=Math.abs(N.x)<=420&&Math.abs(N.z)<=420&&(Math.abs(N.x)<1||Math.abs(N.z)<1);
     if(arts>=4||dt){N.sig={off:(Math.abs(N.x)+Math.abs(N.z))%24};}});
-  W.signals=W.nodes.filter(N=>N.sig);
+  W.signals=W.nodes.filter(N=>N.sig);W.nodes.forEach(N=>{N.hwy=N.edges.some(i=>W.edges[i].cls==="hwy");});
   // statics: buildings, landmarks, quays, railings, barriers, furniture
   const addBox=(cx,cz,hx,hz,yaw,tag)=>{const c=Math.cos(yaw||0),s=Math.sin(yaw||0),o={t:0,cx,cz,hx,hz,c,s,tag:tag||"b"};const ex=Math.abs(c)*hx+Math.abs(s)*hz,ez=Math.abs(s)*hx+Math.abs(c)*hz;W.sh.add(o,cx-ex,cz-ez,cx+ex,cz+ez);W.statics.push(o);return o;};
   const addCirc=(x,z,r,tag)=>{const o={t:1,x,z,r,tag:tag||"c"};W.sh.add(o,x-r,z-r,x+r,z+r);W.statics.push(o);return o;};
@@ -139,14 +139,14 @@ function pushOut(W,x,z,r,acc){const a=W.sh.query(x-r-0.5,z-r-0.5,x+r+0.5,z+r+0.5
 function wallPush(W,x,z,r){const w=W.wall;let px=0,pz=0;if(x-r<w[0])px=w[0]-(x-r);if(x+r>w[2])px=w[2]-(x+r);if(z-r<w[1])pz=w[1]-(z-r);if(z+r>w[3])pz=w[3]-(z+r);return{px,pz};}
 /* the car's body vs the world: push out, soft speed loss (<= 35% per hit), deflect the heading toward the wall tangent. Cars never break. */
 function collide(W,car,spec,dt){const cs=circlesOf(car,spec);let tx=0,tz=0,nn=null;
-  for(const c of cs){const p=pushOut(W,c[0]+tx,c[1]+tz,c[2]);const w=wallPush(W,c[0]+tx+p.px,c[1]+tz+p.pz,c[2]);const dx=p.px+w.px,dz=p.pz+w.pz;if(dx||dz){tx+=dx;tz+=dz;const L=Math.hypot(dx,dz);nn=[dx/L,dz/L];}}
+  for(const c of cs){const hitL=[];const p=pushOut(W,c[0]+tx,c[1]+tz,c[2],hitL);if(hitL.length){const o=hitL[0];car.hitObj=o.tag+"@"+(o.t?o.x.toFixed(0)+","+o.z.toFixed(0):o.cx.toFixed(0)+","+o.cz.toFixed(0));}const w=wallPush(W,c[0]+tx+p.px,c[1]+tz+p.pz,c[2]);const dx=p.px+w.px,dz=p.pz+w.pz;if(dx||dz){tx+=dx;tz+=dz;const L=Math.hypot(dx,dz);nn=[dx/L,dz/L];}}
   car.hitCool=Math.max(0,(car.hitCool||0)-dt);
   if(!nn)return 0;
   car.x+=tx;car.z+=tz;
   const f=[Math.sin(car.yaw),Math.cos(car.yaw)],vx=f[0]*car.v,vz=f[1]*car.v,vn=vx*nn[0]+vz*nn[1];
   if(vn>=0)return 0;   // already moving away
   const tgx=vx-vn*nn[0],tgz=vz-vn*nn[1],tl=Math.hypot(tgx,tgz),sp=Math.abs(car.v);let ev=0;
-  if(car.hitCool<=0){const keep=Math.max(0.65,Math.min(1,tl/Math.max(1e-6,sp)*0.9));car.v*=keep;car.hitCool=0.25;car.bumps=(car.bumps||0)+1;car.lastHit={sp:sp,keep,t:W.t};ev=sp;}
+  if(car.hitCool<=0){car.hitWhat="static";const keep=Math.max(0.65,Math.min(1,tl/Math.max(1e-6,sp)*0.9));car.v*=keep;car.hitCool=0.25;car.bumps=(car.bumps||0)+1;car.lastHit={sp:sp,keep,t:W.t};ev=sp;}
   // turn toward the tangent so the car slides along instead of re-hitting (reverse: keep heading)
   if(car.v>0.5){let ta=tl>0.3?Math.atan2(tgx,tgz):Math.atan2(-nn[1],nn[0])*0+car.yaw+(((f[0]*nn[1]-f[1]*nn[0])>0)?-0.5:0.5);const da=angWrap(ta-car.yaw);car.yaw+=da*0.5;car.yawRate=0;}
   return ev;}
@@ -187,13 +187,13 @@ function carSub(W,car,spec,inp,dt){W.t+=0;const m=Math.abs(car.v)*MPH,surf=surfa
   return ev;}
 
 /* ---------- lane points / placement ---------- */
-function nearestLanePoint(W,x,z,opt){opt=opt||{};for(let r=60;r<=2000;r*=2){const a=W.lh.query(x-r,z-r,x+r,z+r,[],++QS);let best=null,bd=1e9;for(const p of a){if(opt.cls&&p.L.cls!==opt.cls)continue;if(opt.noHwy&&p.L.cls==="hwy")continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=p;}}
+function nearestLanePoint(W,x,z,opt){opt=opt||{};for(let r=60;r<=2000;r*=2){const a=W.lh.query(x-r,z-r,x+r,z+r,[],++QS);let best=null,bd=1e9;for(const p of a){if(opt.cls&&p.L.cls!==opt.cls)continue;if(opt.noHwy&&p.L.cls==="hwy")continue;if(opt.yaw!=null){const q=pathAt(p.L.path,p.s);if(Math.cos(Math.atan2(q.dx,q.dz)-opt.yaw)<0.5)continue;}const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=p;}}
   if(best){let bs=best.s,bdd=1e9;for(let s=Math.max(0,best.s-5);s<=Math.min(best.L.path.len,best.s+5);s+=0.25){const q=pathAt(best.L.path,s);const d=Math.hypot(q.x-x,q.z-z);if(d<bdd){bdd=d;bs=s;}}
     const q=pathAt(best.L.path,bs);return{x:q.x,z:q.z,yaw:Math.atan2(q.dx,q.dz),L:best.L,s:bs,d:bdd};}}return null;}
 
 /* ---------- traffic ---------- */
 const T_TYPES={sedan:{w:1.8,len:4.6,p:0.38},hatch:{w:1.75,len:4.0,p:0.24},taxi:{w:1.8,len:4.6,p:0.16},van:{w:1.95,len:5.0,p:0.14},bus:{w:2.5,len:10.5,p:0.08}};
-function trafficInit(W,opt){opt=opt||{};W.pieces.forEach(P=>{P.cars.length=0;});W.nodes.forEach(N=>N.occ.clear());return{cars:[],n:opt.n==null?26:opt.n,parked:[],r:rng(opt.seed||1),id:1,t:0,hwyLanes:opt.hwyLanes||[1,2],horn:-9,horns:0,spawnLog:[],hits:0,walkerHits:0,minWalkerGap:1e9,minCarGap:1e9,density:1,frozen:0};}
+function trafficInit(W,opt){opt=opt||{};W.pieces.forEach(P=>{P.cars.length=0;});W.nodes.forEach(N=>N.occ.clear());return{cars:[],n:opt.n==null?36:opt.n,parked:[],r:rng(opt.seed||1),id:1,t:0,hwyLanes:opt.hwyLanes||[1,2],horn:-9,horns:0,spawnLog:[],hits:0,walkerHits:0,minWalkerGap:1e9,minCarGap:1e9,density:1,frozen:0};}
 function pickType(r){let u=r(),acc=0;for(const k in T_TYPES){acc+=T_TYPES[k].p;if(u<=acc)return k;}return"sedan";}
 function vDesired(r,cls){return cls==="hwy"?ms(55+r()*10):ms(25+r()*10);}
 function chooseConn(TR,W,L){const outs=L.outs.filter(c=>c.to.cls!=="hwy"||TR.hwyLanes.includes(c.to.i)||c.to.n===1);const pool=outs.length?outs:L.outs;if(!pool.length)return null;
@@ -202,16 +202,19 @@ function tPose(c){const P=c.piece.path,p=pathAt(P,c.s);c.yaw=Math.atan2(p.dx,p.d
 function tEnter(c,piece,s){if(c.piece){const a=c.piece.cars,i=a.indexOf(c);if(i>=0)a.splice(i,1);}c.piece=piece;c.s=s;piece.cars.push(c);}
 function sigGreen(W,N,conn){if(!N.sig)return true;const ph=((W.t+N.sig.off)%24);const L=conn.from,P=L.path.pts,a=P[P.length-2],b=P[P.length-1];const ns=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);
   return ns?ph<10:(ph>=12&&ph<22);}
-function canReserve(W,c,conn){const N=W.nodes[conn.node];if(!sigGreen(W,N,conn))return false;for(const[id,o]of N.occ){if(id===c.id)continue;if(o!==conn&&conn.conf.has(o))return false;}
+function canReserve(W,c,conn){const N=W.nodes[conn.node];if(!sigGreen(W,N,conn))return false;
+  // Ring Road junctions: side-road traffic waits while the player is coming fast along the ring (no surprise crossings at 250 mph)
+  const pl=W._pl;if(pl&&conn.from.cls!=="hwy"&&N.hwy){const dx=N.x-pl.x,dz=N.z-pl.z,d=Math.hypot(dx,dz),sp=Math.abs(pl.v||0);if(sp>8&&d<Math.max(120,sp*7)&&(dx*Math.sin(pl.yaw)+dz*Math.cos(pl.yaw))>-20)return false;}for(const[id,o]of N.occ){if(id===c.id)continue;if(o!==conn&&conn.conf.has(o))return false;}
   const M=conn.to;for(const o of M.cars){if(o!==c&&o.s<o.len+3&&o.v<3)return false;}return true;}
 function trafficSpawn(TR,W,pl,force){const r=TR.r,fast=pl&&Math.abs(pl.v)*MPH>120;
-  for(let tries=0;tries<8;tries++){const ang=r()*TAU,rad=fast&&r()<0.6?450+r()*250:180+r()*270;let cx=pl.x+Math.sin(ang)*rad,cz=pl.z+Math.cos(ang)*rad;
+  for(let tries=0;tries<10;tries++){const ang=r()*TAU,rad=fast&&r()<0.6?450+r()*250:110+r()*220;let cx=pl.x+Math.sin(ang)*rad,cz=pl.z+Math.cos(ang)*rad;
     if(fast){const f=[Math.sin(pl.yaw),Math.cos(pl.yaw)];if(r()<0.6){cx=pl.x+f[0]*rad;cz=pl.z+f[1]*rad;}}
     const a=W.lh.query(cx-40,cz-40,cx+40,cz+40,[],++QS).filter(p=>p.L.kind===0&&(p.L.cls!=="hwy"||TR.hwyLanes.includes(p.L.i)));if(!a.length)continue;
-    const p=a[Math.floor(r()*a.length)],d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<180&&!force)continue;if(d<60)continue;
+    const p=a[Math.floor(r()*a.length)],d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<(fast?180:100)&&!force)continue;if(d<60)continue;
+    {const q=pathAt(p.L.path,p.s);const toward=(q.dx*(pl.x-p.x)+q.dz*(pl.z-p.z))>0;if(!toward&&!fast&&r()<0.9)continue;}   // most new cars come toward the player, so the streets near you stay busy
     // not in the player's lane within 150 m ahead; not in view (unless far)
     const f=[Math.sin(pl.yaw),Math.cos(pl.yaw)],rx=p.x-pl.x,rz=p.z-pl.z,ahead=(rx*f[0]+rz*f[1])/Math.max(1,d);
-    if(ahead>0.64&&d<300&&!force)continue;
+    if(ahead>0.5&&d<300&&!force)continue;
     if(p.s<6||p.s>p.L.path.len-12)continue;
     if(p.L.cars.some(o=>Math.abs(o.s-p.s)<22))continue;
     const ty=pickType(r),D=T_TYPES[ty];const c={id:TR.id++,type:ty,len:D.len,w:D.w,piece:null,s:0,v:0,vdes:vDesired(r,p.L.cls),plan:[],res:null,off:0,offV:0,brake:false,ind:0,col:Math.floor(r()*7),bl:0,t0:W.t};
@@ -234,10 +237,10 @@ function tAhead(W,TR,c,obs){let gap=1e9,vl=0,vlim=c.vdes,dlim=1e9;const look=Mat
     if(near.length){while(d<look){const p=pathAt(P.path,s);for(const o of near){const dd=Math.hypot(p.x-o.x,p.z-o.z);if(dd<o.r+c.w/2){const g=d-c.len/2-o.back-o.m;if(g<gap){gap=g;vl=0;if(o.walker)c.wGap=Math.min(c.wGap||1e9,d-c.len/2-o.back);}}}
         s+=2;d+=2;if(s>P.path.len){if(k>=nxt.length)break;s-=P.path.len;P=nxt[k++];}}}}
   return{gap,vl,vlim};}
-function trafficStep(TR,W,dt,ctx){ctx=ctx||{};const pl=ctx.player,wk=ctx.walker;TR.t+=dt;
+function trafficStep(TR,W,dt,ctx){ctx=ctx||{};const pl=ctx.player,wk=ctx.walker;TR.t+=dt;W._pl=pl||null;
   const obs=[];if(pl&&ctx.playerObstacle!==false)obs.push({x:pl.x,z:pl.z,r:2.6,back:2.4,m:2.0});if(wk)obs.push({x:wk.x,z:wk.z,r:2.4,back:0.3,m:5.0,walker:1});
   const want=Math.round(TR.n*TR.density);
-  if(pl){for(const c of TR.cars.slice()){const d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>(c.piece.cls==="hwy"?800:520))tRemove(TR,W,c);}
+  if(pl){for(const c of TR.cars.slice()){const d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>(c.piece.cls==="hwy"?800:430))tRemove(TR,W,c);}
     let k=0;while(TR.cars.length<want&&k++<3)trafficSpawn(TR,W,pl,TR.cars.length<want*0.4&&W.t<1);}
   for(const c of TR.cars){
     // reservations at the next junction
@@ -272,7 +275,7 @@ function carVsTraffic(W,car,TR,dt){const spec=RW_CARS[car.id]||RW_CARS.suv;let e
       const pen=q[2]-d+0.02;car.x+=nx*pen;car.z+=nz*pen;
       const f=[Math.sin(car.yaw),Math.cos(car.yaw)],vn=(f[0]*nx+f[1]*nz)*car.v;
       if(vn<0&&(car.tCool||0)<=0){const sp=Math.abs(car.v);car.v*=Math.max(0.65,1-Math.abs(vn)/Math.max(1,sp)*0.5);car.tCool=0.35;car.bumps=(car.bumps||0)+1;ev=Math.max(ev,sp);
-        c.v*=0.55;c.offV+=(ll>0?-1:1)*2.2;TR.hits++;}
+        c.v*=0.55;c.offV+=(ll>0?-1:1)*2.2;TR.hits++;car.hitWhat="traffic "+c.type+" lane "+(c.piece.i)+" "+c.piece.cls+" kind"+c.piece.kind+" v"+c.v.toFixed(1);}
       break;}}
   car.tCool=Math.max(0,(car.tCool||0)-dt);return ev;}
 function trafficClear(TR,W,x,z,r){for(const c of TR.cars.slice()){if(Math.hypot(c.x-x,c.z-z)<r)tRemove(TR,W,c);}}
@@ -330,7 +333,7 @@ function raceStep(RC,W,dt,ctx){ctx=ctx||{};const RL=ringLoop(W),pl=ctx.player;RC
     if(Math.abs(pl.v)<0.45)RC.idle+=dt;else RC.idle=0;if(RC.idle>60&&!RC.asked)RC.asked=true;}
   const ps=RC.pl.s;
   for(const r of RC.rv){if(r.done){r.v=Math.max(0,r.v-6*dt);r.s+=r.v*dt;racePose(W,r);continue;}
-    const gap=ps-r.s;r.band=(pl?clamp(1+gap*0.0004,0.94,1.06):1)*r.k;const i=Math.floor((((r.s%RL.len)+RL.len)%RL.len)/5);const vm=RL.vmax[i];const lim=vm>=ms(249)?ms(250)*Math.min(1,r.band+0.04):Math.min(vm*Math.min(1.03,r.band),ms(250));
+    const gap=ps-r.s;r.band=(pl?clamp(1+gap*0.0004,0.94,1.06):1)*r.k;const i=Math.floor((((r.s%RL.len)+RL.len)%RL.len)/5);const vm=RL.vmax[i];const lim=vm>=ms(249)?ms(250)*clamp(r.band+0.04,0.965,1):Math.min(vm*Math.min(1.03,r.band),ms(250));
     const top=ms(250)*1.02;let a=r.v<lim?6.2*(1-Math.pow(r.v/top,6)):-9.0;r.v=clamp(r.v+a*dt,0,Math.min(ms(250),Math.max(lim,r.v-9*dt)));
     // lane choice: keep clear of the player + traffic ahead
     const block=(off)=>{let b=false;if(pl&&RC.pl.off!=null){const dd=ps-r.s;if(dd>0&&dd<40&&Math.abs(off-plLane(W,RC,pl))<2.6)b=true;}(ctx.traffic||[]).forEach(c=>{if(c.piece&&c.piece.cls==="hwy"){const pr=ringProject(W,c.x,c.z,null);}});return b;};

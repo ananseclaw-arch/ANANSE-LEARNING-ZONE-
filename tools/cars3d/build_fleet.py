@@ -583,7 +583,7 @@ class MBX(MB):
             return
         MB.cyl(s, c, r, length, m, axis, seg, r2, cap, ry, uv)
 
-PANEL = {"arrow", "kei", "viper", "razor", "retro", "aurora", "breeze", "comet", "ridge"}
+PANEL = {"arrow", "kei", "viper", "razor", "retro", "aurora", "breeze", "comet", "ridge", "suv"}
 def panel_lines(C, b):
     """door shut lines (front + rear edge) and a chrome door handle on both sides, following the body side"""
     S = C.S; sg = S.get("sideglass")
@@ -1015,6 +1015,53 @@ def car_ridge():
         mirrors(C, b, 0.75, 1.42, 1.08)
         exhaust(C, b, -0.6, 0.48, 0.05, sym=False, length=0.1)
         deck_sticker(C, 0.38, -0.1)
+    return S, extras
+
+# ---------------------------------------------------------------- Real World SUV (job 1220-1212): 5-door wagon-bodied SUV, no badges/text,
+# made-up generic face (two-bar grille, slim lamps). Built on the ridge's truck chassis keys, but the roof runs to an upright tailgate (no bed).
+@car
+def car_suv():
+    S = dict(BASE, id="suv", nose_cap=0.85, nose_cap_d=0.012, n="Baobab Trail", paint="#2f4c3e",
+        ZN=2.48, ZT=-2.47, FLOOR=0.36, sill_h=0.06,
+        WF=dict(z=1.48, r=0.40, w=0.30), WR=dict(z=-1.48, r=0.40, w=0.30),
+        WID=[(-2.47, 0.94), (-2.1, 0.99), (-1.48, 1.0), (-0.6, 0.99), (0.4, 0.99), (1.48, 1.0), (2.1, 0.97), (2.48, 0.91)],
+        TOP=[(-2.47, 1.02), (-2.44, 1.55), (-2.36, 1.76), (-2.1, 1.80), (0.3, 1.80), (0.62, 1.70), (1.18, 1.22), (1.7, 1.15),
+             (2.25, 1.10), (2.42, 1.02), (2.48, 0.92)],
+        FPK=[(-2.47, 1.16), (-1.5, 1.18), (0.2, 1.18), (0.9, 1.16), (1.48, 1.14), (2.2, 1.10), (2.48, 1.00)],
+        CAB=[(-2.44, 0.0), (-2.34, 1.0), (0.95, 1.0), (1.14, 0.0)],
+        ROOFW=[(-2.3, 0.80), (-1.0, 0.82), (0.2, 0.82), (0.85, 0.84)],
+        windscreen=(0.36, 1.02), rearglass=(-2.42, -2.2), sideglass=(-2.12, 0.9),
+        sharp=0.72, sh_x=0.05, cr_x=0.10, ymf=0.5, tumble=0.45, sill_in=0.04, hood_x=0.50, roof_round=0.06,
+        nose_len=0.12, nose_pinch=0.05, nose_mid=0.85, nose_sq=0.8, nose_lift=0.02,
+        tail_len=0.04, tail_pinch=0.02, tail_drop=0.0, rear_open=None, diff=0.05, smooth=45, f_inset=-0.01, r_inset=-0.01,
+        bands=[dict(tags=["sill", "sillm", "side1"], mat="carbon", z0=-2.5, z1=2.5)],
+        wheel_style="sport", spokes=6, tread="ribbed", rimfrac=0.6, wseg=24, pivotY=0.55, wing=False)
+    def extras(C, b):
+        ZT, ZN = C.ZT, C.ZN
+        # tail: slim lamps high on the D-pillars + a light bar across the tailgate, bumper, tailgate line + handle
+        tail_rect(C, b, 0.66, 1.16, 0.40, 0.11, z=ZT)
+        b.box((0, 1.16, ZT - 0.01), (0.9, 0.04, 0.02), "tail")
+        b.box((0, 0.56, ZT - 0.04), (1.88, 0.2, 0.18), "carbon")
+        b.box((0, 0.95, ZT - 0.012), (0.24, 0.04, 0.02), "rim")
+        # roof rails
+        for sd in (-1, 1):
+            b.tube([(sd * 0.66, 1.79, -2.05), (sd * 0.68, 1.84, -1.9), (sd * 0.68, 1.84, 0.1), (sd * 0.66, 1.79, 0.25)], 0.022, "rim", seg=6)
+        # extra door cuts: B-pillar and the rear door's back edge (5 doors), plus a handle on each rear door
+        for sd in (-1, 1):
+            for z in (-0.32, -1.32):
+                y0 = C.arch_y(z) + 0.04 if abs(z + 1.48) > 0.5 else 0.62; y1 = keys(C.S["FPK"], z) - 0.03
+                side_line(C, b, sd, [(z, max(0.5, y0)), (z, lerp(max(0.5, y0), y1, 0.5)), (z, y1)], 0.0035, "carbon", off=0.0015, sub=4, seg=4)
+            yh = keys(C.S["FPK"], -1.1) - 0.08; xh = C.side_x(-1.1, yh)
+            b.box((sd * (xh + 0.006), yh, -1.1), (0.012, 0.022, 0.11), "rim")
+        # front: generic two-bar grille, slim lamps, lower intake, skid plate
+        zf = C.front_z(0, 0.9)
+        b.box((0, 0.92, zf - 0.01), (1.1, 0.26, 0.05), "carbon")
+        for y in (0.86, 0.98): b.box((0, y, zf + 0.018), (1.04, 0.035, 0.012), "rim")
+        for sd in (-1, 1): b.box((sd * 0.72, 1.0, C.front_z(sd * 0.72, 1.0) - 0.02), (0.34, 0.09, 0.05), "lamp")
+        b.box((0, 0.56, ZN - 0.03), (1.9, 0.2, 0.16), "carbon")
+        b.box((0, 0.42, ZN - 0.06), (1.0, 0.06, 0.12), "rim")
+        mirrors(C, b, 0.78, 1.28, 1.04)
+        exhaust(C, b, -0.55, 0.44, 0.045, sym=False, length=0.08)
     return S, extras
 
 # ---------------------------------------------------------------- 8 Classic 59: 1950s/60s sports racer
@@ -1811,7 +1858,7 @@ def finish_stats(C, body, out_path, tris):
 
 # driver's eye (cockpit camera) for the original 10 road cars: (x, z); y = centre-line roof height there - 0.14
 EYE_XZ = {"arrow": (0.34, -0.15), "shogun": (0.36, -0.2), "rally": (0.36, 0.0), "kumasi": (0.36, -0.25), "kei": (0.33, 0.1),
-          "ridge": (0.38, 0.0), "kente": (0.36, -0.3), "viper": (0.36, -0.1)}
+          "ridge": (0.38, 0.0), "kente": (0.36, -0.3), "viper": (0.36, -0.1), "suv": (0.38, -0.1)}
 EYE_FIX = {"falcon": [0.36, 0.95, -0.25], "formula": [0.0, 0.86, -0.10], "retro": [0.28, 0.98, -0.15]}
 EXH_FIX = {"falcon": [[0.11, 0.4, -2.41], [-0.11, 0.4, -2.41]],          # build_car.py twin centre pipes
            "formula": [[0.0, 0.42, -2.19]]}                              # above the rain light (no pipes modelled)
@@ -1915,7 +1962,7 @@ def render(cid):
 
 # ================================================================ main
 ORDER = ["falcon", "arrow", "shogun", "rally", "kumasi", "kei", "ridge", "formula", "retro", "kente", "viper",
-         "razor", "aurora", "comet", "breeze", "monster", "trophy", "semi"]
+         "razor", "aurora", "comet", "breeze", "monster", "trophy", "semi", "suv"]
 make_textures()
 want = IDS or ORDER
 stats = {}

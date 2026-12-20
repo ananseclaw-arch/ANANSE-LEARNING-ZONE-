@@ -21,7 +21,8 @@ group("map",()=>{
   const travel=M.pois.filter(p=>p.kind==="travel");ok(travel.length===6,"6 fast-travel points",travel.length);
   travel.concat(M.pois.filter(p=>p.kind==="race")).forEach(p=>{ok(RWS.surfaceAt(W,p.x,p.z)==="road","poi on a road: "+p.id,RWS.surfaceAt(W,p.x,p.z));
     let md=1e9;W.statics.forEach(o=>{if(o.tag!=="bld"&&o.tag!=="lm")return;const q=RWS.penCircle(o,p.x,p.z,30);if(q){const d=30-q.d;md=Math.min(md,d);}});ok(md>=12,"poi >= 12 m from buildings/landmarks: "+p.id,md);
-    const lp=RWS.nearestLanePoint(W,p.x,p.z);ok(lp&&lp.d<0.3,"poi sits on a lane centre: "+p.id,lp&&lp.d);});
+    const lp=RWS.nearestLanePoint(W,p.x,p.z,{yaw:p.yaw});ok(lp&&lp.d<0.3,"poi sits on a lane centre facing the lane direction (right-hand traffic): "+p.id,lp&&lp.d);});
+  {const lp=RWS.nearestLanePoint(W,M.spawn.x,M.spawn.z,{yaw:M.spawn.yaw});ok(lp&&lp.d<0.3,"spawn faces its lane direction",lp&&lp.d);}
   ok(M.districts.length>=5,"5 districts",M.districts.length);
   // district rects don't overlap and cover every road point
   const rects=[];M.districts.forEach(D=>D.rects.forEach(r=>rects.push([D.id,r])));let ov=0;for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i][1],c=rects[j][1];if(a[0]<c[2]&&c[0]<a[2]&&a[1]<c[3]&&c[1]<a[3])ov++;}ok(ov===0,"district rects don't overlap",ov);
@@ -69,7 +70,7 @@ group("collide",()=>{
   ok(Math.abs(RWS.heightAt(W,0,870)-6)<0.1,"Kora Bridge deck peaks at 6 m",RWS.heightAt(W,0,870));
 });
 
-function trafficRun(secs,opt){const TR=RWS.trafficInit(W,{seed:opt.seed||1,n:opt.n||26});const dt=1/30;const pl=opt.pl||{x:M.spawn.x,z:M.spawn.z,yaw:M.spawn.yaw,v:0};W.t=0;
+function trafficRun(secs,opt){const TR=RWS.trafficInit(W,{seed:opt.seed||1,n:opt.n||36});const dt=1/30;const pl=opt.pl||{x:M.spawn.x,z:M.spawn.z,yaw:M.spawn.yaw,v:0};W.t=0;
   let off=0,overlap=0,city=[],hwy=[],maxOff=0;const pairs=[];
   for(let i=0;i<secs/dt;i++){RWS.trafficStep(TR,W,dt,{player:pl,walker:opt.walker||null});
     if(opt.each)opt.each(TR,i*dt);
@@ -82,7 +83,7 @@ function trafficRun(secs,opt){const TR=RWS.trafficInit(W,{seed:opt.seed||1,n:opt
   return{TR,maxOff,overlap,pairs,city,hwy};}
 group("traffic",()=>{
   const R=trafficRun(60,{seed:1});
-  ok(R.TR.cars.length>=20,"pool fills (>= 20 of 26 cars)",R.TR.cars.length);
+  ok(R.TR.cars.length>=28,"pool fills (>= 28 of 36 cars)",R.TR.cars.length);
   ok(R.maxOff<=0.6,"every car within 0.6 m of a lane path",R.maxOff);
   const free=R.city.filter(v=>v>15);const cMin=Math.min(...free),cMax=Math.max(...free);ok(free.length>50&&cMax<=38.5,"city cars <= 38 mph when free",[free.length,cMin,cMax]);
   const fsorted=free.slice().sort((a,b)=>a-b),med=fsorted[Math.floor(fsorted.length/2)];ok(med>=20&&med<=36,"city cruise median 20-36 mph",med);
