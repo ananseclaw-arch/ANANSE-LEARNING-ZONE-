@@ -174,6 +174,17 @@ group("signals",()=>{
   ok(bad.length===0,"poles on the sidewalk >= 1.5 m from every lane/turn path, heads over the road facing their approach",bad.slice(0,6));
 });
 
+group("signalahead",()=>{const W=RWS.world(M),miss=[],wrong=[],ghost=[];let n=0;
+  for(const h of W.sigHeads){const N=W.nodes[h.node],L=W.lanes.find(L=>L.e===h.e&&L.to===h.node);if(!L)continue;n++;
+    const P=L.path,se=Math.hypot(h.stop.x-N.x,h.stop.z-N.z),end=RWS.pathAt(P,P.len),dEnd=Math.hypot(end.x-N.x,end.z-N.z);
+    const q=RWS.pathAt(P,Math.max(0,P.len-25)),yaw=Math.atan2(q.dx,q.dz);
+    for(const t of[0,9,13,21]){W.t=t;const a=RWS.signalAhead(W,q.x,q.z,yaw,10);if(!a||a.node!==h.node){miss.push([h.node,h.e,a&&a.node]);break;}
+      const ph=RWS.sigPhase(W,N),want=h.ns?ph.ns:ph.ew;if(a.state!==want)wrong.push([h.node,t,a.state,want]);
+      if(a.state==="g"&&!RWS.sigGreen(W,N,{from:L}))wrong.push(["green but traffic held",h.node,t]);}
+    const back=RWS.signalAhead(W,q.x,q.z,yaw+Math.PI,10);if(back&&back.node===h.node)ghost.push(["facing away",h.node]);
+    const thru=RWS.signalAhead(W,N.x+h.fx*(se-8),N.z+h.fz*(se-8),yaw,10);if(thru&&thru.node===h.node)ghost.push(["past the line",h.node,dEnd]);}
+  ok(n>20&&miss.length===0,"every approach finds its own light",[n,miss.slice(0,4)]);ok(wrong.length===0,"HUD colour matches the lamps and the traffic rule",wrong.slice(0,4));ok(ghost.length===0,"no light shown facing away or past the line",ghost.slice(0,4));});
+
 group("districts",()=>{
   const dir=path.join(__dirname,"assets/realworld");
   M.districts.forEach(D=>{const f=path.join(dir,D.file);if(!fs.existsSync(f)){ok(false,"district file exists: "+D.file);return;}const src=noComments(fs.readFileSync(f,"utf8"));ok(src.includes('id:"'+D.id+'"'),"district file registers its id: "+D.id);ok(!/Math\.random/.test(src),"no Math.random in "+D.file);ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(src),"no network calls in "+D.file);});
