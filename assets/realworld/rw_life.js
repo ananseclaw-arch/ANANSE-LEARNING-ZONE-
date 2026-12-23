@@ -115,18 +115,18 @@ function lathe(b,P,seg){for(let k=0;k<P.length-1;k++){const[r0,y0,c]=P[k],[r1,y1
 function geo(b,rough){const T=THREE,g=new T.BufferGeometry(),n=b.p.length/3,x=new Float32Array(n*4);for(let i=0;i<n;i++){x[i*4]=b.c[i*3];x[i*4+1]=b.c[i*3+1];x[i*4+2]=b.c[i*3+2];x[i*4+3]=rough==null?0.55:rough;}
   g.setAttribute("position",new T.Float32BufferAttribute(b.p,3));g.setAttribute("normal",new T.Float32BufferAttribute(b.n,3));g.setAttribute("color",new T.Float32BufferAttribute(b.c,3));g.setAttribute("uv",new T.Float32BufferAttribute(b.u,2));g.setAttribute("aX",new T.BufferAttribute(x,4));g.setIndex(b.i);g.computeBoundingSphere();return g;}
 /* one picture with every sign face: 25 / 35 / 70 limits, road work, garage, petrol, P */
-function atlas(){const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),F="'Helvetica Neue',Arial,sans-serif";x.fillStyle="#7d8186";x.fillRect(0,0,1024,512);x.textAlign="center";x.textBaseline="middle";
+function atlas(wash){const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),F="'Helvetica Neue',Arial,sans-serif";x.fillStyle="#7d8186";x.fillRect(0,0,1024,512);x.textAlign="center";x.textBaseline="middle";
   [25,35,70].forEach((n,i)=>{const X=i*200+4;x.fillStyle="#f6f6f2";x.fillRect(X,4,192,248);x.strokeStyle="#15171a";x.lineWidth=7;x.strokeRect(X+11,15,170,226);x.fillStyle="#15171a";x.font="700 37px "+F;x.fillText("SPEED",X+96,50);x.fillText("LIMIT",X+96,90);x.font="700 118px "+F;x.fillText(String(n),X+96,172);});
   x.fillStyle="#f08a12";x.fillRect(604,4,248,248);x.save();x.translate(728,128);x.rotate(-Math.PI/4);x.strokeStyle="#17120a";x.lineWidth=7;x.strokeRect(-160/2-32,-160/2-32,224,224);x.restore();x.fillStyle="#17120a";x.font="700 44px "+F;x.save();x.translate(728,128);x.fillText("ROAD",0,-24);x.fillText("WORK",0,24);x.restore();
   x.fillStyle="#1f3a4d";x.fillRect(0,260,504,124);x.fillStyle="#f4efe2";x.font="700 84px "+F;x.fillText("GARAGE",252,325);
   x.fillStyle="#8c2f22";x.fillRect(512,260,504,124);x.fillStyle="#f4efe2";x.fillText("PETROL",764,325);
   x.fillStyle="#23456f";x.fillRect(864,4,156,156);x.fillStyle="#fff";x.font="700 124px "+F;x.fillText("P",942,88);
-  x.fillStyle="#2468a8";x.fillRect(512,392,504,116);x.fillStyle="#fff";x.font="700 76px "+F;x.fillText("CAR WASH",764,453);
+  if(wash){x.fillStyle="#2468a8";x.fillRect(512,392,504,116);x.fillStyle="#fff";x.font="700 76px "+F;x.fillText("CAR WASH",764,453);}
   x.fillStyle="#f4efe2";x.font="700 60px "+F;x.fillStyle="#2a2c2f";x.fillRect(0,392,504,116);x.fillStyle="#f2c230";x.fillText("STOP HERE",252,452);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.LinearEncoding;t.anisotropy=8;return t;}
 const UV=(x,y,w,h)=>[[x/1024,1-(y+h)/512],[(x+w)/1024,1-(y+h)/512],[(x+w)/1024,1-y/512],[x/1024,1-y/512]],GREYUV=[0.99,0.02];
 function flatMat(S,o){const T=THREE;if(S.X)return S.X.wp(S,S.rstd(Object.assign({vertexColors:true,roughness:0.85},o)),{key:"life"+(o.map?"M":"")+(o.k||"")});const m=new T.MeshLambertMaterial(Object.assign({vertexColors:true},o));m.userData.lin=1;return m;}
-function street(S){const T=THREE,W=S.W;S.lf={};if(!W.svc)return;const tex=atlas();if(S.X){/* the sign picture is stored in screen colours; the shader works in linear light */tex.encoding=T.sRGBEncoding;}else tex.encoding=T.sRGBEncoding;
+function street(S){const T=THREE,W=S.W;S.lf={};if(!W.svc)return;const tex=atlas(!!S.Q);if(S.X){/* the sign picture is stored in screen colours; the shader works in linear light */tex.encoding=T.sRGBEncoding;}else tex.encoding=T.sRGBEncoding;
   const off=k=>({polygonOffset:true,polygonOffsetFactor:-4-k,polygonOffsetUnits:-6-k}),mS=flatMat(S,{map:tex}),mF=flatMat(S,Object.assign({},off(1))),mFS=flatMat(S,Object.assign({map:tex},off(2))),mP=S.mt.vc,one=[1,1,1],lift=S.X?0.15:0.02;
   // instanced street things
   const inst=(g,m,n,cast)=>{const q=new T.InstancedMesh(g,m,n);q.count=0;q.frustumCulled=false;q.castShadow=!!cast&&!S.lo;q.receiveShadow=!S.lo;S.scene.add(q);return q;},K=S.lf.k={},prop=S.X?S.mt.prop:mP;
