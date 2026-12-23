@@ -1,0 +1,4 @@
+// passing.js <sim> <seeds>: distinct cars within 40 m of the test spot in 40 s; how many cars stand still for long
+const path=require("path");global.window=global;const d=path.dirname(process.argv[2]);const RWS=require(process.argv[2]);const R=RWS.world?RWS:global.RWS;let M=require(d+"/rw_map.js");M=M.bounds?M:global.RW_MAP;const h={};let stuck=0,tot=0;
+for(let s=1;s<=+process.argv[3];s++){const W=R.world(M),TR=R.trafficInit(W,{seed:s*7919,n:36}),car=R.newCar("falcon",9.2,60,Math.PI),ids=new Set();for(let i=0;i<60*40;i++){R.trafficStep(TR,W,1/60,{player:car});if(i%30===0)for(const c of TR.cars){if(Math.hypot(c.x-car.x,c.z-car.z)<40)ids.add(c.id);c._s=c.v<0.3?(c._s||0)+0.5:0;if(c._s===30)stuck++;}}tot+=ids.size;h[ids.size]=(h[ids.size]||0)+1;}
+console.log(process.argv[2].includes("cityreal")?"live":"new ","cars passing:",JSON.stringify(h),"avg",(tot/process.argv[3]).toFixed(2),"cars standing 30 s:",stuck);
