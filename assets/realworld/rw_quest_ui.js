@@ -79,11 +79,11 @@ function css(){if($("rwqCss"))return;const s=document.createElement("style");s.i
 .rw-pin[data-svc=wash] i{background:#2f7fd0!important}
 @media (max-width:430px){#rwTask{left:calc(120px + var(--sl))}#rwHey{left:calc(12px + var(--sl));right:calc(64px + var(--sr));width:auto;transform:none;animation:none!important}#rwHey .q-say{font-size:17px}#rwHey .q-say svg{width:52px;height:52px}}
 @media (max-height:500px){#rwTask{left:calc(104px + var(--sl));right:auto;width:250px;top:calc(64px + var(--st))}#rwCount{font-size:90px;top:44%}#rwHey{top:calc(64px + var(--st))}.rw-sheet{max-height:92%!important}.q-bar .rw-note{top:calc(118px + var(--st))}.q-fin h2{font-size:22px}.q-rate.big svg{width:44px;height:44px}.q-leg{top:calc(18px + var(--st));left:150px;right:70px}}
-@media (min-width:760px) and (min-height:501px){#rwBook{width:64px;height:64px;border-radius:16px}#rwBook svg{width:28px;height:28px}#rwBook b{font-size:15px;min-width:24px;height:24px;line-height:24px;border-radius:12px}.rw-col{align-items:flex-end}
+@media (min-width:700px) and (min-height:501px){#rwBook{width:64px;height:64px;border-radius:16px}#rwBook svg{width:28px;height:28px}#rwBook b{font-size:15px;min-width:24px;height:24px;line-height:24px;border-radius:12px}.rw-col{align-items:flex-end}
  #rwTask{height:64px;left:50%;right:auto;width:340px;transform:translateX(-50%);padding:0 14px 0 12px;gap:12px;border-radius:16px}#rwTask .t b{font-size:19px}#rwTask .t small{font-size:17px}#rwTask .bar{height:5px}#rwTask .q-ic{width:40px;height:40px}
  .q-bar .rw-sig{top:calc(140px + var(--st))}.q-bar .rw-toast{top:calc(140px + var(--st))}.q-bar .rw-note{top:calc(204px + var(--st))}
  #rw .q-go{height:76px;font-size:24px;border-radius:20px}#rw .q-no{height:64px;font-size:19px}.q-two .q-go,.q-two .q-no{height:66px!important}.q-tabs button{height:66px;font-size:14px}#rw .q-row,#rw .q-pick{min-height:66px}.q-hd .rw-ib{width:64px;height:64px}#rwHey{width:400px}.q-say{font-size:20px}#rwCount{font-size:170px}}
-@media (min-width:760px) and (max-width:899px) and (min-height:501px){.rw-sheet{left:50%;right:auto;width:640px;margin-left:-320px}.q-grid{grid-template-columns:repeat(5,1fr)}#rwTask{width:300px}}
+@media (min-width:700px) and (max-width:899px) and (min-height:501px){.rw-sheet{left:50%;right:auto;width:640px;margin-left:-320px}.q-grid{grid-template-columns:repeat(5,1fr)}#rwTask{width:300px}}
 @media (min-width:900px) and (min-height:501px){#rwTask{width:360px}.rw-sheet{width:440px}}
 @media (min-width:501px) and (max-height:500px){.q-grid{grid-template-columns:repeat(6,1fr)}.q-paints{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.q-rate.big .on,.q-win>div,#rwCount.on,#rwHey.on,.rw-map.on .rw-pin.q svg,#rw .q-rid button.no{animation:none}#rwFly{transition:none;opacity:0}}
@@ -98,7 +98,7 @@ V.uiBind=function(S,tap){if(!S.Q)return;css();const rw=$("rw"),col=rw.querySelec
 function hey(S,on){$("rwHey").classList.toggle("on",on);S.qv.hey=0;S.qv.heyOn=on?S.t:0;if(!on)RW.save({qh:1});}
 /* follow the arrow to the story's next job */
 V.story=function(S){const n=RWQ.next(S.Q);if(!n)return;if(n.k==="riddle")return V.riddle(S);if(n.k==="task"){let b=null,bd=1e9;for(const id of n.ids){const p=S.W.q.marks[id].p,d=Math.hypot(p.x-S.car.x,p.z-S.car.z);if(d<bd){bd=d;b=id;}}V.follow(S,b);}else note(S,T.followOn,1);};
-V.follow=function(S,id){S.qv.follow=id;S.qv.rk="";note(S,T.followOn,1);snd.stage();};
+V.follow=function(S,id){if(S.Q.sleep===S.W.q.marks[id].p)S.Q.sleep=null;S.qv.follow=id;S.qv.rk="";note(S,T.followOn,1);snd.stage();};
 const clock=t=>{t=Math.max(0,t);return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");},metres=m=>m>=1000?(m/1000).toFixed(1)+" km":Math.max(10,Math.round(m/10)*10)+" "+T.metres;
 V.hud=function(S,dt){const v=S.qv,Q=S.Q;
  if(v.hey&&S.t>1.5&&S.coach==null&&!S.sheet&&!S.mapOn&&Q.state==="free")hey(S,true);
@@ -185,7 +185,7 @@ V.book=function(S,tab){if(S.mapOn)return;tab=tab||S.qv.tab||"adv";S.qv.tab=tab;c
   onTap(sh,"#qX",()=>end());onTap(sh,"#qRid",()=>end(()=>V.riddle(S)));sh.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{snd.pop();V.book(S,b.dataset.tab);});
   sh.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>taskCard(S,b.dataset.t));
   sh.querySelectorAll("[data-paint],[data-plate]").forEach(b=>b.onclick=()=>{const P0=S.Q.prog;if("paint"in b.dataset){if(b.dataset.paint)P0.paint[S.car.id]=b.dataset.paint;else delete P0.paint[S.car.id];}else P0.plate=b.dataset.plate;snd.kind();V.save(S);const y=$("qPage").scrollTop;RW.repaint();V.book(S,"car");$("qPage").scrollTop=y;});});};
-function taskCard(S,id){const c=RWQ.BY[id],p=S.W.q.marks[id].p,busy=S.Q.state==="active",go=()=>{const o={x:p.x,z:p.z,yaw:p.yaw};if(!busy)S.Q.sleep=null;if(!V.ask(S,o))RWUI.goThere(S,o);};
+function taskCard(S,id){const c=RWQ.BY[id],p=S.W.q.marks[id].p,busy=S.Q.state==="active",go=()=>{const o={x:p.x,z:p.z,yaw:p.yaw};if(S.Q.sleep===p)S.Q.sleep=null;S.qv.follow=null;if(!V.ask(S,o))RWUI.goThere(S,o);};
  card(S,"task",'<div class="q-say">'+V.face(c.who,72)+'<span>'+E(c.name)+'<small style="display:block;font-size:15px;color:#b9bdc8;font-weight:500;margin-top:4px">'+T.types[c.type]+", "+near(S,id)+'</small></span>'+rate(S.Q.prog.done[id]||0,24)+'</div><div style="margin-top:16px">'+(busy?"":'<button class="q-go" id="qF">'+T.follow+'</button>')+'<button class="q-no" id="qG" style="margin-top:10px">'+T.goNow+'</button></div>',(sh,end)=>{sh.style.zIndex=9;onTap(sh,"#qF",()=>end(()=>{if(S.mapOn)RWUI.mapClose(S);V.follow(S,id);}));onTap(sh,"#qG",()=>end(()=>{if(S.mapOn)RWUI.mapClose(S);go();}));},()=>{if(S.mapOn)S.paused=true;});$("rwScrim").classList.toggle("on",!S.mapOn);}
 V.taskCard=taskCard;
 

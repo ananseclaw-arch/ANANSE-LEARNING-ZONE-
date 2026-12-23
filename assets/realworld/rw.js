@@ -315,7 +315,7 @@ function camUpdate(S,dt){const cam=S.cam,c=S.car;if(S.camLock)return;if(S.mode==
   const spec=RWS.RW_CARS[c.id],mph=Math.abs(c.v)*2.237,mode=S.camMode;const cfg=mode==="far"?{d:spec.cam.d*1.6,h:spec.cam.h*1.5,look:spec.cam.look}:mode==="hood"?{d:-0.4,h:(S.cm&&S.cm.S?1.25:1.3)+(c.id==="suv"?0.35:0),look:1.2}:spec.cam;
   const back=c.rev?-1:1;S.cy=S.cy==null?c.yaw:S.cy;S.cy+=RWS.angWrap(c.yaw-S.cy)*Math.min(1,dt*(mode==="hood"?30:4.2));
   const sp=Math.max(0,Math.min(1,(mph-90)/160)),d=cfg.d*(1-0.07*sp);let tx=c.x-Math.sin(S.cy)*d,tz=c.z-Math.cos(S.cy)*d,ty=c.y+cfg.h-0.35*sp;
-  if(S.Q&&mode!=="hood"){const J=RWQV.cam(S,dt);if(J){tx+=Math.cos(S.cy)*5*J;tz-=Math.sin(S.cy)*5*J;ty+=(1.5-ty)*J;}}
+  if(S.Q&&mode!=="hood"){const J=RWQV.cam(S,dt);if(J){const wd=cam.aspect>1?5:2.4;tx+=Math.cos(S.cy)*wd*J;tz-=Math.sin(S.cy)*wd*J;ty+=((cam.aspect>1?1.5:2.3)-ty)*J;}}
   if(mode==="hood"){cam.position.set(c.x+Math.sin(c.yaw)*0.4,c.y+cfg.h,c.z+Math.cos(c.yaw)*0.4);cam.lookAt(c.x+Math.sin(c.yaw)*30,c.y+cfg.h-0.6,c.z+Math.cos(c.yaw)*30);}
   else{const k=1-Math.exp(-dt*9);cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;
     const p=RWS.pushOut(S.W,cam.position.x,cam.position.z,0.6);cam.position.x+=p.px;cam.position.z+=p.pz;
