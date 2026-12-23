@@ -59,7 +59,7 @@ group("collide",()=>{
   const b=W.statics.find(o=>o.tag==="bld"&&Math.abs(o.cx+700)<120&&Math.abs(o.cz)<200)||W.statics.find(o=>o.tag==="bld");
   const c=RWS.newCar("suv",b.cx-b.hx-30,b.cz,Math.PI/2);c.v=ms(100);let worst=0,nan=false;const dt=1/120;let prev=c.v;
   for(let i=0;i<240;i++){const before=Math.abs(c.v);RWS.carStep(W,c,{gas:1},dt);if(c.lastHit&&c.lastHit.t!==undefined){}const after=Math.abs(c.v);if(before>1&&after<before){const loss=1-after/before;if(c.hitCool>0.2)worst=Math.max(worst,loss);}if(!isFinite(c.x+c.z+c.v+c.yaw))nan=true;}
-  const inside=RWS.penCircle(b,c.x,c.z,0.01);ok(!inside,"car ends outside the box",[c.x,c.z]);ok(worst<=0.351,"<= 35% speed lost per hit",worst);ok(!nan,"no NaN");ok(c.bumps>=1,"a bump was registered",c.bumps);
+  const inside=RWS.penCircle(b,c.x,c.z,0.01);ok(!inside,"car ends outside the box",[c.x,c.z]);ok(worst<=0.351,"a shallow scrape loses <= 35% (head-on stops: test_gp_rwlife.js)",worst);ok(!nan,"no NaN");ok(c.bumps>=1,"a bump was registered",c.bumps);
   // 10,000 random steps: never out of bounds, never in water
   const r=RWS.rng(9);const k=RWS.newCar("suv",M.spawn.x,M.spawn.z,M.spawn.yaw);let bad=0,wet=0;const B=M.wall;
   for(let i=0;i<10000;i++){const inp={steer:r()*2-1,gas:r()<0.7?1:0,brake:r()<0.1?1:0};RWS.carStep(W,k,inp,1/30);if(k.x<B[0]-1||k.x>B[2]+1||k.z<B[1]-1||k.z>B[3]+1)bad++;if(RWS.surfaceAt(W,k.x,k.z)==="water")wet++;if(i%1500===0){const lp=RWS.nearestLanePoint(W,r()*3000-1500,r()*2400-1200);if(lp){k.x=lp.x;k.z=lp.z;k.yaw=lp.yaw;k.v=ms(40+r()*150);}}}
