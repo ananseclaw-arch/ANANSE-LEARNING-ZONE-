@@ -1,8 +1,8 @@
 // dmg_look.js <out> <cars> [q] [fx]: each car, three damage levels against a tree, pictures of the nose. One muted browser.
 const l=require("./lib.js"),fs=require("fs");const out=process.argv[2],cars=(process.argv[3]||"falcon").split(","),q=process.argv[4]||"";
-(async()=>{fs.mkdirSync(out,{recursive:true});const srv=await l.serve(l.ROOT+"gp-app"),b=await l.launch();try{const p=await l.enter(b,srv.url,{viewport:{width:1100,height:760},deviceScaleFactor:1},{q});console.log("errs0",p.errs,await p.evaluate(()=>__rw.errors));
+(async()=>{fs.mkdirSync(out,{recursive:true});const srv={url:process.env.RW_URL,stop(){}},b=await l.launch();try{const p=await l.enter(b,srv.url,{viewport:{width:1100,height:760},deviceScaleFactor:1},{q});console.log("errs0",p.errs,await p.evaluate(()=>__rw.errors));
  await p.evaluate(()=>{const s=document.createElement("style");s.textContent="#rw>*:not(#rwC){display:none!important}";document.head.append(s);__rw.weather("sun")});
- for(const id of cars){await p.evaluate(i=>__rw.switchCar(i),id);await p.waitForTimeout(500);
+ for(const id of cars){if(!(await p.evaluate(i=>__rw.switchCar(i),id))||(await p.evaluate(()=>__rw.model.id))!==id)throw new Error("car not switched "+id);await p.waitForTimeout(500);
   for(const [nm,mph] of [["1light",12],["2medium",38],["3hard",85]]){
    const r=await p.evaluate(async mph=>{const S=__rw.S();RWS.repairCar(S.car);__rw.teleport("lm"in{}?"":S.M.pois[0].id);
      // the nearest tree with a clear run-up
