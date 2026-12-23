@@ -4,6 +4,7 @@ const fs=require("fs"),path=require("path");
 const M=require("./assets/realworld/rw_map.js"),RWS=require("./assets/realworld/rw_sim.js");
 let fails=0,passes=0;const only=process.argv.slice(2);
 function ok(c,msg,v){if(c){passes++;}else{fails++;console.log("FAIL "+msg+(v!==undefined?" :: "+JSON.stringify(v).slice(0,300):""));}}
+if(process.env.RWQ){const Q=require("./assets/realworld/rw_quest_sim.js"),w0=RWS.world;RWS.world=(m,o)=>{const w=w0(m,Object.assign({wash:1},o));if(!o||o.life!==false)Q.world(w);return w;};}   // job 1223-1201: the same checks with the adventure's ramps, bays and wash yard in the city
 function group(n,f){if(only.length&&!only.includes(n))return;const t=Date.now();f();console.log("  "+n+" done "+((Date.now()-t)/1000).toFixed(1)+"s");}
 const W=RWS.world(M);const mph=RWS.mph,ms=RWS.ms;
 const BANNED=["ferrari","lamborghini","porsche","bmw","mercedes","audi","toyota","honda","ford","chevrolet","chevy","tesla","nissan","jeep","land rover","range rover","cadillac","lincoln","dodge","bugatti","mclaren","nba","nfl","mlb","walmart","target store","starbucks","mcdonald","coca","pepsi","nike","adidas","disney","manhattan","new york","chicago","los angeles","times square","central park","golden gate","brooklyn","police","cop ","sheriff","gun","kill","dead","blood","coin","buy now","purchase"];
