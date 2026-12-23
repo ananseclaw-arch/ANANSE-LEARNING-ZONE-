@@ -104,6 +104,7 @@ function world(W){const q=W.q={used:[],marks:{},bays:{},ramps:[],stars:[],places
       else if(s.k==="park")g=q.bays[s.bay];
       else g=gate(W,s);
       m.st.push(g);});}
+  q.boards=[["pizza",q.marks.del1.p],["clinic",q.marks.res1.st[0]],["vet",q.marks.res2.st[0]]].map(([id,g])=>board(W,id,g)).filter(Boolean);
   q.chap=CHAPTERS.map(c=>{const o=Object.values(q.goals).find(g=>g.key===c.goal.slice(0,2).join());const p=o?o.p:put(kerb(W,c.goal[0],c.goal[1]),"chapter "+c.n);return{x:p.x,z:p.z,yaw:p.yaw,fx:p.fx,fz:p.fz,face:p.face,r:8};});
   if(ON.explore){STARS.forEach((h,i)=>{q.stars.push(Object.assign({i},star(W,h)));});STAR_AIR.forEach(id=>{const r=q.ramps.find(o=>o.id===id);q.stars.push({i:q.stars.length,x:r.x+r.sx*(r.len+10),z:r.z+r.cz*(r.len+10),y:3.1,air:id,d:R.districtAt(W.M,r.x,r.z).id});});
     const add=(id,name,x,z,r)=>{const lp=R.nearestLanePoint(W,x,z);q.places.push({id,name,x,z,r:Math.max(r||40,(lp?lp.d:0)+12),d:R.districtAt(W.M,x,z).id});};
@@ -111,6 +112,8 @@ function world(W){const q=W.q={used:[],marks:{},bays:{},ramps:[],stars:[],places
     for(const Y of W.svc)add(Y.id,Y.name+(/2$/.test(Y.id)?" 2":""),Y.x,Y.z);
     const g=id=>q.marks[id];add("clinic","Fable City Clinic",g("res1").st[0].x,g("res1").st[0].z);add("vet","Animal Clinic",g("res2").st[0].x,g("res2").st[0].z);add("pizza","Kora Pizza",g("del1").p.x,g("del1").p.z);for(const r of q.ramps)add(r.id,r.name,r.x,r.z);}
   return q;}
+/* a signboard on two posts behind the waiting place, turned a little towards the cars that arrive */
+function board(W,id,g){const l=Math.hypot(g.fx-g.x,g.fz-g.z),ax=(g.fx-g.x)/l,az=(g.fz-g.z)/l,dx=Math.sin(g.yaw),dz=Math.cos(g.yaw);for(const o of[2.8,3.6,2.2,4.6])for(const a of[4,-4,5.5,-5.5,7.5,-7.5,9.5,11,0]){const x=g.fx+ax*o+dx*a,z=g.fz+az*o+dz*a;if(!free(W,x,z,2.2)||R.surfaceAt(W,x,z)==="road")continue;const yaw=Math.atan2(-ax*0.8-dx*0.6,-az*0.8-dz*0.6);W.addBox(x,z,2.1,0.14,yaw,"lm");return{id,x,z,yaw};}return null;}
 function star(W,h){const hwy=Math.abs(h[0])>1400||Math.abs(h[1])>1150,p=R.nearestLanePoint(W,h[0],h[1],hwy?{cls:"hwy"}:{noHwy:true}),E=W.edges[p.L.e],L=E.lanes[p.L.dir][E.nl-1],off=E.med+(L.i+0.5)*R.LANE,extra=h[2]===0?0:h[2]===1?E.hw-off+2.4:E.hw+E.sw-off+4.2;
   for(let k=0;k<90;k++){const s=p.s+(k%2?1:-1)*Math.ceil(k/2)*2;if(s<8||s>L.path.len-8)continue;const c=pathAt(L.path,s,{}),x=c.x-c.dz*extra,z=c.z+c.dx*extra;
     if(L.closed||!free(W,x,z,1.4)||W.reserve.some(f=>f(c.x,c.z,3))||sigNear(W,c.x,c.z,24)||W.q.stars.some(o=>Math.hypot(o.x-x,o.z-z)<40)||W.q.used.some(u=>Math.hypot(u[0]-x,u[1]-z)<12)||extra&&!clearLine(W,c.x,c.z,x,z,2.6))continue;
