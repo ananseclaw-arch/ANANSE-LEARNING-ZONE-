@@ -185,6 +185,14 @@ group("signalahead",()=>{const W=RWS.world(M),miss=[],wrong=[],ghost=[];let n=0;
     const thru=RWS.signalAhead(W,N.x+h.fx*(se-8),N.z+h.fz*(se-8),yaw,10);if(thru&&thru.node===h.node)ghost.push(["past the line",h.node,dEnd]);}
   ok(n>20&&miss.length===0,"every approach finds its own light",[n,miss.slice(0,4)]);ok(wrong.length===0,"HUD colour matches the lamps and the traffic rule",wrong.slice(0,4));ok(ghost.length===0,"no light shown facing away or past the line",ghost.slice(0,4));});
 
+group("cars",()=>{
+  ok(JSON.stringify(RWS.RW_CAR_ORDER)===JSON.stringify(["falcon","ember","tide","formula","kente","shogun"]),"picker = the racing game's six, Rosso Falcon first",RWS.RW_CAR_ORDER);
+  const src=fs.readFileSync(path.join(__dirname,"race3d.js"),"utf8"),show=JSON.parse(src.match(/const GP_SHOW=(\[[^\]]*\])/)[1]);ok(show.slice().sort().join()===RWS.RW_CAR_ORDER.slice().sort().join(),"same six as the race tracks (GP_SHOW)",show);
+  ok(RWS.rwCarId("suv")==="falcon","saved SUV -> Rosso Falcon");ok([undefined,null,"","bike","__proto__",7].every(q=>RWS.rwCarId(q)==="falcon"),"unknown or missing save -> Rosso Falcon");ok(RWS.RW_CAR_ORDER.every(id=>RWS.rwCarId(id)===id),"every offered car is kept");
+  for(const id of RWS.RW_CAR_ORDER){const c=RWS.RW_CARS[id];ok(c&&c.id===id&&c.top>200&&c.top<300&&c.len>4&&c.len<6&&c.w>1.8&&c.w<2.3&&c.cam&&c.cam.d>5,"numbers for "+id,c);}
+  const fl=JSON.parse(fs.readFileSync(path.join(__dirname,"assets/cars3d/fleet.json"),"utf8"));for(const id of["ember","tide","formula"])ok(Math.abs(fl[id].len-RWS.RW_CARS[id].len)<0.05&&Math.abs(fl[id].w-RWS.RW_CARS[id].w)<0.05,"size of "+id+" matches its model",[fl[id].len,fl[id].w]);
+});
+
 group("districts",()=>{
   const dir=path.join(__dirname,"assets/realworld");
   M.districts.forEach(D=>{const f=path.join(dir,D.file);if(!fs.existsSync(f)){ok(false,"district file exists: "+D.file);return;}const src=noComments(fs.readFileSync(f,"utf8"));ok(src.includes('id:"'+D.id+'"'),"district file registers its id: "+D.id);ok(!/Math\.random/.test(src),"no Math.random in "+D.file);ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(src),"no network calls in "+D.file);});
@@ -195,7 +203,11 @@ group("districts",()=>{
 group("text",()=>{
   const dir=path.join(__dirname,"assets/realworld");const files=fs.readdirSync(dir).filter(f=>f.endsWith(".js")).map(f=>path.join(dir,f)).concat(fs.existsSync(path.join(dir,"districts"))?fs.readdirSync(path.join(dir,"districts")).map(f=>path.join(dir,"districts",f)):[]);
   files.forEach(f=>{const src=noComments(fs.readFileSync(f,"utf8"));const lits=(src.match(/"[^"\n]{2,}"|'[^'\n]{2,}'|`[^`]{2,}`/g)||[]).join(" ").toLowerCase();const h=bannedIn(lits);ok(h.length===0,"no banned words in strings: "+path.basename(f),h);
-    if(!/rw_map/.test(f)){ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|navigator\.share/.test(src),"no network calls: "+path.basename(f));}});
+    if(!/rw_map/.test(f)){const s2=/rw_real\.js$/.test(f)?src.replace("fetch(DIR()+f+Q()",""):src;   // rw_real.js may load the game's own picture files, from its own folder, in exactly one place
+      ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|navigator\.share/.test(s2),"no network calls: "+path.basename(f));}});
+  {const src=fs.readFileSync(path.join(dir,"rw_real.js"),"utf8"),names=(src.match(/const FILES=\{([^}]*)\}/)||[])[1].split(",").map(q=>q.split(":")[0].replace(/"/g,"")).map(n=>n.includes(".")?n:n+".ktx2");const miss=names.filter(n=>!fs.existsSync(path.join(dir,"city",n)));ok(names.length>30&&miss.length===0,"every city file in the loader list exists",miss);
+   const sz=names.concat("basis_transcoder.js").reduce((a,n)=>a+(fs.existsSync(path.join(dir,"city",n))?fs.statSync(path.join(dir,"city",n)).size:0),0);ok(sz<15e6,"city download under 15 MB",sz);
+   ok(/const DIR=\(\)=>\(window\.GP_RW\?GP_RW\.dir:"assets\/realworld\/"\)\+"city\/"/.test(src),"city files only come from the game's own folder");}
   const sim=noComments(fs.readFileSync(path.join(dir,"rw_sim.js"),"utf8"));ok(!/Math\.random/.test(sim),"no Math.random in the sim");ok(!/\bdamage\b|\bhealth\b/.test(sim),"no damage state in the sim");
 });
 

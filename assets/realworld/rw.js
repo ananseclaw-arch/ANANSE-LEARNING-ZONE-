@@ -89,7 +89,7 @@ function buildCity(S){const T=THREE,W=S.W,M=S.M,sc=S.scene,lo=S.lo,hAt=(x,z)=>RW
     // river bed + quay walls
     slab(-big,R[1],big,R[3],-3.2,la("#3b4a44"));
     const qw=(z,s)=>gQuad(g,[-big,-0.02,z],[big,-0.02,z],[big,-3.2,z],[-big,-3.2,z],[0,0,s],la("#9a9080"));qw(R[1],1);gQuad(g,[big,-0.02,R[3]],[-big,-0.02,R[3]],[-big,-3.2,R[3]],[big,-3.2,R[3]],[0,0,-1],la("#9a9080"));
-    const m=gMesh(g,S.mt.ground);m.receiveShadow=!lo;sc.add(m);if(S.mt.ground.map)S.mt.ground.map.repeat.set(1,1);}
+    const m=gMesh(g,S.mt.ground);m.receiveShadow=!lo;if(S.X)m.renderOrder=6;sc.add(m);if(S.mt.ground.map)S.mt.ground.map.repeat.set(1,1);}
   // water: river + park lake
   {const w=new T.Mesh(new T.PlaneGeometry(5200,W.river[3]-W.river[1]),S.mt.water);w.rotation.x=-Math.PI/2;w.position.set(0,-1.1,(W.river[1]+W.river[3])/2);sc.add(w);S.water=w;
    const L=W.lake,lk=new T.Mesh(new T.CircleGeometry(1,48),S.mt.water);lk.scale.set(L.rx,L.rz,1);lk.rotation.x=-Math.PI/2;lk.position.set(L.x,S.X?0.18:0.04,L.z);sc.add(lk);
@@ -387,6 +387,7 @@ RW.start=function(opts){if(RW.live)RW.stop();opts=opts||{};const T=THREE,pr=read
   RWUI.css();app.innerHTML=RWUI.html(S);document.body.classList.add("learningworld");
   S.cv=document.getElementById("rwC");
   const r=new T.WebGLRenderer({canvas:S.cv,antialias:!lo,powerPreference:"high-performance"});S.renderer=r;S.pr=Math.min(window.devicePixelRatio||1,lo?1.25:2);r.setPixelRatio(S.pr);r.setSize(innerWidth,innerHeight,false);
+  if(window.RWR&&RWR.A&&RWR.want()&&!lo&&S.pr>1.75){S.pr=1.75;r.setPixelRatio(1.75);r.setSize(innerWidth,innerHeight,false);}
   r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.02;if(!lo){r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;}
   fxInit(S);
   const X=S.X=window.RWR&&RWR.A&&RWR.want()?RWR:null;S.det=1;
