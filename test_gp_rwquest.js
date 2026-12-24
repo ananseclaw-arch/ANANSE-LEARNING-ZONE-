@@ -6,7 +6,7 @@ const M=require("./assets/realworld/rw_map.js"),R=require("./assets/realworld/rw
 const GROUPS=["place","all","adventure","explore","cancel","save","driver","rewards","ramp","yield","wash","text","par"],only=process.argv.slice(2),ms=R.ms,mph=R.mph,dt=1/60;
 let fails=0,passes=0;function ok(c,msg,v){if(c)passes++;else{fails++;console.log("FAIL "+msg+(v!==undefined?" :: "+JSON.stringify(v).slice(0,400):""));}}
 if(!only.length){const L=[["all:0","all:1","place"],["all:2","all:3","cancel","save"],["adventure","driver","rewards","ramp"],["explore","yield","wash","text","par"]];
- Promise.all(L.map(l=>new Promise(r=>cp.execFile("node",[__filename].concat(l),{maxBuffer:1e8},(e,o)=>{process.stdout.write(o);r(e?1:0);})))).then(a=>{const bad=a.reduce((x,y)=>x+y,0);console.log(bad?"FAILED":"ALL OK (every group)");process.exit(bad?1:0);});}
+ Promise.all(L.map(l=>new Promise(r=>cp.execFile("node",[__filename].concat(l),{maxBuffer:1e8},(e,o,x)=>{process.stdout.write(o);if(e)console.log("FAILED group "+l.join(" ")+": code "+e.code+" signal "+e.signal+(x?" :: "+String(x).slice(0,800):"")+"\n"+o.split("\n").filter(t=>/^FAIL/.test(t)).join("\n"));r(e?1:0);})))).then(a=>{const bad=a.reduce((x,y)=>x+y,0);console.log(bad?"FAILED":"ALL OK (every group)");process.exit(bad?1:0);});}
 else{
 const part=n=>{const a=only.find(o=>o.split(":")[0]===n);return a?(a.split(":")[1]===undefined?-1:+a.split(":")[1]):null;};
 const group=(n,f)=>{const k=part(n);if(k===null)return;const t=Date.now();f(k);console.log("  "+n+(k<0?"":" "+k)+" done "+((Date.now()-t)/1000).toFixed(1)+"s");};
