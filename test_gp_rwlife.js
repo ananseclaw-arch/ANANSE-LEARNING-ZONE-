@@ -1,6 +1,8 @@
 // test_gp_rwlife.js - job 1223-0935: crash damage, solid things, everyday driving. Runs the REAL sim (rw_sim.js) on the REAL map.
 // usage: node test_gp_rwlife.js [group ...]   groups: tree reverse damage soft people traffic yards laws weather repeat
-const M=require("./assets/realworld/rw_map.js"),R=require("./assets/realworld/rw_sim.js"),W=R.world(M);
+const M=require("./assets/realworld/rw_map.js"),R=require("./assets/realworld/rw_sim.js");
+if(process.env.RWQ){const Q=require("./assets/realworld/rw_quest_sim.js"),w0=R.world;R.world=(m,o)=>{const w=w0(m,Object.assign({wash:1},o));if(!o||o.life!==false)Q.world(w);return w;};}   // job 1223-1201: the same checks with the adventure's ramps, bays and wash yard in the city
+const W=R.world(M);
 let fails=0,passes=0;const only=process.argv.slice(2),ms=R.ms,mph=R.mph,dt=1/60;
 function ok(c,msg,v){if(c)passes++;else{fails++;console.log("FAIL "+msg+(v!==undefined?" :: "+JSON.stringify(v).slice(0,400):""));}}
 function group(n,f){if(only.length&&!only.includes(n))return;const t=Date.now();W.ev=[];f();console.log("  "+n+" done "+((Date.now()-t)/1000).toFixed(1)+"s");}
@@ -48,7 +50,7 @@ group("traffic",()=>{let n=0,moved=0,stopped=0,hon=0,bad=0;const r=R.rng(8);for(
   // lane closures: nobody drives through the cones
   const TR=R.trafficInit(W,{seed:4,n:40}),wk=W.works[0],p=wk.at(-60,5.5);let inside=0,seen=0;for(let i=0;i<30*120;i++){R.trafficStep(TR,W,1/30,{player:{x:p.x,z:p.z,yaw:wk.at(0,0).yaw,v:0},playerObstacle:false});for(const c of TR.cars)if(W.closed.includes(c.piece))inside++;}ok(inside===0,"traffic keeps out of the closed lane",inside);});
 group("yards",()=>{ok(W.svc.filter(y=>y.kind==="garage").length>=1&&W.svc.filter(y=>y.kind==="fuel").length>=1,"a garage and a petrol station",W.svc.length);ok(W.works.length===2&&W.holes.length>=4,"roadworks and potholes",[W.works.length,W.holes.length]);
-  for(const Y of W.svc){// drive in from the road: straight across the pavement into the yard
+  for(const Y of W.svc.filter(y=>y.kind!=="wash")){// (the car wash has its own test) drive in from the road: straight across the pavement into the yard
     const a=Y.P(Y.kind==="fuel"?-0.01:0,-Y.o0+2),L=R.lifeInit(W);const c=R.newCar("ember",a[0],a[1],Y.yaw);c.dmg.f=0.9;c.dmg.hits.push({x:0,z:2,nx:0,nz:-1,s:0.9,k:"tree"});c.dmg.ver++;c.fuel=0.05;const tz=Y.kind==="fuel"?-3:-2;let t=0;for(;t<60*12;t++){const d=(c.x-Y.zone.x)*Math.sin(Y.yaw)+(c.z-Y.zone.z)*Math.cos(Y.yaw);R.carStep(W,c,d<tz?{gas:mph(c.v)<9?0.4:0}:{brake:Math.abs(c.v)>0.2&&!c.rev?1:0},dt);if(c.rev){c.rev=false;c.v=0;}R.lifeStep(W,L,c,dt,true);if(Y.kind==="fuel"?c.fuel>=1:!R.dmgLevel(c.dmg))break;}
     ok(Y.kind==="fuel"?c.fuel>=0.99:R.dmgLevel(c.dmg)===0,Y.id+": drive in, stop, "+(Y.kind==="fuel"?"tank is filled":"car is fixed"),[c.x,c.z,Y.zone,c.fuel,c.hitObj]);ok(W.ev.some(e=>e.k===(Y.kind==="fuel"?"full":"fixed")),Y.id+": the driver is told");W.ev=[];}
   const E=R.world({...M,districts:M.districts.map(d=>({...d,blds:[]})),statics:[]},{life:false}),c=R.newCar("falcon",0,0,0);let t=0;for(;c.fuel>0&&t<1e6;t++){R.carStep(E,c,{gas:1},dt);c.x=c.z=0;}ok(t*dt>600&&t*dt<1000,"a tank lasts 10+ minutes flat out",t*dt);let v=0;for(let i=0;i<2400;i++){R.carStep(E,c,{gas:1},dt);c.x=c.z=0;}v=mph(c.v);ok(v>18&&v<=25.5,"empty = slow, not stopped",v);const d=R.newCar("falcon",0,0,0);d.fuel=0;for(let i=0;i<900;i++)R.carStep(E,d,{gas:1},dt);ok(mph(d.v)>18,"an empty car can still pull away",mph(d.v));});
