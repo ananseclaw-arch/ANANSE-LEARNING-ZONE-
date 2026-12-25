@@ -9,7 +9,8 @@ if(!only.length){const L=[["all:0","all:1","place"],["all:2","all:3","cancel","s
  Promise.all(L.map(l=>new Promise(r=>cp.execFile("node",[__filename].concat(l),{maxBuffer:1e8},(e,o,x)=>{process.stdout.write(o);if(e)console.log("FAILED group "+l.join(" ")+": code "+e.code+" signal "+e.signal+(x?" :: "+String(x).slice(0,800):"")+"\n"+o.split("\n").filter(t=>/^FAIL/.test(t)).join("\n"));r(e?1:0);})))).then(a=>{const bad=a.reduce((x,y)=>x+y,0);console.log(bad?"FAILED":"ALL OK (every group)");process.exit(bad?1:0);});}
 else{
 const part=n=>{const a=only.find(o=>o.split(":")[0]===n);return a?(a.split(":")[1]===undefined?-1:+a.split(":")[1]):null;};
-const group=(n,f)=>{const k=part(n);if(k===null)return;const t=Date.now();f(k);console.log("  "+n+(k<0?"":" "+k)+" done "+((Date.now()-t)/1000).toFixed(1)+"s");};
+const STORY=["adventure","explore","cancel","save","driver","rewards"];   // these need the story; a version without it (rw_version.js) has nothing to test there
+const group=(n,f)=>{const k=part(n);if(k===null)return;if(!Q.ON.adv&&STORY.includes(n)){console.log("  "+n+" skipped: this version has no story");return;}const t=Date.now();f(k);console.log("  "+n+(k<0?"":" "+k)+" done "+((Date.now()-t)/1000).toFixed(1)+"s");};
 const world=()=>{const W=R.world(M,{wash:1});Q.world(W);return W;};
 /* nearest lane point, looked up the slow and certain way */
 const laneD=(W,x,z)=>{let b=1e9;for(const L of W.lanes)for(let i=0;i<L.path.pts.length-1;i++){const p=L.path.pts[i],q=L.path.pts[i+1];b=Math.min(b,R.dSeg(x,z,p[0],p[1],q[0],q[1]).d);}return b;};
@@ -25,7 +26,7 @@ group("place",()=>{const W=world(),q=W.q,V=W.M.spawn,rows=[],seen=[];
     if(m.p)add(t.id,m.p);t.stages.forEach((s,i)=>{const g=m.st[i];if(s.k==="stop"){if(![...spots].some(p=>p.x===g.x&&p.z===g.z)){spots.add(g);chk(t.id+"."+i,g.x,g.z);}}else if(s.k==="find")g.spots.forEach((p,k)=>add(t.id+".pet"+k,p));else if(s.k==="park"){chk(t.id+" bay",g.x,g.z,{d:18});ok(R.surfaceAt(W,g.x,g.z)==="walk",t.id+" bay is on the pavement plaza",R.surfaceAt(W,g.x,g.z));}
       else{ok(R.surfaceAt(W,g.x,g.z)!=="water"&&W.signals.every(N=>Math.hypot(N.x-g.x,N.z-g.z)>20),t.id+" gate "+i+" ok",[g.x,g.z]);const c=[Math.cos(g.yaw),-Math.sin(g.yaw)];for(const e of[-1,1]){const x=g.x+c[0]*g.half*e,z=g.z+c[1]*g.half*e;ok(laneD(W,x,z)>1.9,t.id+" gate post off the lanes",[i,laneD(W,x,z)]);}}});}
   q.chap.forEach((g,i)=>{if(![...spots].some(p=>p.x===g.x&&p.z===g.z))chk("chapter"+(i+1),g.x,g.z);});
-  q.stars.forEach(s=>s.air?chk("star"+s.i+" (air)",s.x,s.z,{d:130,near:1}):chk("star"+s.i,s.x,s.z,{d:14}));ok(q.stars.length===30,"30 golden stars",q.stars.length);
+  q.stars.forEach(s=>s.air?chk("star"+s.i+" (air)",s.x,s.z,{d:130,near:1}):chk("star"+s.i,s.x,s.z,{d:14}));ok(q.stars.length===(Q.ON.adv?30:0),"30 golden stars",q.stars.length);
   const by={};q.stars.forEach(s=>by[s.d]=(by[s.d]||0)+1);console.log("    stars per district",JSON.stringify(by),"places",q.places.length);
   for(const s of q.stars)if(!s.air)ok(Q.clearLine(W,s.lx,s.lz,s.x,s.z,2.6),"star "+s.i+" can be driven to from the lane");
   // the time trials keep clear of every traffic light
