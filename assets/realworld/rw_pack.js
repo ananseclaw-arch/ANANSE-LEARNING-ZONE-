@@ -66,6 +66,18 @@ const text={
  stickers:"Stickers",paint:"Paint",plate:"Number plate",own:"First colour",ownPlate:"First plate",need:{ch:"Finish chapter #",st:"Find # golden stars",gd:"Earn # driver stars"},washTip:"The car wash is free. Look for the W on the map.",
  noPaint:"Pick a paint you have won.",metres:"m",of:" of ",close:"Close"};
 const wash=["Car wash","Drive in and let go. The bubbles do the rest. It is free."];
-const PK={v:1,TASKS,CHAPTERS,LAND,OPENS,STARS,STAR_AIR,REWARDS,MILES,text,wash,faces:1};
+/* coins (job 1224-2139): earned by helping, never bought, never random, never lost. Prices stay the same for ever and nothing asks the player to come back. */
+const money={unit:"coins",one:"coin",sign:"",start:20,star:5,pay:{taxi:15,delivery:15,rescue:20,puppy:20,parking:10,trial:15,other:10},
+ free:["falcon","kente","cruiser"],ride:{sport:60,shogun:60,formula:90,tide:110,ember:130},home:{plants:10,art:15,scope:20,gym:25,arcade:35,tank:40,tub:50,piano:60},
+ paints:[{id:"sky",name:"Sky blue",val:"#5aa9d6",cost:15},{id:"mango",name:"Mango",val:"#f09a1a",cost:15},{id:"mint",name:"Mint",val:"#8fcfae",cost:15},{id:"berry",name:"Berry",val:"#a3264f",cost:20},{id:"cocoa",name:"Cocoa",val:"#5b3a26",cost:20},{id:"silver",name:"Silver",val:"#b9bec4",cost:25}]};
+const more={words:{homeLine:"Your house. Drive through the gate on 6 East Avenue."},bedS:"Your house and your things are saved.",items:{gym:"Running machine",tub:"Bubble pool"},fell:"Steady. The bike stopped you.",slept:"Good morning. All saved."};
+const rider={helmet:{cruiser:"#f2c21b",sport:"#e8501c"},suit:{cruiser:"#27506e",sport:"#23262e"},pants:{cruiser:"#3a4a63",sport:"#23262e"}};
+/* my city (job 1225-0917): the land west of 6 West Avenue. Prices never change, removing gives everything back, nothing breaks and nothing is lost while the game is closed. */
+const town={cost:{cottage:10,row:15,flats:20,villa:25,tower:45,corner:15,bakery:15,cafe:15,market:25,cinema:30,wood:2,garden:5,play:8,court:8,lake:15,fountain:15,arch:20,clock:25,dome:35,wheel:50},pay:{corner:1,bakery:1,cafe:1,market:2,cinema:2},back:1,
+ words:{name:"My city",line:"Your own land on 6 West Avenue. Build it, then drive through it.",build:"Build",
+  tabs:{road:"Roads",home:"Homes",shop:"Shops",park:"Parks",mark:"Sights"},
+  item:{road:"Road",lamp:"Street lights",tree:"Street trees",cottage:"Cottage",row:"Town houses",flats:"Flats",villa:"Pool house",tower:"Tower",corner:"Corner shop",bakery:"Bakery",cafe:"Cafe",market:"Market hall",cinema:"Cinema",wood:"Trees",garden:"Garden",play:"Playground",court:"Ball court",lake:"Lake",fountain:"Fountain",clock:"Clock tower",arch:"Arch",dome:"Star dome",wheel:"Big wheel"},
+  backQ:"Everything goes and all your coins come back."}};
+const PK={v:1,town,TASKS,CHAPTERS,LAND,OPENS,STARS,STAR_AIR,REWARDS,MILES,text,wash,money,more,rider,faces:1};
 G.RW_PACK=PK;if(typeof module!=="undefined")module.exports=PK;
 })(typeof window!=="undefined"?window:globalThis);

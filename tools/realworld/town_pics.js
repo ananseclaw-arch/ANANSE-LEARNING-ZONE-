@@ -1,0 +1,8 @@
+/* town_pics.js - takes the small pictures on the build screen from the game itself (assets/realworld/town/*.webp).
+   node tools/realworld/town_pics.js OUT_FOLDER   (needs the test helpers: TOOLS=folder with mlib.js, and a running test server) */
+const fs=require("fs"),L=require(process.env.TOOLS+"/mlib.js"),OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await L.launch();try{L.DEV.pic={viewport:{width:392,height:248},deviceScaleFactor:2};const p=await L.open(b,"game","pic",{});await p.addStyleTag({content:"#rw>*:not(#rwC),.gp-np{display:none!important}"});await p.evaluate(()=>{RWMO.setTime(11.5);RW.setWeather("sun");RW.S.tw.w.c=1e6;});
+ const K=await p.evaluate(()=>["road","lamp","tree"].concat(Object.keys(RWT.KIT)));
+ for(const k of K){await p.evaluate(k=>{const S=RW.S,T=S.tw,W=RWT;S.paused=true;W.empty(T);const c=W.id(4,8),K=W.KIT[k];let x,z,y,d;if(K){W.place(T,k,c,0);const m=W.mid(T.items[0]);x=m[0];z=m[1];y=K.h*0.42;d=Math.max(Math.hypot(K.w,K.d)*30,K.h*2.3)*(k==="lake"?0.78:0.74);}else{W.road(T,W.id(3,8),true);W.road(T,c,true);W.road(T,W.id(5,8),true);if(k!=="road")for(const q of[3,4,5])W.deco(T,k,W.id(q,8),true);if(k==="road"){W.road(T,W.id(4,7),true);W.road(T,W.id(4,9),true);}x=W.cx(c);z=W.cz(c);y=k==="road"?0:2.5;d=k==="road"?46:34;}
+   RWTD.draw(S);S.camLock=true;const a=0.55,e=K&&K.h>40?0.28:0.44;S.cam.fov=40;S.cam.position.set(x+Math.sin(a)*Math.cos(e)*d,y+Math.sin(e)*d,z+Math.cos(a)*Math.cos(e)*d);S.cam.lookAt(x,y,z);S.cam.updateProjectionMatrix();Object.assign(S.car,{x:x-60,z:z+60});},k);await p.waitForTimeout(900);await p.screenshot({path:OUT+"/"+k+".png"});}
+ console.log(K.length,await p.evaluate(()=>RW.S.errors));}finally{await b.close();}})();
