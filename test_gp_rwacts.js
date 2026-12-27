@@ -1,0 +1,20 @@
+// test_gp_rwacts.js - the hand-made activities of the characters (job 1226-1724): rules only. usage: node test_gp_rwacts.js   PACK=adult for the other version
+const path=require("path"),AD=process.env.PACK==="adult",D=path.join(__dirname,"assets/realworld"),OWN=path.join(__dirname,"../adult-app/own");
+const PK=require(AD?OWN+"/rw_hero_pack.js":D+"/rw_hero_pack.js"),R=require(D+"/rw_sim.js");
+const acts=Object.assign({},require(D+"/rw_act_hoops.js"),require(D+"/rw_act_beat.js"),require(AD?OWN+"/rw_hero_adult.js":D+"/rw_hero_kids.js"));
+let bad=0,n=0;const ok=(c,m,v)=>{n++;if(!c){bad++;console.log("FAIL "+m+(v!==undefined?" :: "+JSON.stringify(v).slice(0,260):""));}};
+const play=(a,seed,lv,b,max)=>{const s=a.sim.new(seed,lv);let g=0;while(!s.over&&g++<60*(max||400)){if(b)b(s,1/60);a.sim.step(s,1/60);}return{s,g};};
+const use=PK.TASKS.filter(t=>t.hero).flatMap(t=>t.stages.filter(q=>q.k==="act").map(q=>({id:t.id,act:q.act,need:q.need,lv:q.level})));
+const finite=(o,d=0)=>{if(typeof o==="number")return Number.isFinite(o);if(!o||typeof o!=="object"||d>4)return true;return Object.values(o).every(v=>finite(v,d+1));};
+for(const u of use){const a=acts[u.act];ok(!!a,u.id+": there is an activity "+u.act);if(!a)continue;const T=[],L=[];
+ for(let sd=1;sd<=5;sd++){const p=play(a,sd,u.lv,a.bot),q=play(a,sd,u.lv,a.bot);ok(p.s.over,u.id+" ends");ok(a.sim.score(p.s)===a.sim.score(q.s)&&p.g===q.g,u.id+": same start, same game",[a.sim.score(p.s),a.sim.score(q.s)]);ok(a.sim.score(p.s)>=u.need[2],u.id+": a good player gets three stars",[sd,a.sim.score(p.s),u.need]);T.push(p.g/60);L.push(a.sim.score(p.s));}
+ const z=play(a,1,u.lv,null,300);ok(a.sim.score(z.s)<u.need[0],u.id+": doing nothing is not enough",a.sim.score(z.s));ok(Math.max(...T)<=100,u.id+": not too long",T.map(t=>t|0));
+ // ten minutes of wild fingers and keys
+ const r=R.rng(77+u.lv);let s=a.sim.new(3,u.lv),games=1,best=0;const W=390,H=844,K=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Enter","1","2","3","4","a","s","d","f","q"],taps=["p00","p01","p02","p10","p11","p12","p20","p21","p22","go","push","on","s0","s1","s2","stop","k0","k1","k3","k9","p1","p2","g0","g1","g2","g3","g9","open","x",""];
+ for(let i=0;i<36000;i++){const w=r();if(a.ptr&&w<0.25)a.ptr(s,["down","move","up","cancel"][Math.floor(r()*4)],r()*W*1.2-30,r()*H*1.2-60,W,H);else if(a.key&&w<0.32)a.key(s,K[Math.floor(r()*K.length)]);else if(a.tap&&w<0.45)a.tap(s,taps[Math.floor(r()*taps.length)]);else if(a.walk&&w<0.4)a.sim.input(s,r()<0.5?{k:"pos",x:r()*80-20,z:r()*120-20}:{k:"do"});a.sim.step(s,1/60);if(i%600===0&&!finite(s)){ok(false,u.id+": a number went wrong",i);break;}if(s.over){best=Math.max(best,a.sim.score(s));s=a.sim.new(3+games++,u.lv);}}
+ ok(finite(s)&&finite(a.sim.score(s)),u.id+": ten wild minutes, all numbers fine");ok(s.ev.length<=6000,u.id+": the list of sounds stays small",s.ev.length);
+ console.log("  "+u.id.padEnd(9),u.act.padEnd(6),"need",u.need.join("/").padEnd(12),"good player",L.join(" "),"|",T.map(t=>t.toFixed(0)+"s").join(" "),"| wild games",games,"best",best);}
+if(!AD){// the bench teaches something: the first idea is not the best one, and every level can be won in many ways
+ for(let l=1;l<=3;l++){const q=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){const S=acts.bench.sim,s=S.new(1,l);s.pick=[a,b,c];S.input(s,{k:"go"});let g=0;while(s.ph==="run"&&g++<5000)S.step(s,1/60);q.push(s.best);ok(s.ph==="show",l+": the rover always comes to an end",[a,b,c]);}const w=q.filter(v=>v>=95).length;ok(w>=4&&w<27,"level "+l+": some ways win, not all",w);const d=acts.bench.sim.new(1,l);acts.bench.sim.input(d,{k:"go"});let g=0;while(d.ph==="run"&&g++<5000)acts.bench.sim.step(d,1/60);ok(d.best<95,"level "+l+": the first try leaves something to find",d.best);}}
+const src=require("fs").readFileSync,files=[D+"/rw_act_hoops.js",D+"/rw_act_beat.js",AD?OWN+"/rw_hero_adult.js":D+"/rw_hero_kids.js"].map(f=>src(f,"utf8"));ok(files.every(f=>!/Math\.random|Date\.now|fetch\(|localStorage/.test(f)),"no chance, no clock, no network, no saves in the rules");
+console.log(bad?"FAILED "+bad:"ALL OK "+n);process.exit(bad?1:0);

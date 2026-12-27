@@ -44,7 +44,7 @@ function plots(W){const L=HOME.lot,H=HOME,S=SHOW;
   // garden wall with the gate, house walls, garage piers, pool edge, furniture
   box(L[0],L[1],L[0],H.gate[0],0.2);box(L[0],H.gate[1],L[0],L[3],0.2);box(L[0],L[1],L[2],L[1],0.2);box(L[0],L[3],L[2],L[3],0.2);box(L[2],L[1],L[2],L[3],0.2);
   for(const q of H.walls)box(q[0],q[1],q[2],q[3],H.wall);for(const v of H.piers)W.addBox(H.x-9,H.z+v,0.2,0.2,0,"lm");
-  box(H.pool[0],H.pool[1],H.pool[2],H.pool[3],0.1);for(const q of H.solid)W.addBox(H.x+q[0],H.z+q[1],q[2],q[3],0,"lm");for(const q of H.stools)W.addCirc(H.x+q[0],H.z+q[1],0.2,"lm");
+  W.poolBox=box(H.pool[0],H.pool[1],H.pool[2],H.pool[3],0.1);for(const q of H.solid)W.addBox(H.x+q[0],H.z+q[1],q[2],q[3],0,"lm");for(const q of H.stools)W.addCirc(H.x+q[0],H.z+q[1],0.2,"lm");
   // garden trees use the city's own trees
   for(const[u,v,s]of[[-62,-22,1.3],[-50,-24,1.1],[-38,-23,1.25],[-24,-25,1.0],[-62,14,1.15],[-52,24,1.3],[-60,40,1.1],[-48,52,1.2],[34,-24,1.2],[35,18,1.1],[33,34,1.3],[20,50,1.15],[33,54,1.0],[-28,-14,0.8]]){const x=H.x+u,z=H.z+v;W.furn.push({k:"tree",x,z,yaw:u*v,d:"midtown",s,lot:1});W.addCirc(x,z,0.45,"tree");}
   // the showroom: glass walls, open doorway to the street
@@ -111,7 +111,7 @@ function wallet(raw,cfg,had){const o=raw&&typeof raw==="object"&&!Array.isArray(
   return w;}
 function payFor(cfg,type,stars,first){const b=(cfg.pay||{})[type]||cfg.pay&&cfg.pay.other||0;return Math.max(0,Math.round(b+(cfg.star||0)*clamp((stars||1)-1,0,2)));}
 function earn(w,n){n=int(n,0,100000,0);w.c=Math.min(MAX,w.c+n);w.t=Math.min(MAX,w.t+n);return n;}
-const priceOf=(cfg,kind,id)=>{const v=kind==="paint"?((cfg.paints||[]).find(q=>q.id===id)||{}).cost:(cfg[kind]||{})[id];return typeof v==="number"&&v>=0?Math.floor(v):null;};
+const priceOf=(cfg,kind,id)=>{const v=kind==="paint"?((cfg.paints||[]).find(q=>q.id===id)||{}).cost:(cfg[kind]||{})[id];return typeof v==="number"&&v>=0?Math.floor(cfg.off&&kind!=="paint"?v*(1-cfg.off):v):null;};   // cfg.off: a character who gets things cheaper (rw_hero.js)
 const LIST={ride:"own",home:"f",paint:"p"};
 /* returns "ok", "have", "short" (not enough) or "no" (not for sale); the wallet changes only on "ok" */
 function buy(w,cfg,kind,id){const l=LIST[kind],c=priceOf(cfg,kind,id);if(!l||c==null)return"no";if(w[l].includes(id))return"have";if(w.c<c)return"short";w.c-=c;w[l].push(id);return"ok";}
