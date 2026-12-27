@@ -49,7 +49,7 @@ function frame(x,y,z,w,h,n,cols,o){const ax=n[0]?2:0,d=0.03,P=(a,b,k)=>{const q=
 part.on="";
 const X=part("ext","ext");const g=0.06,LH=5.0,BH=3.5,GH=3.6;
 {// ground: drive, forecourt, patio, paths (lawn is the city's own grass)
- box(-93,-0.02,-4,-34,g,4,K.drive,{mat:SLAB,st:4,no:"y"});box(-34,-0.02,-7,-9,g,51.4,K.drive,{mat:SLAB,st:3,no:"y"});box(9,-0.02,-16,30,g,14,K.tile,{mat:TILE,st:1.6,no:"y"});box(-14,-0.02,-19,-9,g,-7,K.tile,{mat:TILE,st:2,no:"y"});
+ box(-93,-0.02,-4,-34,g,4,K.drive,{mat:SLAB,st:4,no:"y"});box(-34,-0.02,-7,-9,g,51.4,K.drive,{mat:SLAB,st:3,no:"y"});{const q=H.pool;for(const[a,b,c,d]of[[9,-16,q[0],14],[q[2],-16,30,14],[q[0],-16,q[2],q[1]],[q[0],q[3],q[2],14]])box(a,-0.02,b,c,g,d,K.tile,{mat:TILE,st:1.6,no:"y"});}box(-14,-0.02,-19,-9,g,-7,K.tile,{mat:TILE,st:2,no:"y"});
  // garden wall, gate posts, open steel gate
  const W=(a,b,c,d)=>{box(a,0,b,c,1.75,d,K.plaster,{mat:PLASTER,st:4});box(a-0.06,1.75,b-0.06,c+0.06,1.85,d+0.06,K.stone,{st:6});};
  W(-70.2,-30.2,-69.8,-5.1);W(-70.2,5.1,-69.8,60.2);W(-70,-30.2,40.2,-29.8);W(-70,59.8,40.2,60.2);W(39.8,-30,40.2,60);
@@ -90,7 +90,7 @@ const X=part("ext","ext");const g=0.06,LH=5.0,BH=3.5,GH=3.6;
 }
 /* the glass of the house: its own see-through piece */
 const GL=part("glass","glass");{const v=(c,a,b,l,u)=>face([[c,l,a],[c,l,b],[c,u,b],[c,u,a]],[c<0?-1:1,0,0],K.white,0,9);v(-9.09,-17,-9,0.75,2.75);v(-9.09,-6.4,-0.95,0.12,4.2);v(-9.09,0.95,6.4,0.12,4.2);v(-9.09,-0.95,0.95,2.66,4.2);v(-9.09,9,15,1,3.2);v(9.09,-16.5,-9.5,0.35,2.75);v(9.09,-6.5,-1.05,0.12,4.2);v(9.09,1.05,6.5,0.12,4.2);v(9.09,-1.05,1.05,2.66,4.2);v(9.09,10,15,1.15,3);v(9.09,22,46,2.5,3.1);}
-const WT=part("pool","water");{const P=H.pool;face([[P[0],0.14,P[3]],[P[2],0.14,P[3]],[P[2],0.14,P[1]],[P[0],0.14,P[1]]],[0,1,0],K.water,0,2);}
+// the water, the basin and the steps are drawn live by rw_home_pool.js
 
 /* ================= inside ================= */
 const I=part("int","int");
