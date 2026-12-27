@@ -202,7 +202,7 @@ ROOMS.roof=(hw,hd,h)=>{const spots={seats:[]};
 const disc=(x,y,z,r,col,mat,n)=>{for(let i=0;i<(n||24);i++){const a=i/(n||24)*TAU,b=(i+1)/(n||24)*TAU;face([[x,y,z],[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(b)*r,y+Math.sin(b)*r,z],[x,y,z]],[0,0,1],col,mat||0,9);}};
 function chair(x,z,ry,col,spots){const c=Math.cos(ry),s=Math.sin(ry),p=(a,b)=>[x+a*c+b*s,z-a*s+b*c];soft(x,0.42,z,0.46,0.08,0.46,col,{r:0.03,n:3,yaw:ry});const bk=p(0,-0.2);soft(bk[0],0.5,bk[1],0.44,0.48,0.07,col,{r:0.03,n:3,yaw:ry});for(const a of[-0.18,0.18])for(const b of[-0.18,0.18]){const t=p(a,b);rod(t[0],0,t[1],0.018,0.42,"black");}
   if(spots)spots.push([+x.toFixed(2),+z.toFixed(2),0.47,ry]);block(x,z,0.24,0.24);}
-function table(x,z,r){lathe(x,0.72,z,[[0.001,0],[r,0],[r,0.04],[0.001,0.045]],"wood",{n:24,mat:GRAIN});rod(x,0,z,0.035,0.72,"black");lathe(x,0,z,[[0.24,0],[0.24,0.02],[0.04,0.05]],"black",{n:16});block(x,z,r*0.8,r*0.8);}
+function table(x,z,r){lathe(x,0.72,z,[[0.001,0],[r,0],[r,0.04],[0.001,0.045]],"wood",{n:24,mat:GRAIN});rod(x,0,z,0.035,0.72,"black");lathe(x,0,z,[[0.17,0],[0.17,0.02],[0.04,0.05]],"black",{n:16});block(x,z,r*0.8,r*0.8);}
 function counter(x0,z0,x1,z1,col,top){box(x0,0,z0,x1,1.02,z1,col,{mat:GRAIN,st:0.4});box(x0-0.06,1.02,z0-0.06,x1+0.06,1.09,z1+0.06,top||"stone",{mat:MARBLE,st:0.4});block((x0+x1)/2,(z0+z1)/2,(x1-x0)/2+0.02,(z1-z0)/2+0.02);}
 function window_(x0,x1,y0,y1,z){face([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[0,0,1],"sky",LAMP,1);const n=Math.round((x1-x0)/1.4);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;box(x-0.04,y0,z-0.01,x+0.04,y1,z+0.06,"trim",{oc:0});}for(const y of[y0-0.04,y1-0.04])box(x0-0.06,y,z-0.01,x1+0.06,y+0.08,z+0.09,"trim",{oc:0});}
 
@@ -234,14 +234,22 @@ ROOMS.in_motors=(hw,hd,h)=>{const spots={cars:[]};
  for(const x of[-6,-2,2,6])for(const z of[-4.5,0.5,4.5]){box(x-0.07,h-0.05,z-1.2,x+0.07,h-0.02,z+1.2,"glow",{mat:LAMP,oc:0,st:2});lamp(x,h-0.4,z,3.0,2.2,[1,0.96,0.9]);}
  spots.staff=[[hw-1.8,2.7],[-2.8,2.2]];spots.sign=[0,h-0.5,-hd+0.08];spots.start=[0,hd-1.3];spots.door=[0,hd-0.5];return spots;};
 
-ROOMS.in_tunnel=(hw,hd,h)=>{const spots={};const W=2.3,END=-2.5;
+ROOMS.in_tunnel=(hw,hd,h)=>{const spots={art:[]};const W=2.3,END=-2.5,k2=i=>i%4?"panel":"blanket";
  // floor: rubber mat down the corridor, grass outside
  face([[-hw,0,END],[hw,0,END],[hw,0,-hd],[-hw,0,-hd]],[0,1,0],"grass",CARPET,0.5);face([[-W,0,hd+3.6],[W,0,hd+3.6],[W,0,END],[-W,0,END]],[0,1,0],"mat",CARPET,0.5);
  // corridor walls (the camera may stand behind them and look through) and its roof
  for(const s of[-1,1]){const x=s*W;face(s<0?[[x,0,hd],[x,0,END],[x,3.1,END],[x,3.1,hd]]:[[x,0,END],[x,0,hd],[x,3.1,hd],[x,3.1,END]],[-s,0,0],"wall",0,0.5);
   const f=(z0,z1,y0,y1,c,m)=>face(s<0?[[x+0.012,y0,z1],[x+0.012,y0,z0],[x+0.012,y1,z0],[x+0.012,y1,z1]]:[[x-0.012,y0,z0],[x-0.012,y0,z1],[x-0.012,y1,z1],[x-0.012,y1,z0]],[-s,0,0],c,m||0,0.6);
-  f(END,hd,1.05,1.3,"stripe");for(let z=END+1.4;z<hd-1;z+=2.4){f(z,z+1.0,1.55,2.35,"board");f(z+1.3,z+1.38,0.4,2.7,"glow",LAMP);lamp(s*(W-0.4),2.4,z+1.34,0.8,1.0,WARM);}
-  block(s*(W+hw)/2,(hd+END)/2,(hw-W)/2,(hd-END)/2);}
+  f(END,hd,1.05,1.3,"stripe");for(let z=END+1.4;z<hd-1;z+=2.4){f(z-0.24,z+1.24,1.33,2.47,"trim");f(z+1.3,z+1.38,0.4,2.7,"glow",LAMP);lamp(s*(W-0.4),2.4,z+1.34,0.8,1.0,WARM);}
+  block(s*(W+hw)/2,(hd+END)/2,(hw-W)/2,(hd-END)/2);
+  /* benches with towels and bottles under the pictures */
+  let i=0;for(let z=END+1.4;z<hd-1;z+=2.4,i++){spots.art.push([s*(W-0.03),1.9,z+0.5,-s,(i*2+(s>0?1:0))%8]);if(s>0?(i===1||i===2):(i===4))continue;
+   box(Math.min(s*(W-0.44),s*W),0.42,z-0.05,Math.max(s*(W-0.44),s*W),0.5,z+1.05,"wood",{mat:GRAIN,st:0.5});for(const zz of[z+0.05,z+0.95])rod(s*(W-0.22),0,zz,0.03,0.42,"steel");
+   if(i%2){box(s*(W-0.24)-0.17,0.5,z+0.18,s*(W-0.24)+0.17,0.57,z+0.48,"white",{st:0.5});box(s*(W-0.24)-0.17,0.57,z+0.2,s*(W-0.24)+0.17,0.62,z+0.46,"accent",{oc:0});}else{for(const k of[0,1,2]){rod(s*(W-0.2),0.5,z+0.2+k*0.13,0.035,0.2,k===1?"accent":"white");}box(s*(W-0.26)-0.16,0.5,z+0.62,s*(W-0.26)+0.16,0.76,z+0.98,k2(i),{st:0.4});}
+   block(s*(W-0.22),z+0.5,0.24,0.56);}}
+ /* the ball rack */
+ {const x=-W+0.26,z=END+1.4+2.4*4+0.5;for(const zz of[z-0.6,z+0.6])for(const dx of[-0.2,0.2])rod(x+dx,0,zz,0.022,0.95,"steel");for(const y of[0.32,0.72]){for(const dx of[-0.2,0.2])box(x+dx-0.02,y,z-0.6,x+dx+0.02,y+0.03,z+0.6,"steel",{oc:0});for(let k=0;k<4;k++)ball(x,y+0.17,z-0.42+k*0.28,0.135,k%2?"white":"ring",{n:14});}block(x,z,0.28,0.66);spots.rack=[x,z];}
+ spots.badge=[W-0.05,END+1.4+2.4*2+0.5];
  face([[-W,3.1,END],[W,3.1,END],[W,3.1,hd],[-W,3.1,hd]],[0,-1,0],"ceil",0,0.7);door(hd,0);face([[W,0,hd-0.01],[-W,0,hd-0.01],[-W,3.1,hd-0.01],[W,3.1,hd-0.01]],[0,0,-1],"wall",0,0.6);door(hd-0.03,0);
  for(let z=END+1;z<hd;z+=3){box(-0.5,3.07,z,0.5,3.09,z+0.5,"glow",{mat:LAMP,oc:0});lamp(0,2.7,z+0.25,2.0,2.2);}
  // the mouth of the tunnel
@@ -276,25 +284,46 @@ ROOMS.in_cafe=(hw,hd,h)=>{const spots={seats:[],tables:[]};
  for(const[x,z]of[[-2.5,1.7],[2.5,1.7],[2.8,-2],[2.5,4.2]])downlight(x,z,h,2.4,1.4,WARM);
  spots.counter=[-0.9,-2.3];spots.barista=[-1.0,-4.3];spots.board=[3.4,2.15,-hd+0.02,0];spots.sign=[-1.0,h-0.45,-hd+0.08];spots.start=[2.6,hd-1.2];spots.door=[2.6,hd-0.5];return spots;};
 
-ROOMS.in_flats=(hw,hd,h)=>{const spots={places:[]};const P=2.2;
+ROOMS.in_flats=(hw,hd,h)=>{const spots={places:[],nums:[]};const P=2.2,F=P+0.08;
  shell(hw,hd,h,{floor:["floor",PLANK,0.3]});door(hd,0);
  // the wall between the hall and the home, with an open doorway
- for(const[x0,x1]of[[-hw,-0.85],[0.85,hw]]){box(x0,0,P-0.08,x1,h,P+0.08,"wall",{st:0.5,oc:0,no:"Yy"});block((x0+x1)/2,P,(x1-x0)/2,0.09);}box(-0.85,2.45,P-0.08,0.85,h,P+0.08,"wall",{st:0.5,oc:0});for(const x of[-0.9,0.82])box(x,0,P-0.11,x+0.08,2.5,P+0.11,"trim",{oc:0});box(-0.9,2.42,P-0.11,0.9,2.52,P+0.11,"trim",{oc:0});
- // the hall: desk, lift doors, post boxes
- counter(-4.9,3.8,-3.0,4.5,"panel");box(-4.3,1.09,3.95,-3.8,1.42,4.0,"black");
+ for(const[x0,x1]of[[-hw,-0.85],[0.85,hw]]){box(x0,0,P-0.08,x1,h,F,"wall",{st:0.5,oc:0,no:"Yy"});block((x0+x1)/2,P,(x1-x0)/2,0.09);}box(-0.85,2.45,P-0.08,0.85,h,F,"wall",{st:0.5,oc:0});for(const x of[-0.9,0.82])box(x,0,P-0.11,x+0.08,2.5,P+0.11,"trim",{oc:0});box(-0.9,2.42,P-0.11,0.9,2.52,P+0.11,"trim",{oc:0});
+ // a picture: a frame on a wall that faces +z, with hills and a sun
+ const art=(x,y,w,ht,z,c)=>{box(x-w/2-0.05,y-ht/2-0.05,z,x+w/2+0.05,y+ht/2+0.05,z+0.03,"wood",{mat:GRAIN,oc:0,no:"z"});box(x-w/2,y-ht/2,z+0.03,x+w/2,y+ht/2,z+0.034,"linen",{oc:0,no:"z"});box(x-w/2+0.04,y-ht/2+0.04,z+0.034,x+w/2-0.04,y-ht*0.06,z+0.037,c,{oc:0,no:"z"});box(x-w/2+0.04,y-ht/2+0.04,z+0.037,x,y-ht*0.26,z+0.04,"accent",{oc:0,no:"z"});disc(x+w*0.2,y+ht*0.2,z+0.038,Math.min(w,ht)*0.13,"cush",0,20);};
+ // skirting and a panelled lower half on both faces of that wall
+ for(const[x0,x1]of[[-hw,-0.93],[0.93,hw]]){box(x0,0,F,x1,0.14,F+0.025,"trim",{oc:0,no:"z",st:1});box(x0,0,P-0.105,x1,0.14,P-0.08,"trim",{oc:0,no:"Z",st:1});box(x0,0.14,F,x1,0.95,F+0.012,"panel",{oc:0,no:"z",st:0.6});box(x0,0.95,F,x1,1.02,F+0.035,"trim",{oc:0,no:"z",st:1});}
+ // the other flats' doors, one each side of yours
+ for(const[n,x]of[[1,-2.15],[3,2.15]]){box(x-0.56,0,F,x+0.56,2.42,F+0.05,"trim",{oc:0,no:"z"});box(x-0.47,0,F+0.05,x+0.47,2.33,F+0.07,"door",{mat:GRAIN,oc:0,no:"z",st:0.6});for(const[y0,y1]of[[0.18,1.0],[1.2,2.14]])box(x-0.33,y0,F+0.07,x+0.33,y1,F+0.082,["door",0.82],{mat:GRAIN,oc:0,no:"z"});ball(x+(n===1?0.34:-0.34),1.1,F+0.11,0.035,"brass",{mat:GLOSS,n:8});box(x-0.14,1.62,F+0.082,x+0.14,1.9,F+0.092,"brass",{mat:GLOSS,oc:0,no:"z"});spots.nums.push([x,1.76,F+0.096,n]);
+   box(x-0.18,2.56,F,x+0.18,2.66,F+0.07,"glow",{mat:LAMP,oc:0});lamp(x,2.45,F+0.35,0.9,1.3,WARM);box(x-0.45,0.008,F+0.1,x+0.45,0.022,F+0.6,"blanket",{mat:RUG,oc:0,no:"y"});}
+ // post boxes beside your doorway, a picture over them and one on the other side
+ box(0.98,0.98,F,1.52,1.9,F+0.05,"wood",{mat:GRAIN,oc:0,no:"z"});for(let i=0;i<2;i++)for(let j=0;j<4;j++){const x=1.0+i*0.255,y=1.0+j*0.22;box(x,y,F+0.05,x+0.24,y+0.2,F+0.075,"brass",{mat:GLOSS,oc:0,no:"z"});box(x+0.05,y+0.13,F+0.075,x+0.19,y+0.145,F+0.078,"black",{oc:0,no:"z"});ball(x+0.12,y+0.06,F+0.082,0.014,"black",{n:6});}
+ art(1.25,2.25,0.46,0.4,F,"blanket");art(-1.22,1.72,0.42,0.6,F,"panel");
+ // the desk, clerk's side by your door
+ counter(-2.45,4.05,-1.15,4.6,"panel");box(-2.05,1.09,4.12,-1.65,1.36,4.16,"black");lathe(-1.35,1.09,4.3,[[0.07,0],[0.065,0.02],[0.02,0.07],[0.001,0.075]],"brass",{n:14,mat:GLOSS});
+ lathe(-2.28,1.09,4.3,[[0.07,0],[0.02,0.02],[0.014,0.24]],"brass",{n:10});lathe(-2.28,1.33,4.3,[[0.13,0],[0.08,0.13]],"glow",{n:14,mat:LAMP});lamp(-2.28,1.45,4.4,0.6,1.2,WARM);
+ // somewhere to wait: a bench seat, a little table and a lamp
+ sofa(2.15,4.55,1.5,-Math.PI/2);lowTable(1.35,5.55,0.42,0.42);lathe(1.35,0.4,5.55,[[0.07,0],[0.09,0.14],[0.04,0.2]],"accent",{n:12});floorLamp(2.45,3.45,0.8,2.0);
  for(const z of[3.6,5.2]){box(hw-0.06,0,z-0.55,hw,2.3,z+0.55,"steel",{mat:GLOSS,st:0.5,oc:0,no:"X"});box(hw-0.075,0,z-0.008,hw-0.06,2.3,z+0.008,"black",{oc:0});box(hw-0.09,2.4,z-0.2,hw-0.06,2.55,z+0.2,"glow",{mat:LAMP,oc:0});}
- for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(-hw,1.0+j*0.3,2.6+i*0.3,-hw+0.05,1.26+j*0.3,2.86+i*0.3,"brass",{mat:GLOSS,oc:0,no:"x"});
- plant(2.6,hd-0.6,1.7,0.3);block(2.6,hd-0.6,0.28,0.28);box(-1.0,0.012,3.0,1.0,0.025,6.4,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
- // the home: a bed, a sofa facing the screen, a kitchen, a wide window
+ plant(-2.75,5.25,1.5,0.3);block(-2.75,5.25,0.28,0.28);plant(2.85,2.75,1.8,0.3);block(2.85,2.75,0.28,0.28);box(-0.8,0.012,2.5,0.8,0.025,6.4,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
+ // the home: a lounge that faces you as you walk in, with a wall of its own; the bed and kitchen to the sides
  window_(-3.6,3.6,0.8,2.6,-hd+0.015);
  {const x=-hw+1.15,z=-4.4;box(x-0.9,0,z-1.15,x+0.9,0.32,z+1.15,"wood",{mat:GRAIN,st:0.5});box(x-0.95,0.1,z-1.3,x+0.95,1.15,z-1.15,"sofa",{mat:FABRIC,st:0.4});soft(x,0.3,z,1.74,0.24,2.2,"linen",{r:0.09});soft(x,0.42,z+0.4,1.8,0.14,1.4,"blanket",{r:0.06});for(const e of[-0.42,0.42])soft(x+e,0.52,z-0.75,0.66,0.16,0.42,"white",{r:0.08,puff:0.2});block(x,z,0.95,1.25);
   cb(x+1.3,0,z-0.95,0.46,0.5,0.46,"wood",{mat:GRAIN,st:0.3});lathe(x+1.3,0.5,z-0.95,[[0.07,0],[0.03,0.12],[0.02,0.2]],"brass",{n:12});lathe(x+1.3,0.7,z-0.95,[[0.16,0],[0.11,0.2]],"glow",{n:14,mat:LAMP});lamp(x+1.3,0.85,z-0.9,1.0,1.4,WARM);spots.bed=[x+1.35,z+0.3];}
- box(0.6,0.015,-3.3,4.4,0.03,0.7,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});sofa(2.5,0.2,2.6,Math.PI);lowTable(2.5,-1.1,1.1,0.6);
+ const W=-3.75;box(-2.3,0,W-0.14,2.3,2.62,W,"panel",{st:0.4,oc:0,no:"y"});box(-2.34,2.62,W-0.16,2.34,2.7,W+0.02,"trim",{oc:0});box(-2.3,0,W,2.3,0.14,W+0.025,"trim",{oc:0,no:"z"});block(0,W-0.07,2.32,0.09);
+ art(0,1.82,0.95,0.68,W,"blanket");art(-0.86,1.7,0.44,0.56,W,"velvet");art(0.86,1.98,0.44,0.44,W,"sofa");
+ // shelves with books and small things, right of the sofa
+ {const x0=1.5,x1=2.22,z0=W,z1=W+0.34;for(const x of[x0,x1-0.04])box(x,0,z0,x+0.04,2.1,z1,"wood",{mat:GRAIN,st:0.6});for(const y of[0.08,0.55,1.02,1.49,1.96])box(x0,y,z0,x1,y+0.04,z1,"wood",{mat:GRAIN,oc:0});
+  for(const y of[0.59,1.06,1.53]){let x=x0+0.07;while(x<x1-0.3){const w=0.045+rnd()*0.035,t=0.24+rnd()*0.14;box(x,y,z0+0.04,x+w-0.008,y+t,z0+0.26,["accent","cush","blanket","linen","sofa"][Math.floor(rnd()*5)],{oc:0});x+=w;}ball(x1-0.17,y+0.08,z0+0.18,0.075,"accent",{n:10});}
+  plant((x0+x1)/2,z0+0.17,0.42,0.14,{y:2.0,n:14});cb((x0+x1)/2,0.12,z0+0.17,0.56,0.3,0.26,"cush",{mat:FABRIC});block((x0+x1)/2,z0+0.17,0.37,0.18);}
+ sofa(-0.05,W+0.55,2.3,0);floorLamp(-1.72,W+0.3,1.4,2.4);
+ box(-1.95,0.015,W+0.1,1.95,0.03,0.7,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
+ // two armchairs turned in toward the table, so the way in is furnished too
+ sofa(-1.48,-1.45,0.98,Math.PI/2,{col:"cush"});sofa(1.48,-1.45,0.98,-Math.PI/2,{col:"cush"});lowTable(0,-1.85,1.0,0.5);box(-0.3,0.4,-1.98,0.05,0.43,-1.74,"accent",{oc:0});lathe(0.27,0.4,-1.85,[[0.05,0],[0.08,0.1],[0.03,0.16]],"pot",{n:12});
  box(1.3,0,-hd+0.06,3.7,0.45,-hd+0.55,"wood",{mat:GRAIN,st:0.4});box(1.55,0.55,-hd+0.2,3.45,1.62,-hd+0.26,"black");face([[1.6,0.6,-hd+0.265],[3.4,0.6,-hd+0.265],[3.4,1.57,-hd+0.265],[1.6,1.57,-hd+0.265]],[0,0,1],"screen",LAMP,1);block(2.5,-hd+0.3,1.2,0.3);
  counter(hw-0.65,-3.4,hw-0.02,-0.6,"panel");box(hw-0.66,0,-0.55,hw,1.95,0.25,"steel",{mat:GLOSS,st:0.5});block(hw-0.33,-0.15,0.34,0.42);for(const y of[1.6,2.05])box(hw-0.3,y,-3.3,hw,y+0.04,-0.7,"wood",{mat:GRAIN});for(let i=0;i<7;i++)lathe(hw-0.16,1.64,-3.1+i*0.36,[[0.05,0],[0.07,0.14],[0.03,0.2]],i%2?"accent":"white",{n:10});
- plant(-0.6,-hd+0.55,1.7,0.3);block(-0.6,-hd+0.55,0.28,0.28);floorLamp(hw-0.45,1.5,1.2,2.2);
- for(const[x,z]of[[-3,-3],[0,-3],[3,-3],[-3,0.4],[1.2,0.4],[-3,4.6],[0,4.2],[3,4.6]])downlight(x,z,h,2.6,1.6,WARM);lamp(0,1.8,-hd+0.8,3.0,0.0,DAY);
- spots.places=[[1.95,0.25,0,Math.PI,0.47],[3.05,0.25,0,Math.PI,0.47]];spots.desk=[-3.9,3.2];spots.clerk=[-3.95,5.1];spots.sign=[0,h-0.4,P+0.12];spots.doorway=[0,P];spots.start=[0,hd-1.2];spots.door=[0,hd-0.5];return spots;};
+ plant(-2.75,-1.5,1.5,0.3);block(-2.75,-1.5,0.28,0.28);plant(2.7,-1.1,1.2,0.26);block(2.7,-1.1,0.26,0.26);floorLamp(hw-0.45,1.5,1.2,2.2);
+ for(const[x,z]of[[-3,-3],[0,-2.4],[3,-3],[-3,0.4],[1.2,0.4],[-3,4.6],[0,4.2],[3,4.6]])downlight(x,z,h,2.6,1.6,WARM);lamp(0,1.8,-hd+0.8,3.0,0.0,DAY);
+ spots.places=[[-0.5,W+0.58,0,0,0.47],[0.45,W+0.58,0,0,0.47]];spots.desk=[-1.5,5.35];spots.clerk=[-1.8,3.6];spots.sign=[0,h-0.4,P+0.12];spots.doorway=[0,P];spots.start=[0,hd-1.2];spots.door=[0,hd-0.5];return spots;};
 
 ROOMS.in_hall=(hw,hd,h)=>{const spots={cabs:[],seats:[],tiles:[]};
  shell(hw,hd,h,{floor:["floor",PLANK,0.3]});door(hd,0);
