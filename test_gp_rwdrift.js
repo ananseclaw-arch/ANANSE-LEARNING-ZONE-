@@ -1,0 +1,36 @@
+// test_gp_rwdrift.js - job 1227-1931: the DRIFT button's slide layer in rw_sim.js, the score, the drift lot and the save (rw_drift_sim.js). Node only.
+const D=__dirname+"/assets/realworld/",M=require(D+"rw_map.js"),R=require(D+"rw_sim.js"),fs=require("fs"),dt=1/60;let n=0,bad=0;const ok=(c,m,v)=>{n++;if(!c){bad++;console.log("FAIL "+m+(v!==undefined?" :: "+JSON.stringify(v).slice(0,300):""));}};
+const open=()=>{const W=R.world({...M,districts:M.districts.map(d=>({...d,blds:[]})),statics:[]},{life:false});W.yard=()=>"road";W.sh.m.clear();if(W.fh)W.fh.m.clear();W.lh.m.clear();W.wall=[-1e5,-1e5,1e5,1e5];return W;};
+const I=o=>Object.assign({easy:1,feel:0,hold:1,real:1,mode:"track",gas:1,brake:0,rev:0,steer:0,dh:0,hw:0,str:0,aid:null,dhk:0.5},o),W=open();W.nodes=[];
+{const e=R.nearestLanePoint;}
+const run=(o,f,sec,h=0.5)=>{const c=R.newCar(o.id||"falcon",o.x||5000,o.z||5000,o.yaw||0);c.v=R.ms(o.mph==null?40:o.mph);const r={c,mx:0,on:0,n:0,nan:0};for(let i=0;i<sec*60;i++){const q=f(i*dt,c);R.carStep(o.W||W,c,I(Object.assign({dhk:h},q)),dt);if(c.sl){r.on++;r.mx=Math.max(r.mx,Math.abs(c.sl.b));r.sg=Math.sign(c.sl.b);}for(const k of["x","z","yaw","v","steer","yawRate"])if(!Number.isFinite(c[k]))r.nan++;}r.n=c.slN||0;return r;};
+const hd=t=>({steer:t>0.2&&t<1.6?1:0,drift:t>0.2&&t<1.6?1:0});
+for(const id of R.RW_CAR_ORDER)for(const m of[20,30,50,80,140])for(const h of[0,0.5,0.75,1]){const r=run({id,mph:m},hd,7,h);ok(r.n===1&&r.mx>0.3,"a slide starts",[id,m,h,r.mx]);ok(!r.c.sl&&r.c.slLast&&r.c.slLast.why==="caught"||m<25,"and is caught without help from the driver",[id,m,h,r.c.sl&&r.c.sl.b,r.c.slLast]);ok(!r.nan,"numbers");if(h>=0.5)ok(!r.c.slLast||!r.c.slLast.spin,"no spin with help",[id,m,h]);if(h===1)ok(r.mx<0.72,"full help keeps it small",[id,m,r.mx]);}
+ok(run({mph:50},hd,7,1).mx<run({mph:50},hd,7,.75).mx&&run({mph:50},hd,7,.75).mx<run({mph:50},hd,7,.5).mx&&run({mph:50},hd,7,.5).mx<run({mph:50},hd,7,0).mx,"more help, smaller angle");
+// nothing happens: standing, slow, bike, reverse, straight ahead
+{const r=run({mph:0},t=>({gas:0,steer:1,drift:1}),6);ok(r.n===0&&Math.hypot(r.c.x-5000,r.c.z-5000)===0,"standing still, DRIFT does not move the car",[r.c.x,r.c.z]);}
+{const r=run({mph:14},t=>({gas:0,steer:1,drift:1}),3);ok(r.n===0,"under 15 mph nothing");}{R.BIKES.length||require(D+"rw_more_sim.js").on(()=>1);for(const id of R.BIKES)ok(run({id,mph:50},hd,4).n===0,"never on a bike",id);}
+{const r=run({mph:-10},t=>({gas:0,rev:1,steer:1,drift:1}),3);ok(r.n===0&&r.c.v<0,"never in reverse");}{const r=run({mph:50},t=>({steer:0,drift:1}),3);ok(r.n===0,"straight ahead: nothing yet");const q=run({mph:50},t=>({steer:t>1?1:0,drift:t<2?1:0}),5);ok(q.n===1,"but it waits for the steering",q.n);}
+// one press = one start; press again = another
+{const r=run({mph:60},t=>({steer:t<1?1:0,drift:1}),9);ok(r.n===1,"held down it starts once",r.n);const q=run({mph:60},t=>({steer:t%3<1?1:0,drift:t%3<1?1:0}),9);ok(q.n===3,"three presses, three slides",q.n);}
+// side: steering + turns toward + yaw, the nose goes in, the tail goes out
+for(const s of[1,-1]){const r=run({mph:45},t=>({steer:t<1?s:0,drift:t<1?1:0}),0.9);ok(r.sg===s&&r.c.yaw*s>0,"the nose turns in on the side he steers",[s,r.sg,r.c.yaw]);}
+// steering the other way catches it sooner than doing nothing
+{const f=k=>{const c=R.newCar("falcon",5000,5000,0);c.v=R.ms(50);let t=0;for(let i=0;i<500;i++){t=i*dt;R.carStep(W,c,I({dhk:0.25,steer:t<1.2?1:k&&c.sl&&Math.abs(c.sl.b)>.15?-0.6:0,drift:t<1.2?1:0}),dt);if(t>1.2&&!c.sl)return t-1.2;}return 99;};ok(f(1)<f(0),"steering back catches it sooner",[f(1),f(0)]);}
+// 8 seconds held, wild hands, other frame rates
+for(const h of[0,0.5,1]){const r=run({mph:50},t=>({steer:1,drift:t<8?1:0}),12,h);ok(!r.nan&&r.c.v>=0,"held 8 s",r.c.v);}
+{const q=R.rng(4);let o={};for(let k=0;k<40;k++){const r=run({mph:q()*90,id:R.RW_CAR_ORDER[k%6]},t=>{if(q()<0.05)o={steer:q()*2-1,drift:q()<.6?1:0,gas:q()<.7?1:0,brake:q()<.15?1:0,rev:q()<.1?1:0};return o;},20,q());ok(!r.nan&&Math.abs(r.c.v)<130&&!(r.c.sl&&Math.abs(r.c.sl.r)>12),"wild hands",r.c.v);}}
+{const f=H=>{const c=R.newCar("falcon",5000,5000,0);c.v=R.ms(50);for(let i=0;i<2*H;i++){const t=i/H;R.carStep(W,c,I({steer:t<1?1:0,drift:t<1?1:0}),1/H);}return[c.x,c.z,c.yaw];},a=f(30),b=f(60),c=f(120);ok(Math.hypot(a[0]-c[0],a[1]-c[1])<2.5&&Math.hypot(b[0]-c[0],b[1]-c[1])<1.5,"the same slide at 30, 60 and 120 frames",[a,b,c]);}
+// in the real city: walls, ramp, teleport, hill, kerb
+const Q=require(D+"rw_quest_sim.js"),C=R.world(M,{wash:1});Q.world(C);
+{let hits=0,scr=0,jump=0,snap=0,pinBad=0,why={};const r=R.rng(12),L=C.lanes.filter(l=>!l.closed&&l.path.len>80);for(let k=0;k<400;k++){const l=L[Math.floor(r()*L.length)],p=R.pathAt(l.path,l.path.len*(0.2+r()*0.5)),c=R.newCar(R.RW_CAR_ORDER[k%6],p.x,p.z,Math.atan2(p.dx,p.dz));c.v=R.ms(20+r()*50);const s=r()<.5?1:-1,h=[0,.5,.75,1][k%4],T=0.6+r()*2;let py=c.yaw,px=c.x,pz=c.z,n0=0,was=0;
+  for(let i=0;i<360;i++){const t=i*dt,a=!!c.sl;R.carStep(C,c,I({dhk:h,dh:h>=.75?2:h?1:0,hw:h*2,steer:t<T?s:0,drift:t<T?1:0,gas:t<T+1?1:0}),dt);const dy=Math.abs(R.angWrap(c.yaw-py));if((a||c.sl)&&dy>0.2){snap++;if(process.env.V)console.log(k,i,a,!!c.sl,dy,c.v,c.slLast,c.hitObj,c.bumps);}if(Math.hypot(c.x-px,c.z-pz)>Math.max(3,Math.abs(c.v)*dt*3+2.6))jump++;if(a&&!c.sl&&c.slLast)why[c.slLast.why]=(why[c.slLast.why]||0)+1;if(a&&c.bumps>n0)c.v===0?hits++:scr++;n0=c.bumps;
+   if(a&&!c.sl&&c.pin&&c.pin.dir>0){const f=C.sh;let into=0;}py=c.yaw;px=c.x;pz=c.z;if(![c.x,c.z,c.yaw,c.v].every(Number.isFinite))pinBad++;}}
+ ok(hits>5&&scr>5,"walls were hit both ways",[hits,scr]);ok(why.hit>10&&why.caught>50,"slides end on a wall, or are caught",why);ok(snap===0,"the nose never snaps round",snap);ok(jump===0,"the car never jumps",jump);ok(!pinBad,"numbers in the city");}
+{const c=R.newCar("falcon",0,-860,0);c.v=20;for(let i=0;i<30;i++)R.carStep(C,c,I({steer:1,drift:1}),dt);ok(!!c.sl,"sliding");c.x+=300;R.carStep(C,c,I({}),dt);ok(!c.sl,"put somewhere else: no slide left");}
+for(const q of C.ramps||[]){const c=R.newCar("falcon",q.x-q.sx*30,q.z-q.cz*30,Math.atan2(q.sx,q.cz));c.v=22;let bad1=0;for(let i=0;i<240;i++){R.carStep(C,c,I({gas:1,steer:i>20&&i<50?0.2:0,drift:1}),dt);if(c.air&&c.sl)bad1++;}ok(!bad1,"no slide in the air",q.id);}
+{const c=R.newCar("falcon",3,760,0);c.v=22;let b=0;for(let i=0;i<300;i++){R.carStep(C,c,I({steer:i<60?1:i<120?-1:0,drift:i<120?1:0}),dt);if(!Number.isFinite(c.y+c.pitch))b++;}ok(!b,"on the bridge");}
+// traffic: he slides into a standing car side-on or nose-on and nothing goes wrong
+{let e=0,hit=0;for(let k=0;k<60;k++){const TR=R.trafficInit(C,{seed:k+1,n:36});for(let i=0;i<60;i++)R.trafficStep(TR,C,dt,{player:{x:0,z:0,yaw:0,v:0}});const t=TR.cars[k%TR.cars.length]||{x:0,z:0},c=R.newCar("falcon",t.x-14,t.z-3+k%6,Math.PI/2);c.v=18;for(let i=0;i<200;i++){R.carStep(C,c,I({steer:i<50?(k%2?1:-1):0,drift:i<50?1:0,aid:TR,tr:TR}),dt);R.carVsTraffic(C,c,TR,dt);R.trafficStep(TR,C,dt,{player:c});if(!Number.isFinite(c.x+c.z+c.v))e++;}hit+=TR.hits;C.pieces.forEach(q=>q.cars.length=0);C.nodes.forEach(q=>q.occ.clear());}ok(!e,"numbers after hitting traffic");ok(hit>0,"traffic was hit",hit);}
+if(fs.existsSync(D+"rw_drift_sim.js"))require("./tools/realworld/drift_more.js")({R,M,ok,dt,D});
+console.log(bad?bad+" FAILED of "+n:"ALL OK "+n);process.exit(bad?1:0);
