@@ -3,7 +3,7 @@
    Same idea as build_house.js: everything is drawn here in code from simple solids, and two light sets (day, lamps) are ray cast into the corners.
    Colours are NOT baked in: each corner keeps the name of its paint, so one file serves every look of the room (rw_home.js has the paint pots).
    Walls and ceiling face inwards only, so the camera can stand outside a wall and look in. */
-const fs=require("fs"),path=require("path"),DIR=__dirname+"/../../assets/realworld/";const M=require(DIR+"rw_home_sim.js");
+const fs=require("fs"),path=require("path"),DIR=__dirname+"/../../assets/realworld/";const M=require(DIR+"rw_home_sim.js"),IN=require(DIR+"rw_in_sim.js");
 const TAU=Math.PI*2;
 // surface kinds, read by the shader
 const PLAIN=0,PLANK=1,GRAIN=2,FABRIC=3,MARBLE=4,TILE=5,SLAB=6,RUG=7,GLOSS=8,LAMP=9,LEAF=13,CARPET=14;
@@ -197,6 +197,157 @@ ROOMS.roof=(hw,hd,h)=>{const spots={seats:[]};
  part("adult");box(-0.6,0.42,-4.66,0.6,0.47,-4.14,"black",{oc:0});for(let i=0;i<16;i++){const x=-0.5+i*0.066;lathe(x,0.47,-4.4+(i%2?0.08:-0.08),[[0.04,0],[0.028,0.08+rnd()*0.1],[0.001,0.2+rnd()*0.1]],i%3?"flame":"flame2",{n:6,mat:LAMP});}
  part("base");spots.start=[4.8,hd-2.0];spots.door=[4.8,hd-0.9];return spots;};
 
+
+/* ============================================================ stage 4: the walk-in buildings (job 1227-0716) */
+const disc=(x,y,z,r,col,mat,n)=>{for(let i=0;i<(n||24);i++){const a=i/(n||24)*TAU,b=(i+1)/(n||24)*TAU;face([[x,y,z],[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(b)*r,y+Math.sin(b)*r,z],[x,y,z]],[0,0,1],col,mat||0,9);}};
+function chair(x,z,ry,col,spots){const c=Math.cos(ry),s=Math.sin(ry),p=(a,b)=>[x+a*c+b*s,z-a*s+b*c];soft(x,0.42,z,0.46,0.08,0.46,col,{r:0.03,n:3,yaw:ry});const bk=p(0,-0.2);soft(bk[0],0.5,bk[1],0.44,0.48,0.07,col,{r:0.03,n:3,yaw:ry});for(const a of[-0.18,0.18])for(const b of[-0.18,0.18]){const t=p(a,b);rod(t[0],0,t[1],0.018,0.42,"black");}
+  if(spots)spots.push([+x.toFixed(2),+z.toFixed(2),0.47,ry]);block(x,z,0.24,0.24);}
+function table(x,z,r){lathe(x,0.72,z,[[0.001,0],[r,0],[r,0.04],[0.001,0.045]],"wood",{n:24,mat:GRAIN});rod(x,0,z,0.035,0.72,"black");lathe(x,0,z,[[0.17,0],[0.17,0.02],[0.04,0.05]],"black",{n:16});block(x,z,r*0.8,r*0.8);}
+function counter(x0,z0,x1,z1,col,top){box(x0,0,z0,x1,1.02,z1,col,{mat:GRAIN,st:0.4});box(x0-0.06,1.02,z0-0.06,x1+0.06,1.09,z1+0.06,top||"stone",{mat:MARBLE,st:0.4});block((x0+x1)/2,(z0+z1)/2,(x1-x0)/2+0.02,(z1-z0)/2+0.02);}
+function window_(x0,x1,y0,y1,z){face([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[0,0,1],"sky",LAMP,1);const n=Math.round((x1-x0)/1.4);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;box(x-0.04,y0,z-0.01,x+0.04,y1,z+0.06,"trim",{oc:0});}for(const y of[y0-0.04,y1-0.04])box(x0-0.06,y,z-0.01,x1+0.06,y+0.08,z+0.09,"trim",{oc:0});}
+
+ROOMS.in_bank=(hw,hd,h)=>{const spots={};
+ shell(hw,hd,h,{floor:["floor",MARBLE,0.7]});door(hd,0);
+ for(const x of[-5.4,-2.9,2.9,5.4]){lathe(x,0,-hd+0.28,[[0.26,0],[0.26,0.18],[0.19,0.22],[0.17,h-0.3],[0.25,h-0.22],[0.25,h-0.12]],"stone",{n:18,mat:MARBLE});block(x,-hd+0.28,0.26,0.26);}
+ // the teller counter with a brass screen, and the round door of the strong room behind it
+ counter(-3.4,-3.8,3.4,-3.1,"panel");for(let x=-3.3;x<=3.31;x+=1.1)rod(x,1.09,-3.45,0.02,0.9,"brass",{mat:GLOSS});tube([-3.3,1.99,-3.45],[3.3,1.99,-3.45],0.025,"brass",{mat:GLOSS});
+ for(const x of[-1.7,1.7]){box(x-0.28,1.09,-3.75,x+0.28,1.5,-3.68,"black");box(x-0.4,1.09,-3.35,x+0.4,1.105,-3.14,"linen",{oc:0});chair(x,-4.55,0,"cush");}
+ disc(0,1.95,-hd+0.02,1.25,"steel",GLOSS,40);disc(0,1.95,-hd+0.035,1.02,"trim",GLOSS,40);disc(0,1.95,-hd+0.05,0.86,"steel",GLOSS,40);for(let i=0;i<12;i++){const a=i/12*TAU;ball(Math.cos(a)*1.13,1.95+Math.sin(a)*1.13,-hd+0.08,0.06,"brass",{mat:GLOSS,n:6});}for(let i=0;i<3;i++){const a=i/3*Math.PI;tube([Math.cos(a)*0.5,1.95+Math.sin(a)*0.5,-hd+0.14],[-Math.cos(a)*0.5,1.95-Math.sin(a)*0.5,-hd+0.14],0.035,"brass",{mat:GLOSS});}ball(0,1.95,-hd+0.14,0.13,"brass",{mat:GLOSS});
+ // two money machines on the east wall
+ for(const z of[-0.6,1.0]){box(hw-0.55,0,z-0.45,hw,1.75,z+0.45,"accent",{st:0.4});face([[hw-0.556,1.12,z+0.28],[hw-0.556,1.12,z-0.28],[hw-0.556,1.55,z-0.28],[hw-0.556,1.55,z+0.28]],[-1,0,0],"screen",LAMP,1);box(hw-0.72,0.92,z-0.32,hw-0.55,0.98,z+0.32,"steel",{mat:GLOSS});box(hw-0.57,1.62,z-0.3,hw-0.55,1.7,z+0.3,"glow",{mat:LAMP,oc:0});block(hw-0.32,z,0.34,0.47);}
+ // a rug, rope posts for the line, chairs to wait on, plants
+ box(-1.3,0.012,-2.9,1.3,0.025,3.8,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
+ for(const s of[-1,1]){for(const z of[-1.7,-0.3,1.1]){rod(s*1.55,0,z,0.03,1.0,"brass",{mat:GLOSS});lathe(s*1.55,0,z,[[0.17,0],[0.17,0.03],[0.04,0.06]],"brass",{n:14,mat:GLOSS});ball(s*1.55,1.02,z,0.05,"brass",{mat:GLOSS});block(s*1.55,z,0.12,0.12);}for(const[a,b]of[[-1.7,-0.3],[-0.3,1.1]])tube([s*1.55,0.9,a],[s*1.55,0.9,b],0.025,"velvet",{mat:FABRIC});}
+ spots.seats=[];for(const z of[-0.6,0.3,1.2])chair(-hw+0.5,z,Math.PI/2,"velvet",spots.seats);lowTable(-hw+0.55,2.2,0.6,0.6,"stone");
+ for(const[x,z]of[[-hw+0.55,hd-0.6],[hw-0.55,hd-0.6],[-hw+0.55,-2.6],[hw-0.55,-2.6]]){plant(x,z,1.7,0.32);block(x,z,0.3,0.3);}
+ for(const[x,z]of[[-3,-3],[0,-3],[3,-3],[-3,0.5],[3,0.5],[0,1.5],[-3,3.8],[3,3.8]])downlight(x,z,h,3.2,2.4);lamp(0,3.2,-5.2,1.2,1.2,WARM);
+ spots.counter=[0,-2.5];spots.tellers=[[-1.7,-4.45],[1.7,-4.45]];spots.queue=[[0.2,0.4],[-0.1,1.7]];spots.sign=[0,h-0.55,-hd+0.08];spots.board=[-hw+0.03,2.0,-2.0,1];spots.start=[0,hd-1.2];spots.door=[0,hd-0.5];return spots;};
+
+ROOMS.in_motors=(hw,hd,h)=>{const spots={cars:[]};
+ shell(hw,hd,h,{floor:["floor",GLOSS,0.9]});door(hd,0);
+ window_(-hw+0.5,hw-0.5,0.5,2.9,-hd+0.015);
+ for(const[i,x]of[-5.6,0,5.6].entries()){lathe(x,0,-2.2,[[2.55,0],[2.55,0.05],[2.42,0.075],[0.001,0.075]],"turn",{n:44,mat:GLOSS});for(let k=0;k<44;k++){const a=k/44*TAU,b=(k+0.6)/44*TAU,p=(t,r)=>[x+Math.cos(t)*r,0.082,-2.2+Math.sin(t)*r];face([p(a,2.6),p(b,2.6),p(b,2.68),p(a,2.68)],[0,1,0],"ring",LAMP,9);}spots.cars.push([x,0.08,-2.2,[0.55,0.25,-0.55][i]]);block(x,-2.2,1.4,2.35);lamp(x,h-0.6,-1.4,2.6,2.6,[1,0.97,0.92]);}
+ counter(hw-2.9,3.4,hw-0.7,4.2,"panel");box(hw-2.2,1.09,3.55,hw-1.6,1.5,3.62,"black");
+ sofa(-hw+0.75,4.2,2.6,Math.PI/2);lowTable(-hw+2.0,4.2,0.7,1.0,"stone");for(const i of[0,1,2])box(-hw+1.9+i*0.05,0.4,3.9+i*0.22,-hw+2.15+i*0.05,0.415,4.1+i*0.22,i%2?"accent":"linen",{oc:0});
+ for(const s of[-1,1]){for(const z of[-5,-1.5,2])box(s*hw-s*0.05,0.6,z-0.06,s*hw,2.9,z+0.06,"strip",{mat:LAMP,oc:0});plant(s*(hw-0.6),hd-0.7,2.0,0.36);block(s*(hw-0.6),hd-0.7,0.32,0.32);}
+ box(-hw,3.05,-hd,hw,3.35,-hd+0.02,"stripe",{oc:0,no:"z",st:0.8});
+ for(const x of[-6,-2,2,6])for(const z of[-4.5,0.5,4.5]){box(x-0.07,h-0.05,z-1.2,x+0.07,h-0.02,z+1.2,"glow",{mat:LAMP,oc:0,st:2});lamp(x,h-0.4,z,3.0,2.2,[1,0.96,0.9]);}
+ spots.staff=[[hw-1.8,2.7],[-2.8,2.2]];spots.sign=[0,h-0.5,-hd+0.08];spots.start=[0,hd-1.3];spots.door=[0,hd-0.5];return spots;};
+
+ROOMS.in_tunnel=(hw,hd,h)=>{const spots={art:[]};const W=2.3,END=-2.5,k2=i=>i%4?"panel":"blanket";
+ // floor: rubber mat down the corridor, grass outside
+ face([[-hw,0,END],[hw,0,END],[hw,0,-hd],[-hw,0,-hd]],[0,1,0],"grass",CARPET,0.5);face([[-W,0,hd+3.6],[W,0,hd+3.6],[W,0,END],[-W,0,END]],[0,1,0],"mat",CARPET,0.5);
+ // corridor walls (the camera may stand behind them and look through) and its roof
+ for(const s of[-1,1]){const x=s*W;face(s<0?[[x,0,hd],[x,0,END],[x,3.1,END],[x,3.1,hd]]:[[x,0,END],[x,0,hd],[x,3.1,hd],[x,3.1,END]],[-s,0,0],"wall",0,0.5);
+  const f=(z0,z1,y0,y1,c,m)=>face(s<0?[[x+0.012,y0,z1],[x+0.012,y0,z0],[x+0.012,y1,z0],[x+0.012,y1,z1]]:[[x-0.012,y0,z0],[x-0.012,y0,z1],[x-0.012,y1,z1],[x-0.012,y1,z0]],[-s,0,0],c,m||0,0.6);
+  f(END,hd,1.05,1.3,"stripe");for(let z=END+1.4;z<hd-1;z+=2.4){f(z-0.24,z+1.24,1.33,2.47,"trim");f(z+1.3,z+1.38,0.4,2.7,"glow",LAMP);lamp(s*(W-0.4),2.4,z+1.34,0.8,1.0,WARM);}
+  block(s*(W+hw)/2,(hd+END)/2,(hw-W)/2,(hd-END)/2);
+  /* benches with towels and bottles under the pictures */
+  let i=0;for(let z=END+1.4;z<hd-1;z+=2.4,i++){spots.art.push([s*(W-0.03),1.9,z+0.5,-s,(i*2+(s>0?1:0))%8]);if(s>0?(i===1||i===2):(i===4))continue;
+   box(Math.min(s*(W-0.44),s*W),0.42,z-0.05,Math.max(s*(W-0.44),s*W),0.5,z+1.05,"wood",{mat:GRAIN,st:0.5});for(const zz of[z+0.05,z+0.95])rod(s*(W-0.22),0,zz,0.03,0.42,"steel");
+   if(i%2){box(s*(W-0.24)-0.17,0.5,z+0.18,s*(W-0.24)+0.17,0.57,z+0.48,"white",{st:0.5});box(s*(W-0.24)-0.17,0.57,z+0.2,s*(W-0.24)+0.17,0.62,z+0.46,"accent",{oc:0});}else{for(const k of[0,1,2]){rod(s*(W-0.2),0.5,z+0.2+k*0.13,0.035,0.2,k===1?"accent":"white");}box(s*(W-0.26)-0.16,0.5,z+0.62,s*(W-0.26)+0.16,0.76,z+0.98,k2(i),{st:0.4});}
+   block(s*(W-0.22),z+0.5,0.24,0.56);}}
+ /* the ball rack */
+ {const x=-W+0.26,z=END+1.4+2.4*4+0.5;for(const zz of[z-0.6,z+0.6])for(const dx of[-0.2,0.2])rod(x+dx,0,zz,0.022,0.95,"steel");for(const y of[0.32,0.72]){for(const dx of[-0.2,0.2])box(x+dx-0.02,y,z-0.6,x+dx+0.02,y+0.03,z+0.6,"steel",{oc:0});for(let k=0;k<4;k++)ball(x,y+0.17,z-0.42+k*0.28,0.135,k%2?"white":"ring",{n:14});}block(x,z,0.28,0.66);spots.rack=[x,z];}
+ spots.badge=[W-0.05,END+1.4+2.4*2+0.5];
+ face([[-W,3.1,END],[W,3.1,END],[W,3.1,hd],[-W,3.1,hd]],[0,-1,0],"ceil",0,0.7);door(hd,0);face([[W,0,hd-0.01],[-W,0,hd-0.01],[-W,3.1,hd-0.01],[W,3.1,hd-0.01]],[0,0,-1],"wall",0,0.6);door(hd-0.03,0);
+ for(let z=END+1;z<hd;z+=3){box(-0.5,3.07,z,0.5,3.09,z+0.5,"glow",{mat:LAMP,oc:0});lamp(0,2.7,z+0.25,2.0,2.2);}
+ // the mouth of the tunnel
+ for(const s of[-1,1])box(s*W-0.14,0,END-0.2,s*W+0.14,3.25,END+0.05,"stripe",{st:0.5});box(-W-0.14,3.1,END-0.2,W+0.14,3.55,END+0.05,"stripe",{st:0.5});
+ // the field: white lines, stands on three sides (the crowd is painted on by rw_in.js), floodlights, open sky
+ for(const[x0,z0,x1,z1]of[[-5,-13,5,-12.92],[-5,-4.4,5,-4.32],[-5,-13,-4.92,-4.32],[4.92,-13,5,-4.32],[-1.6,-13,-1.52,-9.6],[1.52,-13,1.6,-9.6],[-1.6,-9.68,1.6,-9.6]])box(x0,0.004,z0,x1,0.012,z1,"line",{no:"xXzZy",oc:0});
+ for(let k=0;k<3;k++){const y=0.45+k*0.42,d=k*0.45;box(-hw+0.02,0,-hd+1.4-d,hw-0.02,y,-hd+1.85-d,"seat",{st:0.8});for(const s of[-1,1])box(s*(hw-1.85+d),0,-hd+1.85,s*(hw-1.4+d),y,END-0.6,"seat",{st:0.8});}
+ block(0,-hd+0.9,hw,0.95);for(const s of[-1,1])block(s*(hw-0.9),(-hd+END)/2,0.95,(END+hd)/2-0.2);
+ for(const x of[-hw+0.3,hw-0.3]){rod(x,0,END-0.6,0.06,3.9,"steel");box(x-0.35,3.9,END-0.75,x+0.35,4.35,END-0.6,"glow",{mat:LAMP,oc:0});}
+ face([[-hw,0,-hd],[hw,0,-hd],[hw,h,-hd],[-hw,h,-hd]],[0,0,1],"sky",LAMP,1);for(const s of[-1,1])face(s<0?[[-hw,0,END],[-hw,0,-hd],[-hw,h,-hd],[-hw,h,END]]:[[hw,0,-hd],[hw,0,END],[hw,h,END],[hw,h,-hd]],[-s,0,0],"sky",LAMP,1);
+ face([[-hw,h,-hd],[hw,h,-hd],[hw,h,END],[-hw,h,END]],[0,-1,0],"sky",LAMP,1);for(const s of[-1,1])face(s<0?[[-hw,0,END],[-W,0,END],[-W,h,END],[-hw,h,END]]:[[W,0,END],[hw,0,END],[hw,h,END],[W,h,END]],[0,0,-1],"wall",0,0.6);face([[-W,3.5,END-0.01],[W,3.5,END-0.01],[W,h,END-0.01],[-W,h,END-0.01]],[0,0,-1],"wall",0,0.6);
+ for(const[x,z]of[[-4,-5],[4,-5],[0,-7],[-4,-10],[4,-10],[0,-12]])lamp(x,4.2,z,3.2,3.4,[1,0.97,0.92]);
+ // a hoop to shoot at
+ rod(0,0,-12.7,0.07,3.0,"steel");box(-0.9,2.7,-12.68,0.9,3.75,-12.6,"white",{st:0.6});box(-0.3,2.95,-12.6,0.3,3.0,-12.59,"accent",{oc:0});for(let i=0;i<20;i++){const a=i/20*TAU,b=(i+1)/20*TAU;tube([Math.cos(a)*0.24,3.02,-12.33+Math.sin(a)*0.24],[Math.cos(b)*0.24,3.02,-12.33+Math.sin(b)*0.24],0.018,"accent");if(i%2===0)tube([Math.cos(a)*0.24,3.0,-12.33+Math.sin(a)*0.24],[Math.cos(a)*0.15,2.65,-12.33+Math.sin(a)*0.15],0.006,"white",{n:4});}block(0,-12.7,0.2,0.2);
+ spots.hoop=[0,3.02,-12.33];spots.line=[0,-8.4];spots.crowd=[[0,1.95,-hd+0.62,hw*2-0.4,1.6,0],[-hw+0.62,1.95,(-hd+END)/2,END+hd-2.6,1.6,1],[hw-0.62,1.95,(-hd+END)/2,END+hd-2.6,1.6,-1]];
+ spots.field=[[-4.2,-11],[4.2,-11],[-4.3,-6]];spots.sign=[0,2.82,END+0.12];spots.start=[0,hd-1.4];spots.door=[0,hd-0.5];return spots;};
+
+ROOMS.in_cafe=(hw,hd,h)=>{const spots={seats:[],tables:[]};
+ shell(hw,hd,h,{floor:["floor",PLANK,0.3]});door(hd,2.6);
+ for(let x=-hw+0.12;x<hw-0.1;x+=0.22)box(x,0,-hd,x+0.13,1.15,-hd+0.035,["wood",0.85+rnd()*0.3],{mat:GRAIN,st:1,oc:0,no:"z"});
+ counter(-3.6,-3.6,1.6,-2.9,"panel");
+ // coffee machine, cups, a glass case of cakes, shelves of jars
+ box(-3.2,1.09,-3.55,-2.35,1.55,-3.05,"steel",{mat:GLOSS,st:0.4});box(-3.1,1.55,-3.5,-2.45,1.62,-3.1,"black");for(const x of[-2.98,-2.6]){rod(x,1.09,-2.98,0.035,0.08,"white");}for(let i=0;i<5;i++)lathe(-1.9+i*0.16,1.09,-3.35,[[0.04,0],[0.052,0.1],[0.048,0.1],[0.035,0.012]],"white",{n:12});
+ box(-0.6,1.09,-3.5,1.3,1.12,-3.0,"brass",{mat:GLOSS});for(const x of[-0.58,1.26])for(const z of[-3.48,-3.04])rod(x,1.12,z,0.012,0.36,"brass");box(-0.6,1.48,-3.5,1.3,1.5,-3.0,"brass",{mat:GLOSS,oc:0});for(let i=0;i<6;i++){const x=-0.35+i*0.3;lathe(x,1.12,-3.25,[[0.09,0],[0.1,0.08],[0.06,0.13],[0.001,0.14]],i%3===0?"accent":i%3===1?"corn":"wood",{n:12});ball(x,1.28,-3.25,0.025,"accent",{n:6});}
+ for(const y of[1.55,2.05]){box(-hw+0.6,y,-hd+0.04,0.0,y+0.05,-hd+0.36,"wood",{mat:GRAIN});for(let i=0;i<13;i++)lathe(-hw+0.85+i*0.36,y+0.05,-hd+0.2,[[0.08,0],[0.09,0.2],[0.05,0.26],[0.001,0.265]],i%3?"pot":"accent",{n:10});}
+ for(const x of[-3,-1,1]){tube([x,h,-3.25],[x,2.4,-3.25],0.008,"black",{n:4});lathe(x,2.2,-3.25,[[0.2,0],[0.06,0.2],[0.03,0.22]],"accent",{n:16});ball(x,2.21,-3.25,0.07,"glow",{mat:LAMP,n:8});lamp(x,2.0,-3.1,1.4,2.0,WARM);}
+ // tables, and a window seat wall
+ for(const[x,z]of[[-3,0.2],[0.4,0.6],[-3,3.0],[0.2,3.3]]){table(x,z,0.44);spots.tables.push([x,0.765,z]);chair(x-0.78,z,Math.PI/2,"cush",spots.seats);chair(x+0.78,z,-Math.PI/2,"cush",spots.seats);tube([x,h,z],[x,2.45,z],0.006,"black",{n:4});lathe(x,2.28,z,[[0.17,0],[0.05,0.17]],"brass",{n:14,mat:GLOSS});ball(x,2.29,z,0.055,"glow",{mat:LAMP,n:8});lamp(x,2.1,z,1.2,1.8,WARM);}
+ sofa(hw-0.6,0.2,2.6,-Math.PI/2,{col:"sofa"});lowTable(hw-1.7,0.2,0.6,1.1,"wood");
+ face([[hw-0.015,0.9,2.3],[hw-0.015,0.9,-2.1],[hw-0.015,2.6,-2.1],[hw-0.015,2.6,2.3]],[-1,0,0],"sky",LAMP,1);for(const z of[-2.1,-0.65,0.8,2.3])box(hw-0.07,0.9,z-0.04,hw,2.6,z+0.04,"trim",{oc:0});for(const y of[0.86,2.58])box(hw-0.1,y,-2.16,hw,y+0.08,2.36,"trim",{oc:0});lamp(hw-0.6,1.9,0,2.4,0.2,DAY);
+ plant(-hw+0.45,hd-0.55,1.7,0.3);block(-hw+0.45,hd-0.55,0.28,0.28);plant(hw-0.45,-hd+0.55,1.5,0.3);block(hw-0.45,-hd+0.55,0.28,0.28);
+ for(const[x,z]of[[-2.5,1.7],[2.5,1.7],[2.8,-2],[2.5,4.2]])downlight(x,z,h,2.4,1.4,WARM);
+ spots.counter=[-0.9,-2.3];spots.barista=[-1.0,-4.3];spots.board=[3.4,2.15,-hd+0.02,0];spots.sign=[-1.0,h-0.45,-hd+0.08];spots.start=[2.6,hd-1.2];spots.door=[2.6,hd-0.5];return spots;};
+
+ROOMS.in_flats=(hw,hd,h)=>{const spots={places:[],nums:[]};const P=2.2,F=P+0.08;
+ shell(hw,hd,h,{floor:["floor",PLANK,0.3]});door(hd,0);
+ // the wall between the hall and the home, with an open doorway
+ for(const[x0,x1]of[[-hw,-0.85],[0.85,hw]]){box(x0,0,P-0.08,x1,h,F,"wall",{st:0.5,oc:0,no:"Yy"});block((x0+x1)/2,P,(x1-x0)/2,0.09);}box(-0.85,2.45,P-0.08,0.85,h,F,"wall",{st:0.5,oc:0});for(const x of[-0.9,0.82])box(x,0,P-0.11,x+0.08,2.5,P+0.11,"trim",{oc:0});box(-0.9,2.42,P-0.11,0.9,2.52,P+0.11,"trim",{oc:0});
+ // a picture: a frame on a wall that faces +z, with hills and a sun
+ const art=(x,y,w,ht,z,c)=>{box(x-w/2-0.05,y-ht/2-0.05,z,x+w/2+0.05,y+ht/2+0.05,z+0.03,"wood",{mat:GRAIN,oc:0,no:"z"});box(x-w/2,y-ht/2,z+0.03,x+w/2,y+ht/2,z+0.034,"linen",{oc:0,no:"z"});box(x-w/2+0.04,y-ht/2+0.04,z+0.034,x+w/2-0.04,y-ht*0.06,z+0.037,c,{oc:0,no:"z"});box(x-w/2+0.04,y-ht/2+0.04,z+0.037,x,y-ht*0.26,z+0.04,"accent",{oc:0,no:"z"});disc(x+w*0.2,y+ht*0.2,z+0.038,Math.min(w,ht)*0.13,"cush",0,20);};
+ // skirting and a panelled lower half on both faces of that wall
+ for(const[x0,x1]of[[-hw,-0.93],[0.93,hw]]){box(x0,0,F,x1,0.14,F+0.025,"trim",{oc:0,no:"z",st:1});box(x0,0,P-0.105,x1,0.14,P-0.08,"trim",{oc:0,no:"Z",st:1});box(x0,0.14,F,x1,0.95,F+0.012,"panel",{oc:0,no:"z",st:0.6});box(x0,0.95,F,x1,1.02,F+0.035,"trim",{oc:0,no:"z",st:1});}
+ // the other flats' doors, one each side of yours
+ for(const[n,x]of[[1,-2.15],[3,2.15]]){box(x-0.56,0,F,x+0.56,2.42,F+0.05,"trim",{oc:0,no:"z"});box(x-0.47,0,F+0.05,x+0.47,2.33,F+0.07,"door",{mat:GRAIN,oc:0,no:"z",st:0.6});for(const[y0,y1]of[[0.18,1.0],[1.2,2.14]])box(x-0.33,y0,F+0.07,x+0.33,y1,F+0.082,["door",0.82],{mat:GRAIN,oc:0,no:"z"});ball(x+(n===1?0.34:-0.34),1.1,F+0.11,0.035,"brass",{mat:GLOSS,n:8});box(x-0.14,1.62,F+0.082,x+0.14,1.9,F+0.092,"brass",{mat:GLOSS,oc:0,no:"z"});spots.nums.push([x,1.76,F+0.096,n]);
+   box(x-0.18,2.56,F,x+0.18,2.66,F+0.07,"glow",{mat:LAMP,oc:0});lamp(x,2.45,F+0.35,0.9,1.3,WARM);box(x-0.45,0.008,F+0.1,x+0.45,0.022,F+0.6,"blanket",{mat:RUG,oc:0,no:"y"});}
+ // post boxes beside your doorway, a picture over them and one on the other side
+ box(0.98,0.98,F,1.52,1.9,F+0.05,"wood",{mat:GRAIN,oc:0,no:"z"});for(let i=0;i<2;i++)for(let j=0;j<4;j++){const x=1.0+i*0.255,y=1.0+j*0.22;box(x,y,F+0.05,x+0.24,y+0.2,F+0.075,"brass",{mat:GLOSS,oc:0,no:"z"});box(x+0.05,y+0.13,F+0.075,x+0.19,y+0.145,F+0.078,"black",{oc:0,no:"z"});ball(x+0.12,y+0.06,F+0.082,0.014,"black",{n:6});}
+ art(1.25,2.25,0.46,0.4,F,"blanket");art(-1.22,1.72,0.42,0.6,F,"panel");
+ // the desk, clerk's side by your door
+ counter(-2.45,4.05,-1.15,4.6,"panel");box(-2.05,1.09,4.12,-1.65,1.36,4.16,"black");lathe(-1.35,1.09,4.3,[[0.07,0],[0.065,0.02],[0.02,0.07],[0.001,0.075]],"brass",{n:14,mat:GLOSS});
+ lathe(-2.28,1.09,4.3,[[0.07,0],[0.02,0.02],[0.014,0.24]],"brass",{n:10});lathe(-2.28,1.33,4.3,[[0.13,0],[0.08,0.13]],"glow",{n:14,mat:LAMP});lamp(-2.28,1.45,4.4,0.6,1.2,WARM);
+ // somewhere to wait: a bench seat, a little table and a lamp
+ sofa(2.15,4.55,1.5,-Math.PI/2);lowTable(1.35,5.55,0.42,0.42);lathe(1.35,0.4,5.55,[[0.07,0],[0.09,0.14],[0.04,0.2]],"accent",{n:12});floorLamp(2.45,3.45,0.8,2.0);
+ for(const z of[3.6,5.2]){box(hw-0.06,0,z-0.55,hw,2.3,z+0.55,"steel",{mat:GLOSS,st:0.5,oc:0,no:"X"});box(hw-0.075,0,z-0.008,hw-0.06,2.3,z+0.008,"black",{oc:0});box(hw-0.09,2.4,z-0.2,hw-0.06,2.55,z+0.2,"glow",{mat:LAMP,oc:0});}
+ plant(-2.75,5.25,1.5,0.3);block(-2.75,5.25,0.28,0.28);plant(2.85,2.75,1.8,0.3);block(2.85,2.75,0.28,0.28);box(-0.8,0.012,2.5,0.8,0.025,6.4,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
+ // the home: a lounge that faces you as you walk in, with a wall of its own; the bed and kitchen to the sides
+ window_(-3.6,3.6,0.8,2.6,-hd+0.015);
+ {const x=-hw+1.15,z=-4.4;box(x-0.9,0,z-1.15,x+0.9,0.32,z+1.15,"wood",{mat:GRAIN,st:0.5});box(x-0.95,0.1,z-1.3,x+0.95,1.15,z-1.15,"sofa",{mat:FABRIC,st:0.4});soft(x,0.3,z,1.74,0.24,2.2,"linen",{r:0.09});soft(x,0.42,z+0.4,1.8,0.14,1.4,"blanket",{r:0.06});for(const e of[-0.42,0.42])soft(x+e,0.52,z-0.75,0.66,0.16,0.42,"white",{r:0.08,puff:0.2});block(x,z,0.95,1.25);
+  cb(x+1.3,0,z-0.95,0.46,0.5,0.46,"wood",{mat:GRAIN,st:0.3});lathe(x+1.3,0.5,z-0.95,[[0.07,0],[0.03,0.12],[0.02,0.2]],"brass",{n:12});lathe(x+1.3,0.7,z-0.95,[[0.16,0],[0.11,0.2]],"glow",{n:14,mat:LAMP});lamp(x+1.3,0.85,z-0.9,1.0,1.4,WARM);spots.bed=[x+1.35,z+0.3];}
+ const W=-3.75;box(-2.3,0,W-0.14,2.3,2.62,W,"panel",{st:0.4,oc:0,no:"y"});box(-2.34,2.62,W-0.16,2.34,2.7,W+0.02,"trim",{oc:0});box(-2.3,0,W,2.3,0.14,W+0.025,"trim",{oc:0,no:"z"});block(0,W-0.07,2.32,0.09);
+ art(0,1.82,0.95,0.68,W,"blanket");art(-0.86,1.7,0.44,0.56,W,"velvet");art(0.86,1.98,0.44,0.44,W,"sofa");
+ // shelves with books and small things, right of the sofa
+ {const x0=1.5,x1=2.22,z0=W,z1=W+0.34;for(const x of[x0,x1-0.04])box(x,0,z0,x+0.04,2.1,z1,"wood",{mat:GRAIN,st:0.6});for(const y of[0.08,0.55,1.02,1.49,1.96])box(x0,y,z0,x1,y+0.04,z1,"wood",{mat:GRAIN,oc:0});
+  for(const y of[0.59,1.06,1.53]){let x=x0+0.07;while(x<x1-0.3){const w=0.045+rnd()*0.035,t=0.24+rnd()*0.14;box(x,y,z0+0.04,x+w-0.008,y+t,z0+0.26,["accent","cush","blanket","linen","sofa"][Math.floor(rnd()*5)],{oc:0});x+=w;}ball(x1-0.17,y+0.08,z0+0.18,0.075,"accent",{n:10});}
+  plant((x0+x1)/2,z0+0.17,0.42,0.14,{y:2.0,n:14});cb((x0+x1)/2,0.12,z0+0.17,0.56,0.3,0.26,"cush",{mat:FABRIC});block((x0+x1)/2,z0+0.17,0.37,0.18);}
+ sofa(-0.05,W+0.55,2.3,0);floorLamp(-1.72,W+0.3,1.4,2.4);
+ box(-1.95,0.015,W+0.1,1.95,0.03,0.7,"rug",{mat:RUG,st:0.4,oc:0,no:"y"});
+ // two armchairs turned in toward the table, so the way in is furnished too
+ sofa(-1.48,-1.45,0.98,Math.PI/2,{col:"cush"});sofa(1.48,-1.45,0.98,-Math.PI/2,{col:"cush"});lowTable(0,-1.85,1.0,0.5);box(-0.3,0.4,-1.98,0.05,0.43,-1.74,"accent",{oc:0});lathe(0.27,0.4,-1.85,[[0.05,0],[0.08,0.1],[0.03,0.16]],"pot",{n:12});
+ box(1.3,0,-hd+0.06,3.7,0.45,-hd+0.55,"wood",{mat:GRAIN,st:0.4});box(1.55,0.55,-hd+0.2,3.45,1.62,-hd+0.26,"black");face([[1.6,0.6,-hd+0.265],[3.4,0.6,-hd+0.265],[3.4,1.57,-hd+0.265],[1.6,1.57,-hd+0.265]],[0,0,1],"screen",LAMP,1);block(2.5,-hd+0.3,1.2,0.3);
+ counter(hw-0.65,-3.4,hw-0.02,-0.6,"panel");box(hw-0.66,0,-0.55,hw,1.95,0.25,"steel",{mat:GLOSS,st:0.5});block(hw-0.33,-0.15,0.34,0.42);for(const y of[1.6,2.05])box(hw-0.3,y,-3.3,hw,y+0.04,-0.7,"wood",{mat:GRAIN});for(let i=0;i<7;i++)lathe(hw-0.16,1.64,-3.1+i*0.36,[[0.05,0],[0.07,0.14],[0.03,0.2]],i%2?"accent":"white",{n:10});
+ plant(-2.75,-1.5,1.5,0.3);block(-2.75,-1.5,0.28,0.28);plant(2.7,-1.1,1.2,0.26);block(2.7,-1.1,0.26,0.26);floorLamp(hw-0.45,1.5,1.2,2.2);
+ for(const[x,z]of[[-3,-3],[0,-2.4],[3,-3],[-3,0.4],[1.2,0.4],[-3,4.6],[0,4.2],[3,4.6]])downlight(x,z,h,2.6,1.6,WARM);lamp(0,1.8,-hd+0.8,3.0,0.0,DAY);
+ spots.places=[[-0.5,W+0.58,0,0,0.47],[0.45,W+0.58,0,0,0.47]];spots.desk=[-1.5,5.35];spots.clerk=[-1.8,3.6];spots.sign=[0,h-0.4,P+0.12];spots.doorway=[0,P];spots.start=[0,hd-1.2];spots.door=[0,hd-0.5];return spots;};
+
+ROOMS.in_hall=(hw,hd,h)=>{const spots={cabs:[],seats:[],tiles:[]};
+ shell(hw,hd,h,{floor:["floor",PLANK,0.3]});door(hd,0);
+ // the dance floor: squares of light
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=-2.5+i*1.0,z=-2.4+j*1.0;box(x+0.03,0.004,z+0.03,x+0.97,0.02,z+0.97,["tile1","tile2","tile3"][(i+j*2)%3],{mat:GLOSS,oc:0,no:"y"});spots.tiles.push([x+0.5,z+0.5]);}
+ // the stage with the beat desk, speakers and a ring of lights
+ box(-3.6,0,-hd,3.6,0.45,-hd+2.6,"stage",{mat:GRAIN,st:0.5});box(-3.6,0.4,-hd+2.56,3.6,0.45,-hd+2.62,"glow2",{mat:LAMP,oc:0});block(0,-hd+1.3,3.6,1.32);
+ box(-1.2,0.45,-hd+1.2,1.2,1.25,-hd+1.9,"panel",{st:0.4});for(let i=0;i<9;i++){ball(-0.9+i*0.22,1.29,-hd+1.55,0.055,i%3===0?"accent":i%3===1?"glow2":"corn",{mat:LAMP,n:8});}
+ for(const s of[-1,1]){box(s*3.0-0.45,0.45,-hd+0.5,s*3.0+0.45,2.4,-hd+1.2,"black");for(const[y,r]of[[1.05,0.3],[1.85,0.18]]){disc(s*3.0,y,-hd+1.215,r,"steel",GLOSS,20);disc(s*3.0,y,-hd+1.22,r*0.7,"black",0,20);}}
+ for(let i=0;i<24;i++){const a=i/23*Math.PI;ball(Math.cos(a)*3.1,1.0+Math.sin(a)*2.7,-hd+0.06,0.09,i%3===0?"accent":i%3===1?"glow2":"corn",{mat:LAMP,n:6});}
+ // the mirror ball
+ tube([0,h,0.1],[0,h-0.45,0.1],0.01,"steel",{n:4});ball(0,h-0.72,0.1,0.28,"steel",{mat:GLOSS,n:18});lamp(0,h-1.2,0.1,1.2,1.6,[0.8,0.6,1.0]);
+ // arcade machines along the west wall
+ for(const[i,z]of[-2.6,-0.6,1.4].entries()){const x=-hw+0.55,c=["accent","glow2","corn"][i];box(x-0.5,0,z-0.55,x+0.25,1.9,z+0.55,"cab",{st:0.4});box(x+0.25,0.9,z-0.55,x+0.55,1.0,z+0.55,"black");face([[x+0.256,1.08,z+0.45],[x+0.256,1.08,z-0.45],[x+0.256,1.66,z-0.45],[x+0.256,1.66,z+0.45]],[1,0,0],"screen",LAMP,1);box(x+0.25,1.72,z-0.5,x+0.32,1.9,z+0.5,c,{mat:LAMP,oc:0});rod(x+0.4,1.0,z-0.2,0.015,0.1,"steel");ball(x+0.4,1.12,z-0.2,0.04,"accent",{n:8});for(const k of[0.1,0.25])ball(x+0.4,1.02,z+k,0.035,c,{n:8,mat:LAMP});block(x,z,0.55,0.58);spots.cabs.push([x+0.256,1.37,z,0.9,0.58]);lamp(x+0.9,1.4,z,0.5,1.0,[0.5,0.7,1.0]);}
+ // the juice bar on the east wall
+ counter(hw-2.0,-3.0,hw-1.35,2.0,"juicewood","stone");for(const z of[-2.4,-1.2,0.0,1.2]){lathe(hw-2.55,0.7,z,[[0.001,0],[0.2,0.01],[0.2,0.07],[0.001,0.09]],"cush",{n:16,mat:FABRIC});rod(hw-2.55,0,z,0.03,0.7,"steel",{mat:GLOSS});lathe(hw-2.55,0,z,[[0.22,0],[0.04,0.04]],"steel",{n:14,mat:GLOSS});block(hw-2.55,z,0.2,0.2);spots.seats.push([hw-2.55,z,0.78,Math.PI/2]);}
+ for(const[i,z]of[-2.6,-1.9].entries()){lathe(hw-1.68,1.09,z,[[0.11,0],[0.11,0.04],[0.05,0.1],[0.13,0.14],[0.14,0.45],[0.04,0.5]],i?"accent":"corn",{n:16,mat:GLOSS});}
+ for(let i=0;i<9;i++)ball(hw-1.68+(rnd()-0.5)*0.2,1.14+(i%2)*0.07,0.9+(rnd()-0.5)*0.35,0.07,["accent","corn","leaf"][i%3],{n:8});
+ for(const y of[1.5,2.05]){box(hw-0.34,y,-3.0,hw,y+0.05,2.0,"wood",{mat:GRAIN});for(let i=0;i<13;i++)lathe(hw-0.18,y+0.05,-2.8+i*0.39,[[0.07,0],[0.08,0.18],[0.035,0.25],[0.001,0.255]],["accent","corn","glow2"][i%3],{n:10});}
+ for(const x of[hw-1.7])for(const z of[-2,0,1.6]){lathe(x,2.7,z,[[0.18,0],[0.05,0.18]],"glow2",{n:14,mat:LAMP});tube([x,h,z],[x,2.88,z],0.006,"black",{n:4});lamp(x,2.5,z,1.0,1.6,WARM);}
+ sofa(-4.6,hd-0.8,2.4,Math.PI);sofa(4.6,hd-0.8,2.4,Math.PI);lowTable(-4.6,hd-2.0,0.9,0.55);lowTable(4.6,hd-2.0,0.9,0.55);
+ for(const[x,z,c]of[[-4,-3,[1,0.35,0.6]],[4,-3,[0.3,0.75,1]],[-4,3,[0.4,1,0.6]],[4,3,[1,0.8,0.3]],[0,-4,[0.7,0.45,1]]]){downlight(x,z,h,2.2,1.6,c);}for(const x of[-2.5,2.5])downlight(x,3.6,h,2.6,1.4,WARM);downlight(0,-0.4,h,2.4,1.0);
+ spots.counter=[hw-3.0,0.6];spots.barista=[hw-0.85,-0.6];spots.dj=[0,-hd+0.75];spots.djy=0.45;spots.front=[0,-hd+3.3];spots.dancers=[[-1.8,-1.4],[1.7,-0.8],[-0.9,1.6],[1.9,1.8]];spots.sign=[0,h-0.5,-hd+0.08];spots.start=[0,hd-1.3];spots.door=[0,hd-0.5];return spots;};
+
 /* =================================================================== light and writing */
 const NR=+process.env.RAYS||48,DIRS=[];for(let i=0;i<NR;i++){const u=(i+0.5)/NR,r=Math.sqrt(u),a=i*2.399963;DIRS.push([r*Math.cos(a),r*Math.sin(a),Math.sqrt(1-u)]);}
 function hit(p,d,max){for(const b of occ){let a=1e-3,e=max;for(let k=0;k<3;k++){const q=1/(d[k]||1e-9);let u=(b[k]-p[k])*q,w=(b[k+3]-p[k])*q;if(u>w){const t=u;u=w;w=t;}if(u>a)a=u;if(w<e)e=w;if(a>e)break;}if(a<=e&&a>2e-3)return true;}return false;}
@@ -211,7 +362,7 @@ function light(p,n,mat,half,h,open){const u=nm(cr(n,Math.abs(n[1])<0.9?[0,1,0]:[
   // soft knee: bright spots stay bright without washing out
   const knee=v=>v<0.85?v:0.85+(v-0.85)*0.35;return{day:open?day:day.map(knee),nt:nt.map(knee)};}
 const enc=v=>Math.round(255*Math.pow(Math.min(1,Math.max(0,v/2)),1/2.2));
-function build(id,edition){const R=M.room(id),[hw,hd,h]=R.size,open=id==="roof";parts=[];occ=[];lamps=[];blocks=[];keys=[];seed=11+id.length*97;part("base");const spots=ROOMS[id](hw,hd,h);
+function build(id,edition){const R=M.room(id)||IN.room(id),[hw,hd,h]=R.size,open=id==="roof";parts=[];occ=[];lamps=[];blocks=[];keys=[];seed=11+id.length*97;part("base");const spots=ROOMS[id](hw,hd,h);
   // a room with things for one edition only is written twice, so grown-up models are never in the children's download
   const two=parts.some(p=>p.name==="adult");if(two)parts=parts.filter(p=>p.name!==(edition==="adult"?"kid":"adult"));
   const V={p:[],n:[],m:[],c:[]},idx=[],info=[],t0=Date.now();
@@ -229,4 +380,4 @@ function build(id,edition){const R=M.room(id),[hw,hd,h]=R.size,open=id==="roof";
   for(const pt of info){if(pt.v1-pt.v0>65535)throw new Error(id+" part too big "+pt.name+" "+(pt.v1-pt.v0));for(let i=pt.start;i<pt.start+pt.count;i++)bi.writeUInt16LE(idx[i]-pt.v0,i*2);}
   const h4=Buffer.alloc(4);h4.writeUInt32LE(hd0.length+pad);const out=edition==="adult"?__dirname+"/../../../adult-app/own/rooms/"+id+".bin":DIR+"rooms/"+id+".bin";fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,Buffer.concat([h4,hd0,Buffer.alloc(pad,32),bp,bc,bn,bi]));
   console.log(id,nv,"corners",idx.length/3,"tris",(fs.statSync(out).size/1024|0)+" KB",((Date.now()-t0)/1000).toFixed(1)+" s",keys.length,"paints",edition||"");if(two&&!edition)build(id,"adult");}
-for(const id of process.argv.slice(2).length?process.argv.slice(2):M.ROOMS.map(r=>r.id))build(id);
+for(const id of process.argv.slice(2).length?process.argv.slice(2):M.ROOMS.concat(IN.ROOMS).map(r=>r.id))build(id);
