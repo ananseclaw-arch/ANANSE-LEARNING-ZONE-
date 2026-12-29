@@ -49,7 +49,7 @@ group("drive",()=>{
   // turn radius at 30 mph, full lock
   {const c=RWS.newCar("suv",0,0,0);c.v=ms(30);const dt=1/120;let mx=0;for(let i=0;i<600;i++){c.v=ms(30);RWS.carStep(E,c,{steer:1,gas:0},dt);}const R=c.v/Math.abs(c.yawRate);ok(R>=8&&R<=16,"30 mph full-lock radius 8-16 m",R);}
   // 200 mph lateral accel
-  {const c=RWS.newCar("suv",0,0,0);const dt=1/120;let mx=0;for(let i=0;i<600;i++){c.v=ms(200);RWS.carStep(E,c,{steer:1},dt);mx=Math.max(mx,c.latA);}ok(mx/9.81<=1.1,"200 mph lateral <= 1.1 g",mx/9.81);}
+  {const c=RWS.newCar("suv",0,0,0);const dt=1/120;let mx=0;for(let i=0;i<600;i++){c.v=ms(200);RWS.carStep(E,c,{steer:1},dt);mx=Math.max(mx,c.latA);}ok(mx/9.81<=1.31,"200 mph lateral <= 1.3 g (cars hold on harder since job 1229-1518)",mx/9.81);}
   // reverse
   {const c=RWS.newCar("suv",0,0,0);const dt=1/60;for(let i=0;i<600;i++)RWS.carStep(E,c,{brake:1},dt);ok(c.rev&&c.v<0,"brake at a standstill -> reverse",[c.rev,c.v]);ok(mph(-c.v)<=15.01,"reverse capped at 15 mph",mph(-c.v));
     for(let i=0;i<300;i++)RWS.carStep(E,c,{gas:1},dt);ok(!c.rev&&c.v>0,"gas after reverse -> drives forward",[c.rev,c.v]);}
