@@ -3,7 +3,7 @@
    Same idea as build_house.js: everything is drawn here in code from simple solids, and two light sets (day, lamps) are ray cast into the corners.
    Colours are NOT baked in: each corner keeps the name of its paint, so one file serves every look of the room (rw_home.js has the paint pots).
    Walls and ceiling face inwards only, so the camera can stand outside a wall and look in. */
-const fs=require("fs"),path=require("path"),DIR=__dirname+"/../../assets/realworld/";const M=require(DIR+"rw_home_sim.js"),IN=require(DIR+"rw_in_sim.js");
+const fs=require("fs"),path=require("path"),DIR=__dirname+"/../../assets/realworld/";const M=require(DIR+"rw_home_sim.js"),IN=require(DIR+"rw_in_sim.js"),RM=require(DIR+"rw_rooms_sim.js");
 const TAU=Math.PI*2;
 // surface kinds, read by the shader
 const PLAIN=0,PLANK=1,GRAIN=2,FABRIC=3,MARBLE=4,TILE=5,SLAB=6,RUG=7,GLOSS=8,LAMP=9,LEAF=13,CARPET=14;
@@ -348,6 +348,50 @@ ROOMS.in_hall=(hw,hd,h)=>{const spots={cabs:[],seats:[],tiles:[]};
  for(const[x,z,c]of[[-4,-3,[1,0.35,0.6]],[4,-3,[0.3,0.75,1]],[-4,3,[0.4,1,0.6]],[4,3,[1,0.8,0.3]],[0,-4,[0.7,0.45,1]]]){downlight(x,z,h,2.2,1.6,c);}for(const x of[-2.5,2.5])downlight(x,3.6,h,2.6,1.4,WARM);downlight(0,-0.4,h,2.4,1.0);
  spots.counter=[hw-3.0,0.6];spots.barista=[hw-0.85,-0.6];spots.dj=[0,-hd+0.75];spots.djy=0.45;spots.front=[0,-hd+3.3];spots.dancers=[[-1.8,-1.4],[1.7,-0.8],[-0.9,1.6],[1.9,1.8]];spots.sign=[0,h-0.5,-hd+0.08];spots.start=[0,hd-1.3];spots.door=[0,hd-0.5];return spots;};
 
+/* =================================================================== the four shells every other building shares (rw_rooms_sim.js, job 1230-0905)
+   Kept plain and small on purpose: the kind of shop, its things and its people are put in at run time by rw_rooms.js.
+   spots: start, sign [x,y,z], counter (where you stand to be served), things [x,z,y of the top] where the things go, seats [x,z,h,yaw], staff and folk [x,z,yaw] */
+const shelfRun=(x0,z0,x1,z1,ys,col)=>{for(const y of ys)box(x0,y,z0,x1,y+0.035,z1,col||"wood",{mat:GRAIN,st:0.8});const ax=Math.abs(x1-x0)>Math.abs(z1-z0);for(const t of[0,1]){const x=ax?(t?x1-0.03:x0+0.03):(x0+x1)/2,z=ax?(z0+z1)/2:(t?z1-0.03:z0+0.03);box(x-0.03,0,z-(ax?Math.abs(z1-z0)/2:0.03),x+0.03,ys[ys.length-1]+0.3,z+(ax?Math.abs(z1-z0)/2:0.03),"trim",{oc:0});}block((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2,Math.abs(z1-z0)/2);};
+ROOMS.rm_shop=(hw,hd,h)=>{const spots={things:[],seats:[],staff:[],folk:[]};shell(hw,hd,h,{floor:["floor",TILE,0.5]});door(hd,0);
+ window_(0.6,hw-0.5,1.0,2.5,-hd+0.02);lamp(1.8,1.9,-hd+0.4,3.0,0.3,DAY);
+ counter(1.2,-1.5,hw-0.4,-0.9,"panel","stone");spots.counter=[2.3,-0.4];spots.staff.push([2.3,-2.3,0]);
+ shelfRun(-hw+0.02,-2.5,-hw+0.42,2.0,[0.35,0.95,1.55]);shelfRun(-3.6,-hd+0.02,-0.4,-hd+0.42,[0.4,1.0,1.6]);
+ for(const[x,z,y]of[[-3.0,-2.6,1.03],[-1.4,-2.6,1.03],[-3.5,-1.4,0.985],[-3.5,0.2,0.985],[-3.5,1.5,0.985],[2.3,-1.2,1.09]])spots.things.push([x,z,y]);
+ cb(hw-0.5,0,1.4,0.5,0.46,1.4,"cush",{mat:FABRIC});block(hw-0.5,1.4,0.25,0.7);spots.seats.push([hw-0.5,1.4,0.46,-Math.PI/2]);
+ plant(-hw+0.5,hd-0.5,1.4,0.26);block(-hw+0.5,hd-0.5,0.26,0.26);
+ for(const[x,z]of[[-2.0,-1.0],[1.6,0.8],[-1.6,1.8]])downlight(x,z,h,2.4,1.4,WARM);
+ spots.folk.push([-1.6,0.2,-Math.PI/2],[0.6,-1.8,Math.PI],[-2.6,1.4,0.5]);spots.sign=[0,h-0.45,-hd+0.08];spots.start=[0,hd-1.1];return spots;};
+ROOMS.rm_hall=(hw,hd,h)=>{const spots={things:[],seats:[],staff:[],folk:[]};shell(hw,hd,h,{floor:["floor",MARBLE,0.5]});door(hd,0);
+ window_(-hw+0.5,-2.0,1.0,2.8,-hd+0.02);window_(2.0,hw-0.5,1.0,2.8,-hd+0.02);lamp(-3.1,2.0,-hd+0.5,3.2,0.3,DAY);lamp(3.1,2.0,-hd+0.5,3.2,0.3,DAY);
+ counter(-1.4,-3.1,1.4,-2.4,"panel","stone");spots.counter=[0,-1.9];spots.staff.push([0,-3.35,0]);
+ for(const[x,z,y]of[[-0.8,-2.75,1.09],[0.8,-2.75,1.09]])spots.things.push([x,z,y]);
+ lowTable(-3.4,-1.0,0.7,0.7,"wood");spots.things.push([-3.4,-1.0,0.4]);
+ shelfRun(hw-0.42,-2.8,hw-0.02,-0.2,[0.9,1.5]);for(const[x,z,y]of[[hw-0.22,-2.2,0.935],[hw-0.22,-1.0,0.935],[hw-0.22,-1.6,1.535]])spots.things.push([x,z,y]);
+ for(const z of[0.6,1.8])chair(-hw+0.5,z,Math.PI/2,"cush",spots.seats);
+ table(3.0,1.2,0.44);chair(2.22,1.2,Math.PI/2,"cush",spots.seats);chair(3.78,1.2,-Math.PI/2,"cush",spots.seats);
+ plant(hw-0.5,hd-0.5,1.7,0.3);block(hw-0.5,hd-0.5,0.28,0.28);plant(-hw+0.5,hd-0.5,1.7,0.3);block(-hw+0.5,hd-0.5,0.28,0.28);
+ for(const[x,z]of[[-2.4,-1.4],[2.4,-1.4],[-2.4,1.6],[2.4,1.6]])downlight(x,z,h,2.6,1.4,WARM);
+ spots.folk.push([-2.4,0.0,Math.PI/2],[1.4,-1.2,Math.PI],[-2.8,1.8,0.5]);spots.sign=[0,h-0.5,-hd+0.08];spots.start=[0,hd-1.1];return spots;};
+ROOMS.rm_flat=(hw,hd,h)=>{const spots={things:[],seats:[],staff:[],folk:[]};shell(hw,hd,h,{floor:["floor",PLANK,0.34]});door(hd,1.4);
+ window_(-hw+0.4,-0.6,1.0,2.4,-hd+0.02);lamp(-2.0,1.8,-hd+0.4,3.0,0.3,DAY);
+ sofa(-hw+0.6,-0.2,2.2,Math.PI/2,{col:"sofa"});spots.seats.push([-hw+0.55,-0.2,0.5,Math.PI/2]);lowTable(-1.5,-0.2,0.6,1.0,"wood");spots.things.push([-1.5,-0.2,0.4]);
+ counter(0.4,-hd,hw-0.2,-hd+0.6,"wood","stone");for(const x of[1.0,2.2,3.0])spots.things.push([x,-hd+0.3,1.09]);spots.counter=[1.8,-hd+1.2];
+ cb(hw-0.45,0,0.6,0.5,0.5,1.2,"wood",{mat:GRAIN});cb(hw-0.45,0.5,0.6,0.1,0.7,1.1,"black",{mat:GLOSS});block(hw-0.45,0.6,0.25,0.6);spots.things.push([hw-0.45,0.6,0.5]);
+ cb(-2.6,0,2.3,1.2,0.9,0.4,"wood",{mat:GRAIN});block(-2.6,2.3,0.6,0.2);spots.things.push([-2.6,2.3,0.9]);
+ plant(hw-0.5,hd-0.5,1.3,0.24);block(hw-0.5,hd-0.5,0.24,0.24);
+ for(const[x,z]of[[-1.6,-0.8],[1.6,1.0]])downlight(x,z,h,2.4,1.3,WARM);
+ spots.staff.push([0.4,0.4,2.4]);spots.folk.push([-0.8,0.9,Math.PI/2],[2.4,-1.6,-0.6],[0.4,-1.4,Math.PI]);spots.sign=[0,h-0.4,-hd+0.08];spots.start=[1.4,hd-1.1];return spots;};
+ROOMS.rm_gym=(hw,hd,h)=>{const spots={things:[],seats:[],staff:[],folk:[]};shell(hw,hd,h,{floor:["rubber",RUG,0.5]});door(hd,0);
+ face([[-hw+0.3,0.9,-hd+0.03],[hw-0.3,0.9,-hd+0.03],[hw-0.3,2.6,-hd+0.03],[-hw+0.3,2.6,-hd+0.03]],[0,0,1],"steel",GLOSS,0.8);
+ counter(3.0,-2.9,hw-0.3,-2.2,"panel","stone");spots.counter=[3.7,-1.7];spots.staff.push([3.7,-3.25,0]);spots.things.push([3.7,-2.55,1.09]);
+ shelfRun(-hw+0.02,-2.2,-hw+0.42,1.4,[0.3,0.8]);for(const[x,z,y]of[[-hw+0.22,-1.6,0.835],[-hw+0.22,0.4,0.835]])spots.things.push([x,z,y]);
+ cb(-2.6,0,-1.2,1.3,0.45,0.5,"cush",{mat:FABRIC});block(-2.6,-1.2,0.65,0.25);spots.seats.push([-2.6,-1.2,0.45,0]);
+ rod(2.4,0,-0.6,0.03,0.9,"black");cb(2.4,0.86,-0.6,0.3,0.1,0.5,"black");cb(2.4,0.3,-0.9,0.1,0.6,0.6,"steel",{mat:GLOSS});block(2.4,-0.7,0.3,0.5);spots.seats.push([2.4,-0.6,0.95,Math.PI]);
+ cb(0.4,0,1.2,1.8,0.04,0.7,"accent",{mat:RUG});spots.things.push([0.4,1.2,0.04]);cb(-2.2,0,1.6,1.8,0.04,0.7,"corn",{mat:RUG});
+ shelfRun(hw-0.42,0.2,hw-0.02,2.2,[0.9]);spots.things.push([hw-0.22,0.8,0.935],[hw-0.22,1.7,0.935]);
+ for(const[x,z]of[[-2.2,-1.6],[2.2,-1.6],[-2.2,1.6],[2.2,1.6]])downlight(x,z,h,2.6,1.5,DAY);
+ spots.folk.push([-1.4,0.0,Math.PI/2],[1.2,-1.8,Math.PI],[-3.2,1.6,0.4]);spots.sign=[0,h-0.45,-hd+0.08];spots.start=[0,hd-1.1];return spots;};
+
 /* =================================================================== light and writing */
 const NR=+process.env.RAYS||48,DIRS=[];for(let i=0;i<NR;i++){const u=(i+0.5)/NR,r=Math.sqrt(u),a=i*2.399963;DIRS.push([r*Math.cos(a),r*Math.sin(a),Math.sqrt(1-u)]);}
 function hit(p,d,max){for(const b of occ){let a=1e-3,e=max;for(let k=0;k<3;k++){const q=1/(d[k]||1e-9);let u=(b[k]-p[k])*q,w=(b[k+3]-p[k])*q;if(u>w){const t=u;u=w;w=t;}if(u>a)a=u;if(w<e)e=w;if(a>e)break;}if(a<=e&&a>2e-3)return true;}return false;}
@@ -362,7 +406,7 @@ function light(p,n,mat,half,h,open){const u=nm(cr(n,Math.abs(n[1])<0.9?[0,1,0]:[
   // soft knee: bright spots stay bright without washing out
   const knee=v=>v<0.85?v:0.85+(v-0.85)*0.35;return{day:open?day:day.map(knee),nt:nt.map(knee)};}
 const enc=v=>Math.round(255*Math.pow(Math.min(1,Math.max(0,v/2)),1/2.2));
-function build(id,edition){const R=M.room(id)||IN.room(id),[hw,hd,h]=R.size,open=id==="roof";parts=[];occ=[];lamps=[];blocks=[];keys=[];seed=11+id.length*97;part("base");const spots=ROOMS[id](hw,hd,h);
+function build(id,edition){const R=M.room(id)||IN.room(id)||RM.shell(id),[hw,hd,h]=R.size,open=id==="roof";parts=[];occ=[];lamps=[];blocks=[];keys=[];seed=11+id.length*97;part("base");const spots=ROOMS[id](hw,hd,h);
   // a room with things for one edition only is written twice, so grown-up models are never in the children's download
   const two=parts.some(p=>p.name==="adult");if(two)parts=parts.filter(p=>p.name!==(edition==="adult"?"kid":"adult"));
   const V={p:[],n:[],m:[],c:[]},idx=[],info=[],t0=Date.now();
@@ -380,4 +424,4 @@ function build(id,edition){const R=M.room(id)||IN.room(id),[hw,hd,h]=R.size,open
   for(const pt of info){if(pt.v1-pt.v0>65535)throw new Error(id+" part too big "+pt.name+" "+(pt.v1-pt.v0));for(let i=pt.start;i<pt.start+pt.count;i++)bi.writeUInt16LE(idx[i]-pt.v0,i*2);}
   const h4=Buffer.alloc(4);h4.writeUInt32LE(hd0.length+pad);const out=edition==="adult"?__dirname+"/../../../adult-app/own/rooms/"+id+".bin":DIR+"rooms/"+id+".bin";fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,Buffer.concat([h4,hd0,Buffer.alloc(pad,32),bp,bc,bn,bi]));
   console.log(id,nv,"corners",idx.length/3,"tris",(fs.statSync(out).size/1024|0)+" KB",((Date.now()-t0)/1000).toFixed(1)+" s",keys.length,"paints",edition||"");if(two&&!edition)build(id,"adult");}
-for(const id of process.argv.slice(2).length?process.argv.slice(2):M.ROOMS.concat(IN.ROOMS).map(r=>r.id))build(id);
+for(const id of process.argv.slice(2).length?process.argv.slice(2):M.ROOMS.concat(IN.ROOMS,RM.SHELLS).map(r=>r.id))build(id);
