@@ -55,7 +55,11 @@ for(const junk of[undefined,null,0,"x",[],{bag:"no"},{bag:[{id:"gold",n:5},{id:"
 {const s=RM.load({bag:[{id:"apple",n:"9"},{id:"apple",n:2}],got:{m1:"7"},met:{m4:3}});ok(s.bag.length===1&&s.bag[0].n===9&&s.got.m1===7&&s.met.m4===3,"numbers written as words still count",s);}
 ok(RM.load({bag:[{id:"apple",n:2}],v:1}).bag[0].n===2,"a good save keeps its things");
 /* the adult game picks from a different list only through the hook, and gets the same doors with it off */
-{const A=RM.ADULT;RM.ADULT={pick:(st,r)=>st===2&&r<0.09?"bar":null};RM.TYPES.bar={name:"Bar",shell:"rm_hall",sub:"",noun:["Bar"],job:"Bartender",line:"",ans:[],items:[]};
+{const A=RM.ADULT;RM.ADULT={pick:(st,r)=>st===2&&r<0.09?"bar":null,pay:dist=>Math.min(200,60+Math.round(dist/40)*20)};RM.TYPES.bar={name:"Bar",shell:"rm_hall",sub:"",noun:["Bar"],job:"Bartender",line:"",ans:[],items:[]};
  const W2=RWS.world(MAP,{life:false}),LA=RM.doors(MAP,W2,false,IN);ok(LA.some(d=>d.type==="bar"),"the grown-up hook adds a bar");ok(!RM.doors(MAP,W2,true,IN).some(d=>d.type==="bar"),"never in the children's game");
- ok(LA.length===L.length&&LA.every((d,i)=>d.id===L[i].id&&d.x===L[i].x),"same doors in both games, only the rooms differ",[LA.length,L.length]);delete RM.TYPES.bar;RM.ADULT=A;}
+ ok(LA.length===L.length&&LA.every((d,i)=>d.id===L[i].id&&d.x===L[i].x),"same doors in both games, only the rooms differ",[LA.length,L.length]);
+ {let lo=1e9,hi=0,n2=0;for(const d of LA){const e=RM.errandOf(LA,d);if(!e)continue;n2++;lo=Math.min(lo,e.pay);hi=Math.max(hi,e.pay);}ok(n2>0&&lo>=60&&hi<=200,"a grown-up errand pays like a small job",[lo,hi]);
+  const e=RM.errandOf(LA,LA.find(d=>RM.errandOf(LA,d))),s=RM.load(JSON.parse(JSON.stringify(RM.dump(Object.assign(RM.load(),{err:e})))));ok(s.err&&s.err.pay===e.pay,"the bigger pay survives a save",[s.err,e]);}
+ delete RM.TYPES.bar;RM.ADULT=A;}
+{let lo=1e9,hi=0;for(const d of L){const e=RM.errandOf(L,d);if(e){lo=Math.min(lo,e.pay);hi=Math.max(hi,e.pay);}}ok(lo>=3&&hi<=12,"a children's errand still pays 3 to 12",[lo,hi]);}
 console.log("test_gp_rwrooms: "+(n-bad)+" of "+n+" passed"+(bad?" ("+bad+" FAILED)":""));process.exit(bad?1:0);
